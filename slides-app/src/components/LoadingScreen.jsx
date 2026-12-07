@@ -1,55 +1,22 @@
 import React, { useEffect, useState } from 'react';
 
-const LOAD_STEPS = [
-  { at: 0, text: 'Preparing workspace...' },
-  { at: 32, text: 'Loading 350 interview slides...' },
-  { at: 68, text: 'Tuning podcast & voice engine...' },
-  { at: 94, text: 'Ready' }
-];
-
 export function LoadingScreen({ onComplete }) {
-  const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const duration = 1550;
-    const start = performance.now();
-    let rafId = 0;
-    let exitTimer = null;
+    const fadeTimer = setTimeout(() => {
+      setExiting(true);
+    }, 1250);
 
-    function tick(now) {
-      const elapsed = now - start;
-      const t = Math.min(1, elapsed / duration);
-      const eased = 1 - Math.pow(1 - t, 2.3);
-      const pct = Math.min(100, Math.round(eased * 100));
-      setProgress(pct);
+    const doneTimer = setTimeout(() => {
+      onComplete?.();
+    }, 1650);
 
-      if (t < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        setExiting(true);
-        exitTimer = setTimeout(() => {
-          onComplete?.();
-        }, 380);
-      }
-    }
-
-    rafId = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(rafId);
-      if (exitTimer) clearTimeout(exitTimer);
+      clearTimeout(fadeTimer);
+      clearTimeout(doneTimer);
     };
   }, [onComplete]);
-
-  const activeStep =
-    [...LOAD_STEPS].reverse().find((s) => progress >= s.at)?.text || LOAD_STEPS[0].text;
-
-  const handleSkip = () => {
-    if (exiting) return;
-    setProgress(100);
-    setExiting(true);
-    setTimeout(() => onComplete?.(), 240);
-  };
 
   return (
     <div
@@ -60,6 +27,9 @@ export function LoadingScreen({ onComplete }) {
     >
       <div className="samurai-loader-center">
         <div className="samurai-emblem-wrap">
+          <div className="samurai-aura-outer" aria-hidden="true" />
+          <div className="samurai-aura-inner" aria-hidden="true" />
+
           {/* Outer ring spinning clockwise in logo magenta & cyan */}
           <svg
             className="samurai-svg-ring samurai-ring-cw"
@@ -68,24 +38,24 @@ export function LoadingScreen({ onComplete }) {
           >
             <defs>
               <linearGradient id="ringGradOuter" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#ff1e8a" />
-                <stop offset="55%" stopColor="#a855f7" />
-                <stop offset="100%" stopColor="#00d2ff" />
+                <stop offset="0%" stopColor="#ec4899" />
+                <stop offset="55%" stopColor="#8b5cf6" />
+                <stop offset="100%" stopColor="#06b6d4" />
               </linearGradient>
             </defs>
             <circle
               cx="110"
               cy="110"
-              r="102"
+              r="98"
               fill="none"
               stroke="url(#ringGradOuter)"
-              strokeWidth="3"
+              strokeWidth="2"
               strokeLinecap="round"
-              strokeDasharray="185 55 95 45"
+              strokeDasharray="440 180"
             />
           </svg>
 
-          {/* Inner ring spinning counter-clockwise in logo cyan & pink */}
+          {/* Inner ring spinning counter-clockwise in logo cyan & magenta */}
           <svg
             className="samurai-svg-ring samurai-ring-ccw"
             viewBox="0 0 220 220"
@@ -93,52 +63,32 @@ export function LoadingScreen({ onComplete }) {
           >
             <defs>
               <linearGradient id="ringGradInner" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#00d2ff" />
-                <stop offset="55%" stopColor="#ec4899" />
-                <stop offset="100%" stopColor="#00b4d8" />
+                <stop offset="0%" stopColor="#06b6d4" />
+                <stop offset="55%" stopColor="#a855f7" />
+                <stop offset="100%" stopColor="#ec4899" />
               </linearGradient>
             </defs>
             <circle
               cx="110"
               cy="110"
-              r="90"
+              r="86"
               fill="none"
               stroke="url(#ringGradInner)"
-              strokeWidth="2.4"
+              strokeWidth="1.6"
               strokeLinecap="round"
-              strokeDasharray="130 48 70 42"
+              strokeDasharray="360 180"
             />
           </svg>
 
-          <div className="samurai-logo-halo" aria-hidden="true" />
-          <div className="samurai-logo-badge">
-            <img
-              src="/samurai-logo.webp"
-              alt="Samurai Logo"
-              className="samurai-logo-img"
-            />
-          </div>
+          <img
+            src="/samurai-logo.webp"
+            alt="Samurai Logo"
+            className="samurai-logo-img"
+          />
         </div>
 
-        <div className="samurai-title-block">
-          <span className="samurai-kicker">MADE BY GIRISH SABALE</span>
-          <h2 className="samurai-heading">Data Analytics Interview Deck</h2>
-        </div>
-
-        <div className="samurai-progress-block">
-          <div className="samurai-progress-track">
-            <div className="samurai-progress-fill" style={{ width: `${progress}%` }} />
-          </div>
-          <div className="samurai-progress-meta">
-            <span className="samurai-status-text">{activeStep}</span>
-            <span className="samurai-pct">{progress}%</span>
-          </div>
-        </div>
+        <div className="samurai-kicker">MADE BY GIRISH SABALE</div>
       </div>
-
-      <button type="button" className="samurai-skip-btn" onClick={handleSkip}>
-        Skip ›
-      </button>
     </div>
   );
 }
