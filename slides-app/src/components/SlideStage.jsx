@@ -1,10 +1,40 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { RichText } from '../utils/formatRichText.jsx';
 import { WashiSvgVisual } from './visuals/WashiSvgVisual.jsx';
 import { SumiTerminal } from './SumiTerminal.jsx';
+import { isSpeechSupported, speakQuestionSlide, stopSpeaking } from '../utils/naturalVoice.js';
 
 export function SlideStage({ question, animKey, topicIndex, topicTotal, topicSeal }) {
+  const [speakingPart, setSpeakingPart] = useState(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => {
+    stopSpeaking();
+    setIsSpeaking(false);
+    setSpeakingPart(null);
+    return () => {
+      stopSpeaking();
+    };
+  }, [question?.num]);
+
   if (!question) return null;
+
+  function toggleVoice() {
+    if (isSpeaking) {
+      stopSpeaking();
+      setIsSpeaking(false);
+      setSpeakingPart(null);
+      return;
+    }
+    const ok = speakQuestionSlide(question, {
+      onPartChange: (part) => setSpeakingPart(part),
+      onEnd: () => {
+        setIsSpeaking(false);
+        setSpeakingPart(null);
+      }
+    });
+    if (ok) setIsSpeaking(true);
+  }
 
   return (
     <article className="slide-stage" aria-live="polite">
@@ -14,20 +44,36 @@ export function SlideStage({ question, animKey, topicIndex, topicTotal, topicSea
             <span className="cat-pill">
               {question.topicId} · {question.topicFull}
             </span>
-            {question.subtopic && <span className="sub-pill">{question.subtopic}</span>}
           </div>
-          <div className="hanko-badge">
-            <span>{topicSeal}</span>
-            <span>Q #{question.num}</span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            {isSpeechSupported() && (
+              <button
+                type="button"
+                className={`voice-btn ${isSpeaking ? 'speaking' : ''}`}
+                onClick={toggleVoice}
+                aria-label={isSpeaking ? 'Stop reading slide' : 'Listen to Question, Answer and Example'}
+                title={isSpeaking ? 'Stop Voice' : 'Listen naturally (Question + Answer + Example)'}
+              >
+                <span>{isSpeaking ? '⏹ Stop' : '🔊 Listen'}</span>
+              </button>
+            )}
+
+            <div className="hanko-badge">
+              <span>{topicSeal}</span>
+              <span>Q #{question.num}</span>
+            </div>
           </div>
         </div>
 
-        <h1 className="question-title"><RichText text={question.title} /></h1>
+        <h1 className={`question-title ${speakingPart === 'title' ? 'voice-active-title' : ''}`}>
+          <RichText text={question.title} />
+        </h1>
       </div>
 
       <div className="slide-grid">
         {/* LEFT COLUMN: Verbatim Spoken Answer + Optional Text Concept + Easy Example */}
-        <section className="panel-card panel-left">
+        <section className={`panel-card panel-left ${speakingPart === 'spoken' ? 'voice-active-panel' : ''}`}>
           <div className="panel-body">
             <div className="panel-heading" style={{ color: '#355070' }}>
               <span>Spoken Answer</span>
@@ -52,7 +98,7 @@ export function SlideStage({ question, animKey, topicIndex, topicTotal, topicSea
             )}
           </div>
 
-          <div className="example-box">
+          <div className={`example-box ${speakingPart === 'example' ? 'voice-active-example' : ''}`}>
             <div className="example-label">Easy Example</div>
             <div>
               <RichText text={question.example} />
