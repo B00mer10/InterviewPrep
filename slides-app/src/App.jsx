@@ -17,12 +17,13 @@ import {
 const HR_SESSION_KEY = 'washi_hr_vault_session';
 
 function restoreHrFromSession(hrVault) {
-  if (!hrVault?.encryptedBlob || !hrVault?.authHash) return null;
+  if (!hrVault?.authHash) return null;
   try {
     const raw = window.sessionStorage.getItem(HR_SESSION_KEY);
     if (!raw) return null;
-    const { u, p } = JSON.parse(raw);
-    return unlockHrPayload(hrVault.encryptedBlob, hrVault.authHash, u, p);
+    const parsed = JSON.parse(raw);
+    if (parsed?.authHash !== hrVault.authHash || !Array.isArray(parsed?.questions)) return null;
+    return parsed.questions;
   } catch {
     return null;
   }
@@ -248,7 +249,10 @@ export default function App() {
       const unlocked = unlockHrPayload(hrVault.encryptedBlob, hrVault.authHash, u, p);
       if (!unlocked) return false;
       try {
-        window.sessionStorage.setItem(HR_SESSION_KEY, JSON.stringify({ u, p }));
+        window.sessionStorage.setItem(
+          HR_SESSION_KEY,
+          JSON.stringify({ authHash: hrVault.authHash, questions: unlocked })
+        );
       } catch {
         // Ignore private storage quota restrictions
       }

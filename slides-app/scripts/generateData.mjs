@@ -153,11 +153,12 @@ if (missingVisuals.length > 0 || missingCode.length > 0) {
   process.exit(1);
 }
 
-const hrVault = loadAndEncryptHrSection(
-  ROOT_DIR,
-  process.env.HR_VAULT_USER || 'samurai',
-  process.env.HR_VAULT_PASS || 'b00mer10'
-);
+const hrUser = process.env.HR_VAULT_USER;
+const hrPass = process.env.HR_VAULT_PASS;
+if (!hrUser || !hrPass) {
+  throw new Error('Set HR_VAULT_USER and HR_VAULT_PASS environment variables before regenerating deckData.json.');
+}
+const hrVault = loadAndEncryptHrSection(ROOT_DIR, hrUser, hrPass);
 
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 fs.writeFileSync(
