@@ -798,7 +798,7 @@ export default function App() {
             </div>
             <span style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', color: '#355070' }}>
               {safeIdx + 1} / {visibleSlides.length} (
-              {currentQuestion?.slideType === 'hr'
+              {currentQuestion?.slideType === 'hr' && !currentQuestion?.isTemplate
                 ? `HR Q${currentQuestion.hrNum}`
                 : `Q #${currentQuestion?.num}`}
               )

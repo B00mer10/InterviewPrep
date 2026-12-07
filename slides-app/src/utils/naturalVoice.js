@@ -136,6 +136,7 @@ export function cleanTextForSpeech(raw) {
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]/g, '$1')
     .replace(/₹\s?([\d,]+(?:\.\d+)?)/g, '$1 rupees')
     .replace(/1\s*:\s*\*/g, 'one to many')
     .replace(/\|>/g, ' pipe operator ')

@@ -109,7 +109,7 @@ export function TopicModal({
                   flexShrink: 0
                 }}
               >
-                {item.slideType === 'hr' ? `HR ${item.hrNum}` : `#${item.num}`}
+                {item.slideType === 'hr' && !item.isTemplate ? `HR ${item.hrNum}` : `#${item.num}`}
               </span>
               <span style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#1F242D', lineHeight: 1.3 }}>
@@ -119,9 +119,11 @@ export function TopicModal({
                   {item.topicId} · {item.topicShort} ·{' '}
                   {item.slideType === 'code'
                     ? 'Code + Trace'
-                    : item.slideType === 'hr'
-                      ? 'Strategy & Cues'
-                      : 'Animated Story'}
+                    : item.isTemplate
+                      ? 'Free Template'
+                      : item.slideType === 'hr'
+                        ? 'Private HR Answer'
+                        : 'Animated Story'}
                 </div>
               </span>
             </button>

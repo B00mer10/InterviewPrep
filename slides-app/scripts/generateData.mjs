@@ -7,6 +7,7 @@ import { SEC_06_07_SPECS } from './specs/sec06_07.mjs';
 import { SEC_08_10_SPECS } from './specs/sec08_10.mjs';
 import { CODE_OUTPUTS } from './specs/codeOutputs.mjs';
 import { loadAndEncryptHrSection } from './parseHrQuestions.mjs';
+import { buildPublicHrTemplatesTopic } from './hrTemplates.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -153,6 +154,10 @@ if (missingVisuals.length > 0 || missingCode.length > 0) {
   process.exit(1);
 }
 
+const publicHrTemplates = buildPublicHrTemplatesTopic();
+topics.push(publicHrTemplates.topic);
+questions.push(...publicHrTemplates.questions);
+
 const hrUser = process.env.HR_VAULT_USER;
 const hrPass = process.env.HR_VAULT_PASS;
 if (!hrUser || !hrPass) {
@@ -178,5 +183,5 @@ fs.writeFileSync(
   )
 );
 console.log(
-  `Generated deckData.json cleanly: ${topics.length} public topics + 1 encrypted HR vault (${hrVault.count} HR Qs), ${questions.length} public slides (${diagramCount} Japanese visual stories + ${codeCount} Sumi code terminals)`
+  `Generated deckData.json cleanly: ${topics.length} public topics (${questions.length} public slides = ${diagramCount} visual stories + ${codeCount} code terminals + ${publicHrTemplates.questions.length} HR templates) + 1 encrypted HR vault (${hrVault.count} private HR Qs)`
 );

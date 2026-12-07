@@ -101,7 +101,11 @@ export function SlideStage({
 
             <div className="hanko-badge">
               <span>{topicSeal}</span>
-              <span>{question.slideType === 'hr' ? `HR Q${question.hrNum}` : `Q #${question.num}`}</span>
+              <span>
+                {question.slideType === 'hr' && !question.isTemplate
+                  ? `HR Q${question.hrNum}`
+                  : `Q #${question.num}`}
+              </span>
             </div>
           </div>
         </div>
@@ -116,7 +120,7 @@ export function SlideStage({
         <section className={`panel-card panel-left ${speakingPart === 'spoken' ? 'voice-active-panel' : ''}`}>
           <div className="panel-body">
             <div className="panel-heading" style={{ color: '#355070' }}>
-              <span>Spoken Answer</span>
+              <span>{question.isTemplate ? 'Fill-In Template Script' : 'Spoken Answer'}</span>
               <span style={{ fontSize: 12, color: '#55514a', fontWeight: 600 }}>
                 Slide {topicIndex + 1} / {topicTotal}
               </span>
@@ -140,7 +144,11 @@ export function SlideStage({
 
           <div className={`example-box ${speakingPart === 'example' ? 'voice-active-example' : ''}`}>
             <div className="example-label">
-              {question.slideType === 'hr' ? 'Prep Cue / Note' : 'Easy Example'}
+              {question.isTemplate
+                ? 'How to Fill Blanks'
+                : question.slideType === 'hr'
+                  ? 'Prep Cue / Note'
+                  : 'Easy Example'}
             </div>
             <div>
               <RichText text={question.example} />
@@ -152,8 +160,8 @@ export function SlideStage({
         <section key={animKey} className="panel-card panel-right">
           {question.slideType === 'hr' ? (
             <div className="panel-body hr-strategy-panel">
-              <div className="panel-heading" style={{ color: '#C84B31' }}>
-                <span>Interview Strategy</span>
+              <div className="panel-heading" style={{ color: question.isTemplate ? '#4F775A' : '#C84B31' }}>
+                <span>{question.isTemplate ? 'Template Structure' : 'Interview Strategy'}</span>
                 <span style={{ fontSize: 12, color: '#55514a', fontWeight: 600 }}>
                   {question.tier}
                 </span>
@@ -172,7 +180,9 @@ export function SlideStage({
               </ul>
 
               <div className="hr-proof-section">
-                <div className="hr-proof-label">Key Story Anchors</div>
+                <div className="hr-proof-label">
+                  {question.isTemplate ? 'Template Checklist' : 'Key Story Anchors'}
+                </div>
                 <div className="hr-proof-pills">
                   {(question.hrMeta?.proofPills || []).map((pill, idx) => (
                     <span key={idx} className="hr-proof-pill">

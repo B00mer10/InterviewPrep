@@ -73,8 +73,9 @@ export function loadAndEncryptHrSection(rootDir, username, password) {
           ];
 
     hrQuestions.push({
-      num: 350 + cur.qIndex,
+      num: 1000 + cur.qIndex,
       hrNum: cur.qIndex,
+      isTemplate: false,
       topicId: '01',
       topicShort: 'HR Round',
       topicFull: 'HR Round Interview (Private)',
