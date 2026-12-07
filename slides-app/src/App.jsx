@@ -194,7 +194,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Topic Selector Ribbon */}
+      {/* Desktop Topic Selector Ribbon */}
       <nav ref={topicStripRef} className="topic-strip" aria-label="Select Topic">
         <button
           type="button"
@@ -221,6 +221,26 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      {/* Mobile Compact Topic Dropdown */}
+      <div className="mobile-topic-bar">
+        <span className="topic-kanji" style={{ fontSize: 12, padding: '4px 7px' }}>
+          {selectedTopic === 'all' ? '全' : topicInfo?.seal}
+        </span>
+        <select
+          aria-label="Select Topic"
+          className="mobile-topic-select"
+          value={selectedTopic}
+          onChange={(e) => handleSelectTopic(e.target.value)}
+        >
+          <option value="all">All Topics ({questions.length} Questions)</option>
+          {topics.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.id} · {t.fullTitle} ({t.count})
+            </option>
+          ))}
+        </select>
+      </div>
 
       {/* Main 16:9 Slide Stage with Flanking Forward & Backward Buttons + Touch Swipe */}
       <main className="deck-workspace" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
