@@ -21,6 +21,8 @@ export default function App() {
   const [animSeed, setAnimSeed] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const stageShellRef = useRef(null);
+  const touchStartRef = useRef(null);
+  const topicStripRef = useRef(null);
 
   const visibleSlides = useMemo(() => {
     if (selectedTopic === 'all') return questions;
@@ -89,12 +91,26 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const activePill = topicStripRef.current?.querySelector('.topic-pill.active');
+    if (activePill && typeof activePill.scrollIntoView === 'function') {
+      activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
+  }, [selectedTopic]);
+
+  useEffect(() => {
     if (!currentQuestion) return;
     const p = new URLSearchParams(window.location.search);
     p.set('topic', selectedTopic);
     p.set('q', String(currentQuestion.num));
     window.history.replaceState(null, '', `?${p.toString()}`);
   }, [selectedTopic, currentQuestion]);
+
+  useEffect(() => {
+    const activePill = topicStripRef.current?.querySelector('.topic-pill.active');
+    if (activePill && typeof activePill.scrollIntoView === 'function') {
+      activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
+  }, [selectedTopic]);
 
   useEffect(() => {
     function onKey(e) {
@@ -120,6 +136,32 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [goNext, goPrev, replay, modalOpen]);
 
+  const handleTouchStart = useCallback((e) => {
+    if (e.target.closest('.sumi-term-code, .topic-strip')) {
+      touchStartRef.current = null;
+      return;
+    }
+    const t = e.touches?.[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start) return;
+      const t = e.changedTouches?.[0];
+      if (!t) return;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Math.abs(dx) >= 58 && Math.abs(dy) < 48) {
+        if (dx < 0) goNext();
+        else goPrev();
+      }
+    },
+    [goNext, goPrev]
+  );
+
   const progressPct = visibleSlides.length > 0 ? ((safeIdx + 1) / visibleSlides.length) * 100 : 0;
 
   return (
@@ -128,7 +170,7 @@ export default function App() {
       <header className="top-bar">
         <div className="brand-wrap">
           <div className="brand-seal" title="Washi Deck">問</div>
-          <div>
+          <div className="brand-text">
             <div className="brand-title">Data Analytics Interview · Washi Slide Deck</div>
             <div className="brand-sub">
               <strong>Made by Girish Sabale</strong> ·{' '}
@@ -141,19 +183,19 @@ export default function App() {
 
         <div className="header-actions">
           <button type="button" className="w-btn" onClick={() => setModalOpen(true)}>
-            ☰ Browse / Search (350)
+            ☰ Browse <span className="hide-xs">/ Search</span> (350)
           </button>
           <button type="button" className="w-btn w-btn-vermilion" onClick={replay} title="Shortcut: R">
-            ↻ Replay Animation
+            ↻ Replay
           </button>
-          <button type="button" className="w-btn" onClick={toggleFullscreen}>
+          <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
             ⛶ Fullscreen
           </button>
         </div>
       </header>
 
       {/* Topic Selector Ribbon */}
-      <nav className="topic-strip" aria-label="Select Topic">
+      <nav ref={topicStripRef} className="topic-strip" aria-label="Select Topic">
         <button
           type="button"
           className={`topic-pill ${selectedTopic === 'all' ? 'active' : ''}`}
@@ -180,8 +222,8 @@ export default function App() {
         ))}
       </nav>
 
-      {/* Main 16:9 Slide Stage with Flanking Forward & Backward Buttons */}
-      <main className="deck-workspace">
+      {/* Main 16:9 Slide Stage with Flanking Forward & Backward Buttons + Touch Swipe */}
+      <main className="deck-workspace" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <button
           type="button"
           className="side-nav-arrow"

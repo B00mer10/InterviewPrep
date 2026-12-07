@@ -91,7 +91,8 @@ export function SlideStage({ question, animKey, topicIndex, topicTotal, topicSea
 
       <footer className="slide-footer">
         <span>Made by Girish Sabale · Washi Ink Edition</span>
-        <span>1 Question Per Page · Use ← / → Keys</span>
+        <span className="desktop-hint">1 Question Per Page · Use ← / → Keys</span>
+        <span className="mobile-hint">Swipe ← / → or tap Back / Forward</span>
       </footer>
     </article>
   );
