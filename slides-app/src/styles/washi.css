@@ -1511,12 +1511,12 @@ html, body, #root {
 
 .samurai-emblem-wrap {
   position: relative;
-  width: 278px;
-  height: 278px;
+  width: 340px;
+  height: 340px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 26px;
+  margin-bottom: 22px;
 }
 
 .samurai-aura-outer {
@@ -1580,9 +1580,9 @@ html, body, #root {
 
 @media (max-width: 520px) {
   .samurai-emblem-wrap {
-    width: 234px;
-    height: 234px;
-    margin-bottom: 22px;
+    width: 286px;
+    height: 286px;
+    margin-bottom: 18px;
   }
   .samurai-logo-img {
     width: 190px;

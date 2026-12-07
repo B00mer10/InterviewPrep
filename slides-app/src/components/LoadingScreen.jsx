@@ -70,12 +70,12 @@ export function LoadingScreen({ onComplete }) {
             <circle
               cx="110"
               cy="110"
-              r="90"
+              r="87"
               fill="none"
               stroke="url(#ringGradInner)"
               strokeWidth="1"
               strokeLinecap="round"
-              strokeDasharray="395 170"
+              strokeDasharray="380 165"
             />
           </svg>
 
