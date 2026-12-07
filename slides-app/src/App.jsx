@@ -1,0 +1,265 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import deckData from './data/deckData.json';
+import { SlideStage } from './components/SlideStage.jsx';
+import { TopicModal } from './components/TopicModal.jsx';
+
+export default function App() {
+  const { topics, questions } = deckData;
+  const initParams = new URLSearchParams(window.location.search);
+  const initTopic = initParams.get('topic') || 'all';
+  const initQ = Number(initParams.get('q') || 0);
+
+  const [selectedTopic, setSelectedTopic] = useState(
+    initTopic === 'all' || topics.some((t) => t.id === initTopic) ? initTopic : 'all'
+  );
+  const [currentIdx, setCurrentIdx] = useState(() => {
+    if (!initQ) return 0;
+    const pool = initTopic === 'all' ? questions : questions.filter((q) => q.topicId === initTopic);
+    const found = pool.findIndex((q) => q.num === initQ);
+    return found >= 0 ? found : 0;
+  });
+  const [animSeed, setAnimSeed] = useState(1);
+  const [modalOpen, setModalOpen] = useState(false);
+  const stageShellRef = useRef(null);
+
+  const visibleSlides = useMemo(() => {
+    if (selectedTopic === 'all') return questions;
+    return questions.filter((q) => q.topicId === selectedTopic);
+  }, [questions, selectedTopic]);
+
+  const safeIdx = Math.min(currentIdx, Math.max(0, visibleSlides.length - 1));
+  const currentQuestion = visibleSlides[safeIdx];
+  const topicInfo = topics.find((t) => t.id === currentQuestion?.topicId) || topics[0];
+
+  const replay = useCallback(() => {
+    setAnimSeed((s) => s + 1);
+  }, []);
+
+  const handleSelectTopic = useCallback((topicId) => {
+    setSelectedTopic(topicId);
+    setCurrentIdx(0);
+    setAnimSeed((s) => s + 1);
+  }, []);
+
+  const goPrev = useCallback(() => {
+    setCurrentIdx((idx) => {
+      if (idx > 0) return idx - 1;
+      return idx;
+    });
+    setAnimSeed((s) => s + 1);
+  }, []);
+
+  const goNext = useCallback(() => {
+    setCurrentIdx((idx) => {
+      if (idx < visibleSlides.length - 1) return idx + 1;
+      return idx;
+    });
+    setAnimSeed((s) => s + 1);
+  }, [visibleSlides.length]);
+
+  const jumpToQuestionNumber = useCallback(
+    (num) => {
+      const idxInCurrent = visibleSlides.findIndex((q) => q.num === num);
+      if (idxInCurrent >= 0) {
+        setCurrentIdx(idxInCurrent);
+      } else {
+        setSelectedTopic('all');
+        const allIdx = questions.findIndex((q) => q.num === num);
+        setCurrentIdx(allIdx >= 0 ? allIdx : 0);
+      }
+      setAnimSeed((s) => s + 1);
+    },
+    [visibleSlides, questions]
+  );
+
+  const nextTopicObj = useMemo(() => {
+    if (selectedTopic === 'all') return null;
+    const tPos = topics.findIndex((t) => t.id === selectedTopic);
+    return tPos >= 0 && tPos < topics.length - 1 ? topics[tPos + 1] : null;
+  }, [selectedTopic, topics]);
+
+  const toggleFullscreen = useCallback(() => {
+    const el = stageShellRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      el.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!currentQuestion) return;
+    const p = new URLSearchParams(window.location.search);
+    p.set('topic', selectedTopic);
+    p.set('q', String(currentQuestion.num));
+    window.history.replaceState(null, '', `?${p.toString()}`);
+  }, [selectedTopic, currentQuestion]);
+
+  useEffect(() => {
+    function onKey(e) {
+      if (modalOpen) {
+        if (e.key === 'Escape') setModalOpen(false);
+        return;
+      }
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goPrev();
+      } else if (e.key === 'r' || e.key === 'R') {
+        replay();
+      } else if (e.key === '/') {
+        e.preventDefault();
+        setModalOpen(true);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [goNext, goPrev, replay, modalOpen]);
+
+  const progressPct = visibleSlides.length > 0 ? ((safeIdx + 1) / visibleSlides.length) * 100 : 0;
+
+  return (
+    <div ref={stageShellRef} className="app-shell">
+      {/* Top Studio Ribbon */}
+      <header className="top-bar">
+        <div className="brand-wrap">
+          <div className="brand-seal" title="Washi Deck">問</div>
+          <div>
+            <div className="brand-title">Data Analytics Interview · Washi Slide Deck</div>
+            <div className="brand-sub">
+              <strong>Made by Girish Sabale</strong> ·{' '}
+              {selectedTopic === 'all'
+                ? `All Topics (${questions.length} Questions)`
+                : `${topicInfo?.id} ${topicInfo?.fullTitle} (${visibleSlides.length} Questions)`}
+            </div>
+          </div>
+        </div>
+
+        <div className="header-actions">
+          <button type="button" className="w-btn" onClick={() => setModalOpen(true)}>
+            ☰ Browse / Search (350)
+          </button>
+          <button type="button" className="w-btn w-btn-vermilion" onClick={replay} title="Shortcut: R">
+            ↻ Replay Animation
+          </button>
+          <button type="button" className="w-btn" onClick={toggleFullscreen}>
+            ⛶ Fullscreen
+          </button>
+        </div>
+      </header>
+
+      {/* Topic Selector Ribbon */}
+      <nav className="topic-strip" aria-label="Select Topic">
+        <button
+          type="button"
+          className={`topic-pill ${selectedTopic === 'all' ? 'active' : ''}`}
+          onClick={() => handleSelectTopic('all')}
+        >
+          <span className="topic-kanji">全</span>
+          <span>All Topics</span>
+          <span className="topic-count">({questions.length})</span>
+        </button>
+
+        {topics.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`topic-pill ${selectedTopic === t.id ? 'active' : ''}`}
+            onClick={() => handleSelectTopic(t.id)}
+          >
+            <span className="topic-kanji">{t.seal}</span>
+            <span>
+              {t.id} {t.shortTitle}
+            </span>
+            <span className="topic-count">({t.count})</span>
+          </button>
+        ))}
+      </nav>
+
+      {/* Main 16:9 Slide Stage with Flanking Forward & Backward Buttons */}
+      <main className="deck-workspace">
+        <button
+          type="button"
+          className="side-nav-arrow"
+          onClick={goPrev}
+          disabled={safeIdx === 0}
+          aria-label="Previous Question"
+          title="Previous Question (←)"
+        >
+          ‹
+        </button>
+
+        <SlideStage
+          question={currentQuestion}
+          animKey={`${currentQuestion?.num}-${animSeed}`}
+          topicIndex={safeIdx}
+          topicTotal={visibleSlides.length}
+          topicSeal={topicInfo?.seal}
+        />
+
+        <button
+          type="button"
+          className="side-nav-arrow"
+          onClick={goNext}
+          disabled={safeIdx >= visibleSlides.length - 1}
+          aria-label="Next Question"
+          title="Next Question (→)"
+        >
+          ›
+        </button>
+      </main>
+
+      {/* Bottom Progress & Forward / Backward Controls */}
+      <footer className="bottom-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            type="button"
+            className="w-btn"
+            onClick={goPrev}
+            disabled={safeIdx === 0}
+          >
+            ← Back
+          </button>
+          <button
+            type="button"
+            className="w-btn w-btn-primary"
+            onClick={goNext}
+            disabled={safeIdx >= visibleSlides.length - 1}
+          >
+            Forward →
+          </button>
+          {nextTopicObj && safeIdx === visibleSlides.length - 1 && (
+            <button
+              type="button"
+              className="w-btn w-btn-vermilion"
+              onClick={() => handleSelectTopic(nextTopicObj.id)}
+            >
+              Next Topic: {nextTopicObj.id} {nextTopicObj.shortTitle} →
+            </button>
+          )}
+        </div>
+
+        <div className="progress-track-wrap">
+          <div className="progress-bar-bg">
+            <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+          <span style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', color: '#355070' }}>
+            {safeIdx + 1} / {visibleSlides.length} (Q #{currentQuestion?.num})
+          </span>
+        </div>
+      </footer>
+
+      <TopicModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        questions={questions}
+        currentNum={currentQuestion?.num}
+        onSelectQuestion={jumpToQuestionNumber}
+      />
+    </div>
+  );
+}
