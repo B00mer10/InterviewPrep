@@ -93,7 +93,7 @@ export function PodcastBar({
         </div>
         <div className="podcast-info">
           <div className="podcast-title">
-            🎙 Podcast · Q #{question.num} ({topicIndex + 1}/{topicTotal})
+            🎙 Podcast · {question.slideType === 'hr' ? `HR Q${question.hrNum}` : `Q #${question.num}`} ({topicIndex + 1}/{topicTotal})
           </div>
           <div className="podcast-sub">{partLabel}</div>
         </div>

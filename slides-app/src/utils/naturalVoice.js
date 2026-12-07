@@ -171,7 +171,8 @@ export function buildSpeechQueue(question, { includeExample = true } = {}) {
   if (!question) return [];
   const titleText = cleanTextForSpeech(question.title);
   const spokenSentences = splitSentences(cleanTextForSpeech(question.spoken));
-  const exampleSentences = includeExample
+  const shouldIncludeExample = includeExample && question.slideType !== 'hr';
+  const exampleSentences = shouldIncludeExample
     ? splitSentences(cleanTextForSpeech(question.example))
     : [];
 

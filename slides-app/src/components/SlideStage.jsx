@@ -101,7 +101,7 @@ export function SlideStage({
 
             <div className="hanko-badge">
               <span>{topicSeal}</span>
-              <span>Q #{question.num}</span>
+              <span>{question.slideType === 'hr' ? `HR Q${question.hrNum}` : `Q #${question.num}`}</span>
             </div>
           </div>
         </div>
@@ -139,16 +139,50 @@ export function SlideStage({
           </div>
 
           <div className={`example-box ${speakingPart === 'example' ? 'voice-active-example' : ''}`}>
-            <div className="example-label">Easy Example</div>
+            <div className="example-label">
+              {question.slideType === 'hr' ? 'Prep Cue / Note' : 'Easy Example'}
+            </div>
             <div>
               <RichText text={question.example} />
             </div>
           </div>
         </section>
 
-        {/* RIGHT COLUMN: Animated Washi Illustration OR Sumi Night Code + Output */}
+        {/* RIGHT COLUMN: HR Delivery Cues OR Animated Washi Illustration OR Sumi Night Code + Output */}
         <section key={animKey} className="panel-card panel-right">
-          {question.slideType === 'code' ? (
+          {question.slideType === 'hr' ? (
+            <div className="panel-body hr-strategy-panel">
+              <div className="panel-heading" style={{ color: '#C84B31' }}>
+                <span>Interview Strategy</span>
+                <span style={{ fontSize: 12, color: '#55514a', fontWeight: 600 }}>
+                  {question.tier}
+                </span>
+              </div>
+
+              <div className="hr-strategy-heading">
+                {question.hrMeta?.strategyHeading || 'Delivery Strategy & Proof'}
+              </div>
+
+              <ul className="hr-cues-list">
+                {(question.hrMeta?.cues || []).map((cue, idx) => (
+                  <li key={idx}>
+                    <RichText text={cue} />
+                  </li>
+                ))}
+              </ul>
+
+              <div className="hr-proof-section">
+                <div className="hr-proof-label">Key Story Anchors</div>
+                <div className="hr-proof-pills">
+                  {(question.hrMeta?.proofPills || []).map((pill, idx) => (
+                    <span key={idx} className="hr-proof-pill">
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : question.slideType === 'code' ? (
             <SumiTerminal
               code={question.snippetCode}
               lang={question.snippetLang}

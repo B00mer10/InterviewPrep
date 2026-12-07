@@ -1593,3 +1593,209 @@ html, body, #root {
     letter-spacing: 0.25em;
   }
 }
+
+/* =====================================================
+   Private HR Section Lock Modal & Strategy Card
+   ===================================================== */
+.topic-pill-locked {
+  border-style: dashed;
+  border-color: #c84b31;
+  color: #a83820;
+  background: #fdf6f3;
+}
+
+.topic-pill-locked:hover {
+  background: #fbece6;
+}
+
+.hr-modal-banner {
+  grid-column: 1 / -1;
+  background: #fdf6f3 !important;
+  border: 1.5px dashed #c84b31 !important;
+}
+
+.hr-lock-sheet {
+  width: min(410px, calc(100vw - 28px));
+  background: #fffdf8;
+  border: 1.5px solid #d7cfbe;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(24, 28, 36, 0.25);
+  animation: fadeSnap 0.18s ease-out;
+}
+
+.hr-lock-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hr-lock-seal {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #fdf2ee;
+  border: 1.5px solid #e6b8ad;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.hr-lock-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #1f242d;
+}
+
+.hr-lock-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #57534e;
+}
+
+.hr-lock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hr-lock-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #355070;
+}
+
+.hr-lock-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #d5cab5;
+  background: #ffffff;
+  color: #1f242d;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 140ms ease;
+}
+
+.hr-lock-field input:focus {
+  border-color: #355070;
+}
+
+.hr-pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hr-pass-wrap input {
+  padding-right: 60px;
+}
+
+.hr-pass-toggle {
+  position: absolute;
+  right: 8px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: #f4f1ea;
+  color: #355070;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hr-pass-toggle:hover {
+  background: #e7e1d4;
+}
+
+.hr-lock-error {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.hr-lock-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* HR Strategy & Delivery Panel (Right Slide Card, No SVG Illustration Needed) */
+.hr-strategy-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  background: linear-gradient(165deg, #fffdf8 0%, #faf6ed 100%);
+}
+
+.hr-strategy-heading {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1f242d;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e3dac7;
+  border-left: 4px solid #c84b31;
+}
+
+.hr-cues-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #2c3543;
+}
+
+.hr-cues-list li {
+  animation: fadeSnap 0.36s cubic-bezier(.16, 1, .3, 1) backwards;
+}
+
+.hr-proof-section {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #e3dac7;
+}
+
+.hr-proof-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #4f775a;
+  margin-bottom: 7px;
+}
+
+.hr-proof-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hr-proof-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #edf3ee;
+  border: 1px solid #b9d3bf;
+  color: #2a4d34;
+  font-size: 12px;
+  font-weight: 700;
+}

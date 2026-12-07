@@ -6,8 +6,10 @@ import { SEC_04_05_SPECS } from './specs/sec04_05.mjs';
 import { SEC_06_07_SPECS } from './specs/sec06_07.mjs';
 import { SEC_08_10_SPECS } from './specs/sec08_10.mjs';
 import { CODE_OUTPUTS } from './specs/codeOutputs.mjs';
+import { loadAndEncryptHrSection } from './parseHrQuestions.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, '../..');
 const SECTIONS_DIR = path.resolve(__dirname, '../../sections');
 const OUT_FILE = path.resolve(__dirname, '../src/data/deckData.json');
 
@@ -151,8 +153,29 @@ if (missingVisuals.length > 0 || missingCode.length > 0) {
   process.exit(1);
 }
 
+const hrVault = loadAndEncryptHrSection(
+  ROOT_DIR,
+  process.env.HR_VAULT_USER || 'samurai',
+  process.env.HR_VAULT_PASS || 'b00mer10'
+);
+
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
-fs.writeFileSync(OUT_FILE, JSON.stringify({ topics, questions }, null, 2));
+fs.writeFileSync(
+  OUT_FILE,
+  JSON.stringify(
+    {
+      topics,
+      questions,
+      hrVault: {
+        topic: hrVault.hrMeta,
+        authHash: hrVault.hrAuthHash,
+        encryptedBlob: hrVault.hrEncryptedBlob
+      }
+    },
+    null,
+    2
+  )
+);
 console.log(
-  `Generated deckData.json cleanly: ${topics.length} topics, ${questions.length} total slides (${diagramCount} Japanese visual stories + ${codeCount} Sumi code terminals)`
+  `Generated deckData.json cleanly: ${topics.length} public topics + 1 encrypted HR vault (${hrVault.count} HR Qs), ${questions.length} public slides (${diagramCount} Japanese visual stories + ${codeCount} Sumi code terminals)`
 );

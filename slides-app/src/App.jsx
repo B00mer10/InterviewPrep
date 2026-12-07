@@ -4,6 +4,8 @@ import { SlideStage } from './components/SlideStage.jsx';
 import { TopicModal } from './components/TopicModal.jsx';
 import { PodcastBar } from './components/PodcastBar.jsx';
 import { LoadingScreen } from './components/LoadingScreen.jsx';
+import { HrUnlockModal } from './components/HrUnlockModal.jsx';
+import { unlockHrPayload } from './utils/hrVault.js';
 import {
   getBestNaturalVoice,
   getRankedEnglishVoices,
@@ -12,18 +14,51 @@ import {
   stopSpeaking
 } from './utils/naturalVoice.js';
 
+const HR_SESSION_KEY = 'washi_hr_vault_session';
+
+function restoreHrFromSession(hrVault) {
+  if (!hrVault?.encryptedBlob || !hrVault?.authHash) return null;
+  try {
+    const raw = window.sessionStorage.getItem(HR_SESSION_KEY);
+    if (!raw) return null;
+    const { u, p } = JSON.parse(raw);
+    return unlockHrPayload(hrVault.encryptedBlob, hrVault.authHash, u, p);
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
-  const { topics, questions } = deckData;
+  const { topics: publicTopics, questions: publicQuestions, hrVault } = deckData;
   const initParams = new URLSearchParams(window.location.search);
   const initTopic = initParams.get('topic') || 'all';
   const initQ = Number(initParams.get('q') || 0);
 
-  const [selectedTopic, setSelectedTopic] = useState(
-    initTopic === 'all' || topics.some((t) => t.id === initTopic) ? initTopic : 'all'
+  const [hrQuestions, setHrQuestions] = useState(() => restoreHrFromSession(hrVault));
+  const [hrUnlockOpen, setHrUnlockOpen] = useState(
+    () => initTopic === '01' && !restoreHrFromSession(hrVault)
   );
+
+  const topics = useMemo(
+    () => (hrQuestions && hrVault?.topic ? [hrVault.topic, ...publicTopics] : publicTopics),
+    [hrQuestions, hrVault, publicTopics]
+  );
+
+  const questions = useMemo(
+    () => (hrQuestions ? [...hrQuestions, ...publicQuestions] : publicQuestions),
+    [hrQuestions, publicQuestions]
+  );
+
+  const [selectedTopic, setSelectedTopic] = useState(() => {
+    const restored = restoreHrFromSession(hrVault);
+    if (initTopic === '01' && restored) return '01';
+    return initTopic === 'all' || publicTopics.some((t) => t.id === initTopic) ? initTopic : 'all';
+  });
   const [currentIdx, setCurrentIdx] = useState(() => {
     if (!initQ) return 0;
-    const pool = initTopic === 'all' ? questions : questions.filter((q) => q.topicId === initTopic);
+    const restored = restoreHrFromSession(hrVault);
+    const poolBase = restored ? [...restored, ...publicQuestions] : publicQuestions;
+    const pool = initTopic === 'all' ? poolBase : poolBase.filter((q) => q.topicId === initTopic);
     const found = pool.findIndex((q) => q.num === initQ);
     return found >= 0 ? found : 0;
   });
@@ -185,6 +220,10 @@ export default function App() {
   // Switching topic resets cleanly to Question #1 of that section (and restarts Podcast from #1 if active!)
   const handleSelectTopic = useCallback(
     (topicId) => {
+      if (topicId === '01' && !hrQuestions) {
+        setHrUnlockOpen(true);
+        return;
+      }
       clearSpeechTimers();
       resumeSentenceIdxRef.current = 0;
       setSelectedTopic(topicId);
@@ -200,8 +239,56 @@ export default function App() {
         setSpeakingPart(null);
       }
     },
-    [clearSpeechTimers, podcastActive]
+    [clearSpeechTimers, podcastActive, hrQuestions]
   );
+
+  const handleAttemptUnlockHr = useCallback(
+    (u, p) => {
+      if (!hrVault) return false;
+      const unlocked = unlockHrPayload(hrVault.encryptedBlob, hrVault.authHash, u, p);
+      if (!unlocked) return false;
+      try {
+        window.sessionStorage.setItem(HR_SESSION_KEY, JSON.stringify({ u, p }));
+      } catch {
+        // Ignore private storage quota restrictions
+      }
+      clearSpeechTimers();
+      resumeSentenceIdxRef.current = 0;
+      setHrQuestions(unlocked);
+      setHrUnlockOpen(false);
+      setSelectedTopic('01');
+      setCurrentIdx(0);
+      setAnimSeed((s) => s + 1);
+      if (podcastActive) {
+        chimeNextPlayRef.current = true;
+        setPodcastPaused(false);
+        setPodcastPlayTrigger((t) => t + 1);
+      } else {
+        setIsSpeaking(false);
+        setSpeakingPart(null);
+      }
+      return true;
+    },
+    [hrVault, clearSpeechTimers, podcastActive]
+  );
+
+  const handleLockHr = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(HR_SESSION_KEY);
+    } catch {
+      // Ignore storage error
+    }
+    clearSpeechTimers();
+    resumeSentenceIdxRef.current = 0;
+    setHrQuestions(null);
+    setIsSpeaking(false);
+    setSpeakingPart(null);
+    if (podcastActive) setPodcastPaused(true);
+    if (selectedTopic === '01') {
+      setSelectedTopic('all');
+      setCurrentIdx(0);
+    }
+  }, [clearSpeechTimers, podcastActive, selectedTopic]);
 
   const goPrev = useCallback(() => {
     clearSpeechTimers();
@@ -432,6 +519,7 @@ export default function App() {
 
   useEffect(() => {
     function onKey(e) {
+      if (hrUnlockOpen) return;
       if (modalOpen) {
         if (e.key === 'Escape') setModalOpen(false);
         return;
@@ -452,7 +540,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goNext, goPrev, replay, modalOpen]);
+  }, [goNext, goPrev, replay, modalOpen, hrUnlockOpen]);
 
   const handleTouchStart = useCallback((e) => {
     if (e.target.closest('.sumi-term-code, .topic-strip')) {
@@ -503,8 +591,19 @@ export default function App() {
 
         <div className="header-actions">
           <button type="button" className="w-btn" onClick={() => setModalOpen(true)}>
-            ☰ Browse <span className="hide-xs">/ Search</span> (350)
+            ☰ Browse <span className="hide-xs">/ Search</span> ({questions.length})
           </button>
+
+          {hrQuestions && (
+            <button
+              type="button"
+              className="w-btn"
+              onClick={handleLockHr}
+              title="Re-lock private HR Round answers"
+            >
+              🔒 Lock HR
+            </button>
+          )}
 
           {isSpeechSupported() && (
             <button
@@ -538,6 +637,19 @@ export default function App() {
           <span className="topic-count">({questions.length})</span>
         </button>
 
+        {!hrQuestions && hrVault?.topic && (
+          <button
+            type="button"
+            className="topic-pill topic-pill-locked"
+            onClick={() => setHrUnlockOpen(true)}
+            title="Private HR Round answers — sign in to unlock"
+          >
+            <span className="topic-kanji">🔒</span>
+            <span>01 {hrVault.topic.shortTitle}</span>
+            <span className="topic-count">({hrVault.topic.count})</span>
+          </button>
+        )}
+
         {topics.map((t) => (
           <button
             key={t.id}
@@ -545,7 +657,7 @@ export default function App() {
             className={`topic-pill ${selectedTopic === t.id ? 'active' : ''}`}
             onClick={() => handleSelectTopic(t.id)}
           >
-            <span className="topic-kanji">{t.seal}</span>
+            <span className="topic-kanji">{t.id === '01' ? '🔓' : t.seal}</span>
             <span>
               {t.id} {t.shortTitle}
             </span>
@@ -557,7 +669,7 @@ export default function App() {
       {/* Mobile Compact Topic Dropdown */}
       <div className="mobile-topic-bar">
         <span className="topic-kanji" style={{ fontSize: 12, padding: '4px 7px' }}>
-          {selectedTopic === 'all' ? '全' : topicInfo?.seal}
+          {selectedTopic === 'all' ? '全' : selectedTopic === '01' ? '🔓' : topicInfo?.seal}
         </span>
         <select
           aria-label="Select Topic"
@@ -566,8 +678,12 @@ export default function App() {
           onChange={(e) => handleSelectTopic(e.target.value)}
         >
           <option value="all">All Topics ({questions.length} Questions)</option>
+          {!hrQuestions && hrVault?.topic && (
+            <option value="01">🔒 01 · HR Round ({hrVault.topic.count} Locked)</option>
+          )}
           {topics.map((t) => (
             <option key={t.id} value={t.id}>
+              {t.id === '01' ? '🔓 ' : ''}
               {t.id} · {t.fullTitle} ({t.count})
             </option>
           ))}
@@ -677,7 +793,11 @@ export default function App() {
               <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
             </div>
             <span style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', color: '#355070' }}>
-              {safeIdx + 1} / {visibleSlides.length} (Q #{currentQuestion?.num})
+              {safeIdx + 1} / {visibleSlides.length} (
+              {currentQuestion?.slideType === 'hr'
+                ? `HR Q${currentQuestion.hrNum}`
+                : `Q #${currentQuestion?.num}`}
+              )
             </span>
           </div>
         </footer>
@@ -688,7 +808,16 @@ export default function App() {
         onClose={() => setModalOpen(false)}
         questions={questions}
         currentNum={currentQuestion?.num}
+        hrLocked={!hrQuestions}
+        hrCount={hrVault?.topic?.count || 40}
+        onUnlockHr={() => setHrUnlockOpen(true)}
         onSelectQuestion={jumpToQuestionNumber}
+      />
+
+      <HrUnlockModal
+        open={hrUnlockOpen}
+        onClose={() => setHrUnlockOpen(false)}
+        onAttemptUnlock={handleAttemptUnlockHr}
       />
       </div>
     </>
