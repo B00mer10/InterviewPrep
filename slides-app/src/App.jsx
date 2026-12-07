@@ -2,6 +2,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import deckData from './data/deckData.json';
 import { SlideStage } from './components/SlideStage.jsx';
 import { TopicModal } from './components/TopicModal.jsx';
+import { PodcastBar } from './components/PodcastBar.jsx';
+import { LoadingScreen } from './components/LoadingScreen.jsx';
+import {
+  getBestNaturalVoice,
+  getRankedEnglishVoices,
+  isSpeechSupported,
+  speakQuestionSlide,
+  stopSpeaking
+} from './utils/naturalVoice.js';
 
 export default function App() {
   const { topics, questions } = deckData;
@@ -20,9 +29,24 @@ export default function App() {
   });
   const [animSeed, setAnimSeed] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
+  const [showLoader, setShowLoader] = useState(() => initParams.get('skipLoader') !== '1');
+
+  // Unified Voice & Podcast State
+  const [voices, setVoices] = useState([]);
+  const [selectedVoice, setSelectedVoice] = useState('');
+  const [playbackRate, setPlaybackRate] = useState(0.9);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speakingPart, setSpeakingPart] = useState(null);
+  const [podcastActive, setPodcastActive] = useState(initParams.get('podcast') === '1');
+  const [podcastPaused, setPodcastPaused] = useState(initParams.get('podcast') === '1');
+  const [podcastPlayTrigger, setPodcastPlayTrigger] = useState(0);
+
   const stageShellRef = useRef(null);
   const touchStartRef = useRef(null);
   const topicStripRef = useRef(null);
+  const resumeSentenceIdxRef = useRef(0);
+  const autoAdvanceTimerRef = useRef(null);
+  const chimeNextPlayRef = useRef(false);
 
   const visibleSlides = useMemo(() => {
     if (selectedTopic === 'all') return questions;
@@ -33,34 +57,144 @@ export default function App() {
   const currentQuestion = visibleSlides[safeIdx];
   const topicInfo = topics.find((t) => t.id === currentQuestion?.topicId) || topics[0];
 
+  const clearSpeechTimers = useCallback(() => {
+    if (autoAdvanceTimerRef.current) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    stopSpeaking();
+  }, []);
+
+  // Load soothing English voices & rank defaults
+  useEffect(() => {
+    if (!isSpeechSupported()) return;
+    function refreshVoices() {
+      const ranked = getRankedEnglishVoices();
+      setVoices(ranked);
+      if (ranked.length > 0) {
+        setSelectedVoice((prev) => prev || getBestNaturalVoice()?.name || ranked[0].name);
+      }
+    }
+    refreshVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', refreshVoices);
+      clearSpeechTimers();
+    };
+  }, [clearSpeechTimers]);
+
+  // Podcast continuous playback loop synced cleanly with slide / section changes
+  useEffect(() => {
+    if (!podcastActive || podcastPaused || !currentQuestion) return;
+
+    const shouldChime = chimeNextPlayRef.current;
+    chimeNextPlayRef.current = false;
+
+    const started = speakQuestionSlide(currentQuestion, {
+      startIdx: resumeSentenceIdxRef.current,
+      voiceName: selectedVoice,
+      rate: playbackRate,
+      chimeStart: shouldChime,
+      onIndexChange: (sIdx) => {
+        resumeSentenceIdxRef.current = sIdx;
+      },
+      onPartChange: (part) => setSpeakingPart(part),
+      onEnd: () => {
+        setIsSpeaking(false);
+        setSpeakingPart(null);
+        resumeSentenceIdxRef.current = 0;
+
+        if (safeIdx < visibleSlides.length - 1) {
+          autoAdvanceTimerRef.current = setTimeout(() => {
+            chimeNextPlayRef.current = true;
+            setCurrentIdx((idx) => Math.min(idx + 1, visibleSlides.length - 1));
+            setAnimSeed((s) => s + 1);
+            setPodcastPlayTrigger((t) => t + 1);
+          }, 950);
+        } else {
+          setPodcastPaused(true);
+        }
+      }
+    });
+
+    if (started) setIsSpeaking(true);
+
+    return () => {
+      clearSpeechTimers();
+    };
+  }, [
+    podcastActive,
+    podcastPaused,
+    podcastPlayTrigger,
+    currentQuestion,
+    safeIdx,
+    visibleSlides.length,
+    selectedVoice,
+    playbackRate,
+    clearSpeechTimers
+  ]);
+
   const replay = useCallback(() => {
     setAnimSeed((s) => s + 1);
   }, []);
 
-  const handleSelectTopic = useCallback((topicId) => {
-    setSelectedTopic(topicId);
-    setCurrentIdx(0);
-    setAnimSeed((s) => s + 1);
-  }, []);
+  // Switching topic resets cleanly to Question #1 of that section (and restarts Podcast from #1 if active!)
+  const handleSelectTopic = useCallback(
+    (topicId) => {
+      clearSpeechTimers();
+      resumeSentenceIdxRef.current = 0;
+      setSelectedTopic(topicId);
+      setCurrentIdx(0);
+      setAnimSeed((s) => s + 1);
+
+      if (podcastActive) {
+        chimeNextPlayRef.current = true;
+        setPodcastPaused(false);
+        setPodcastPlayTrigger((t) => t + 1);
+      } else {
+        setIsSpeaking(false);
+        setSpeakingPart(null);
+      }
+    },
+    [clearSpeechTimers, podcastActive]
+  );
 
   const goPrev = useCallback(() => {
-    setCurrentIdx((idx) => {
-      if (idx > 0) return idx - 1;
-      return idx;
-    });
+    clearSpeechTimers();
+    resumeSentenceIdxRef.current = 0;
+    setCurrentIdx((idx) => (idx > 0 ? idx - 1 : idx));
     setAnimSeed((s) => s + 1);
-  }, []);
+
+    if (podcastActive) {
+      chimeNextPlayRef.current = true;
+      setPodcastPaused(false);
+      setPodcastPlayTrigger((t) => t + 1);
+    } else {
+      setIsSpeaking(false);
+      setSpeakingPart(null);
+    }
+  }, [clearSpeechTimers, podcastActive]);
 
   const goNext = useCallback(() => {
-    setCurrentIdx((idx) => {
-      if (idx < visibleSlides.length - 1) return idx + 1;
-      return idx;
-    });
+    clearSpeechTimers();
+    resumeSentenceIdxRef.current = 0;
+    setCurrentIdx((idx) => (idx < visibleSlides.length - 1 ? idx + 1 : idx));
     setAnimSeed((s) => s + 1);
-  }, [visibleSlides.length]);
+
+    if (podcastActive) {
+      chimeNextPlayRef.current = true;
+      setPodcastPaused(false);
+      setPodcastPlayTrigger((t) => t + 1);
+    } else {
+      setIsSpeaking(false);
+      setSpeakingPart(null);
+    }
+  }, [visibleSlides.length, clearSpeechTimers, podcastActive]);
 
   const jumpToQuestionNumber = useCallback(
     (num) => {
+      clearSpeechTimers();
+      resumeSentenceIdxRef.current = 0;
       const idxInCurrent = visibleSlides.findIndex((q) => q.num === num);
       if (idxInCurrent >= 0) {
         setCurrentIdx(idxInCurrent);
@@ -70,8 +204,95 @@ export default function App() {
         setCurrentIdx(allIdx >= 0 ? allIdx : 0);
       }
       setAnimSeed((s) => s + 1);
+
+      if (podcastActive) {
+        chimeNextPlayRef.current = true;
+        setPodcastPaused(false);
+        setPodcastPlayTrigger((t) => t + 1);
+      } else {
+        setIsSpeaking(false);
+        setSpeakingPart(null);
+      }
     },
-    [visibleSlides, questions]
+    [visibleSlides, questions, clearSpeechTimers, podcastActive]
+  );
+
+  // Header Podcast toggle button
+  const togglePodcastMode = useCallback(() => {
+    if (podcastActive) {
+      clearSpeechTimers();
+      resumeSentenceIdxRef.current = 0;
+      setPodcastActive(false);
+      setPodcastPaused(false);
+      setIsSpeaking(false);
+      setSpeakingPart(null);
+    } else {
+      clearSpeechTimers();
+      resumeSentenceIdxRef.current = 0;
+      chimeNextPlayRef.current = true;
+      setPodcastActive(true);
+      setPodcastPaused(false);
+      setPodcastPlayTrigger((t) => t + 1);
+    }
+  }, [podcastActive, clearSpeechTimers]);
+
+  const handlePodcastPausePlay = useCallback(() => {
+    if (!podcastActive) return;
+    if (podcastPaused) {
+      setPodcastPaused(false);
+      setPodcastPlayTrigger((t) => t + 1);
+    } else {
+      clearSpeechTimers();
+      setPodcastPaused(true);
+      setIsSpeaking(false);
+      setSpeakingPart(null);
+    }
+  }, [podcastActive, podcastPaused, clearSpeechTimers]);
+
+  // Single-slide "Listen" button inside SlideStage
+  const handleToggleSingleListen = useCallback(() => {
+    if (podcastActive) {
+      handlePodcastPausePlay();
+      return;
+    }
+    if (isSpeaking) {
+      clearSpeechTimers();
+      setIsSpeaking(false);
+      setSpeakingPart(null);
+      return;
+    }
+    const ok = speakQuestionSlide(currentQuestion, {
+      voiceName: selectedVoice,
+      rate: playbackRate,
+      onPartChange: (part) => setSpeakingPart(part),
+      onEnd: () => {
+        setIsSpeaking(false);
+        setSpeakingPart(null);
+      }
+    });
+    if (ok) setIsSpeaking(true);
+  }, [podcastActive, handlePodcastPausePlay, isSpeaking, clearSpeechTimers, currentQuestion, selectedVoice, playbackRate]);
+
+  const handleChangeRate = useCallback(
+    (nextRate) => {
+      setPlaybackRate(nextRate);
+      if (podcastActive && !podcastPaused) {
+        clearSpeechTimers();
+        setPodcastPlayTrigger((t) => t + 1);
+      }
+    },
+    [podcastActive, podcastPaused, clearSpeechTimers]
+  );
+
+  const handleSelectVoice = useCallback(
+    (name) => {
+      setSelectedVoice(name);
+      if (podcastActive && !podcastPaused) {
+        clearSpeechTimers();
+        setPodcastPlayTrigger((t) => t + 1);
+      }
+    },
+    [podcastActive, podcastPaused, clearSpeechTimers]
   );
 
   const nextTopicObj = useMemo(() => {
@@ -104,13 +325,6 @@ export default function App() {
     p.set('q', String(currentQuestion.num));
     window.history.replaceState(null, '', `?${p.toString()}`);
   }, [selectedTopic, currentQuestion]);
-
-  useEffect(() => {
-    const activePill = topicStripRef.current?.querySelector('.topic-pill.active');
-    if (activePill && typeof activePill.scrollIntoView === 'function') {
-      activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
-    }
-  }, [selectedTopic]);
 
   useEffect(() => {
     function onKey(e) {
@@ -165,7 +379,9 @@ export default function App() {
   const progressPct = visibleSlides.length > 0 ? ((safeIdx + 1) / visibleSlides.length) * 100 : 0;
 
   return (
-    <div ref={stageShellRef} className="app-shell">
+    <>
+      {showLoader && <LoadingScreen onComplete={() => setShowLoader(false)} />}
+      <div ref={stageShellRef} className={`app-shell ${podcastActive ? 'has-podcast' : ''}`}>
       {/* Top Studio Ribbon */}
       <header className="top-bar">
         <div className="brand-wrap">
@@ -185,6 +401,18 @@ export default function App() {
           <button type="button" className="w-btn" onClick={() => setModalOpen(true)}>
             ☰ Browse <span className="hide-xs">/ Search</span> (350)
           </button>
+
+          {isSpeechSupported() && (
+            <button
+              type="button"
+              className={`w-btn podcast-toggle-btn ${podcastActive ? 'active' : ''}`}
+              onClick={togglePodcastMode}
+              title="Read all questions in this section sequentially like a soothing podcast"
+            >
+              🎙 {podcastActive ? 'Podcast On' : 'Podcast'}
+            </button>
+          )}
+
           <button type="button" className="w-btn w-btn-vermilion" onClick={replay} title="Shortcut: R">
             ↻ Replay
           </button>
@@ -261,6 +489,9 @@ export default function App() {
           topicIndex={safeIdx}
           topicTotal={visibleSlides.length}
           topicSeal={topicInfo?.seal}
+          isSpeaking={isSpeaking}
+          speakingPart={speakingPart}
+          onToggleListen={handleToggleSingleListen}
         />
 
         <button
@@ -275,45 +506,65 @@ export default function App() {
         </button>
       </main>
 
-      {/* Bottom Progress & Forward / Backward Controls */}
-      <footer className="bottom-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button
-            type="button"
-            className="w-btn"
-            onClick={goPrev}
-            disabled={safeIdx === 0}
-          >
-            ← Back
-          </button>
-          <button
-            type="button"
-            className="w-btn w-btn-primary"
-            onClick={goNext}
-            disabled={safeIdx >= visibleSlides.length - 1}
-          >
-            Forward →
-          </button>
-          {nextTopicObj && safeIdx === visibleSlides.length - 1 && (
+      {/* Bottom Dock: Podcast Bar (when active) + Navigation Controls */}
+      <div className="bottom-dock">
+        <PodcastBar
+          active={podcastActive}
+          paused={podcastPaused}
+          question={currentQuestion}
+          topicIndex={safeIdx}
+          topicTotal={visibleSlides.length}
+          speakingPart={speakingPart}
+          voices={voices}
+          selectedVoice={selectedVoice}
+          playbackRate={playbackRate}
+          onSelectVoice={handleSelectVoice}
+          onChangeRate={handleChangeRate}
+          onTogglePause={handlePodcastPausePlay}
+          onPrevQuestion={goPrev}
+          onNextQuestion={goNext}
+          onClose={togglePodcastMode}
+        />
+
+        <footer className="bottom-bar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button
               type="button"
-              className="w-btn w-btn-vermilion"
-              onClick={() => handleSelectTopic(nextTopicObj.id)}
+              className="w-btn"
+              onClick={goPrev}
+              disabled={safeIdx === 0}
             >
-              Next Topic: {nextTopicObj.id} {nextTopicObj.shortTitle} →
+              ← Back
             </button>
-          )}
-        </div>
-
-        <div className="progress-track-wrap">
-          <div className="progress-bar-bg">
-            <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
+            <button
+              type="button"
+              className="w-btn w-btn-primary"
+              onClick={goNext}
+              disabled={safeIdx >= visibleSlides.length - 1}
+            >
+              Forward →
+            </button>
+            {nextTopicObj && safeIdx === visibleSlides.length - 1 && (
+              <button
+                type="button"
+                className="w-btn w-btn-vermilion"
+                onClick={() => handleSelectTopic(nextTopicObj.id)}
+              >
+                Next Topic: {nextTopicObj.id} {nextTopicObj.shortTitle} →
+              </button>
+            )}
           </div>
-          <span style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', color: '#355070' }}>
-            {safeIdx + 1} / {visibleSlides.length} (Q #{currentQuestion?.num})
-          </span>
-        </div>
-      </footer>
+
+          <div className="progress-track-wrap">
+            <div className="progress-bar-bg">
+              <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
+            </div>
+            <span style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', color: '#355070' }}>
+              {safeIdx + 1} / {visibleSlides.length} (Q #{currentQuestion?.num})
+            </span>
+          </div>
+        </footer>
+      </div>
 
       <TopicModal
         open={modalOpen}
@@ -322,6 +573,7 @@ export default function App() {
         currentNum={currentQuestion?.num}
         onSelectQuestion={jumpToQuestionNumber}
       />
-    </div>
+      </div>
+    </>
   );
 }

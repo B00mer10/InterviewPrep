@@ -1,40 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { RichText } from '../utils/formatRichText.jsx';
 import { WashiSvgVisual } from './visuals/WashiSvgVisual.jsx';
 import { SumiTerminal } from './SumiTerminal.jsx';
-import { isSpeechSupported, speakQuestionSlide, stopSpeaking } from '../utils/naturalVoice.js';
+import { isSpeechSupported } from '../utils/naturalVoice.js';
 
-export function SlideStage({ question, animKey, topicIndex, topicTotal, topicSeal }) {
-  const [speakingPart, setSpeakingPart] = useState(null);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-
-  useEffect(() => {
-    stopSpeaking();
-    setIsSpeaking(false);
-    setSpeakingPart(null);
-    return () => {
-      stopSpeaking();
-    };
-  }, [question?.num]);
-
+export function SlideStage({
+  question,
+  animKey,
+  topicIndex,
+  topicTotal,
+  topicSeal,
+  isSpeaking,
+  speakingPart,
+  onToggleListen
+}) {
   if (!question) return null;
-
-  function toggleVoice() {
-    if (isSpeaking) {
-      stopSpeaking();
-      setIsSpeaking(false);
-      setSpeakingPart(null);
-      return;
-    }
-    const ok = speakQuestionSlide(question, {
-      onPartChange: (part) => setSpeakingPart(part),
-      onEnd: () => {
-        setIsSpeaking(false);
-        setSpeakingPart(null);
-      }
-    });
-    if (ok) setIsSpeaking(true);
-  }
 
   return (
     <article className="slide-stage" aria-live="polite">
@@ -51,7 +31,7 @@ export function SlideStage({ question, animKey, topicIndex, topicTotal, topicSea
               <button
                 type="button"
                 className={`voice-btn ${isSpeaking ? 'speaking' : ''}`}
-                onClick={toggleVoice}
+                onClick={onToggleListen}
                 aria-label={isSpeaking ? 'Stop reading slide' : 'Listen to Question, Answer and Example'}
                 title={isSpeaking ? 'Stop Voice' : 'Listen naturally (Question + Answer + Example)'}
               >

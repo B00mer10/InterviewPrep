@@ -386,6 +386,24 @@ html, body, #root {
   display: none;
 }
 
+.podcast-toggle-btn {
+  background: #edf3ee;
+  border-color: var(--matcha);
+  color: #2a4d34;
+}
+
+.podcast-toggle-btn:hover:not(:disabled) {
+  background: #e1ede3;
+  border-color: #2a4d34;
+}
+
+.podcast-toggle-btn.active {
+  background: var(--matcha);
+  border-color: var(--matcha);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(79, 119, 90, 0.28);
+}
+
 @media (max-width: 900px) {
   .slide-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -518,21 +536,69 @@ html, body, #root {
     margin-top: 8px;
     padding-top: 6px;
   }
-  .bottom-bar {
+  .app-shell.has-podcast {
+    padding-bottom: 152px;
+  }
+  .bottom-dock {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 0 !important;
+    box-shadow: 0 -4px 18px rgba(31, 36, 45, 0.14);
+  }
+  .bottom-bar {
     border-radius: 0;
     border-left: none;
     border-right: none;
     border-bottom: none;
-    background: rgba(255, 253, 248, 0.96);
+    background: rgba(255, 253, 248, 0.98);
     backdrop-filter: blur(8px);
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -4px 16px rgba(31, 36, 45, 0.1);
     gap: 8px;
+  }
+  .podcast-bar {
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid #334155 !important;
+    padding: 7px 10px !important;
+    gap: 6px !important;
+  }
+  .podcast-status {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .podcast-title {
+    font-size: 11.5px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .podcast-right {
+    flex-shrink: 0;
+    gap: 5px !important;
+    justify-content: flex-end;
+  }
+  .podcast-voice-select {
+    max-width: 106px !important;
+    font-size: 11px !important;
+    padding: 4px 6px !important;
+  }
+  .pod-speed-btn {
+    padding: 5px 8px !important;
+    font-size: 11.5px !important;
+  }
+  .podcast-controls {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .podcast-controls .pod-btn {
+    flex: 1;
+    text-align: center;
   }
   .bottom-bar .w-btn {
     min-height: 36px;
@@ -766,6 +832,227 @@ html, body, #root {
   color: var(--sumi-muted);
 }
 
+/* Bottom Dock & Podcast Audio Bar */
+.bottom-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.podcast-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #1f242d;
+  color: #faf6ed;
+  border: 1.5px solid #334155;
+  border-radius: 12px;
+  padding: 9px 14px;
+  box-shadow: 0 6px 20px rgba(24, 28, 36, 0.16);
+}
+
+.podcast-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.podcast-info {
+  min-width: 0;
+}
+
+.podcast-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #faf6ed;
+  white-space: nowrap;
+}
+
+.podcast-sub {
+  font-size: 11.5px;
+  color: #d4a338;
+  font-weight: 700;
+}
+
+.wave-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  padding: 2px 0;
+}
+
+.wave-bars span {
+  display: block;
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: #7dd3a8;
+}
+
+.wave-bars.playing span:nth-child(1) {
+  animation: waveBar 0.9s ease-in-out infinite;
+}
+.wave-bars.playing span:nth-child(2) {
+  animation: waveBar 0.9s 0.2s ease-in-out infinite;
+}
+.wave-bars.playing span:nth-child(3) {
+  animation: waveBar 0.9s 0.4s ease-in-out infinite;
+}
+
+@keyframes waveBar {
+  0%, 100% { height: 5px; opacity: 0.65; }
+  50% { height: 17px; opacity: 1; }
+}
+
+.podcast-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pod-btn {
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid #3e4c60;
+  background: #2b3544;
+  color: #faf6ed;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.pod-btn:hover:not(:disabled) {
+  background: #39465a;
+}
+
+.pod-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.pod-btn-main {
+  background: #c84b31;
+  border-color: #e06146;
+  color: #ffffff;
+}
+
+.pod-btn-main:hover:not(:disabled) {
+  background: #b13d24;
+}
+
+.podcast-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.podcast-voice-select {
+  max-width: 195px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid #3e4c60;
+  background: #171f2c;
+  color: #faf6ed;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* YouTube-style Playback Speed Control */
+.pod-speed-wrap {
+  position: relative;
+}
+
+.pod-speed-btn {
+  min-width: 48px;
+  padding: 5px 10px;
+  font-variant-numeric: tabular-nums;
+  background: #171f2c;
+  border-color: #4b5c74;
+  color: #e2e8f0;
+}
+
+.pod-speed-btn.open,
+.pod-speed-btn:hover {
+  background: #2b384b;
+  border-color: #d4a338;
+  color: #ffffff;
+}
+
+.pod-speed-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: 162px;
+  background: rgba(20, 25, 34, 0.97);
+  backdrop-filter: blur(10px);
+  border: 1px solid #3e4c60;
+  border-radius: 10px;
+  padding: 6px 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+  z-index: 80;
+  animation: fadeSnap 0.16s ease-out;
+}
+
+.pod-speed-header {
+  padding: 6px 12px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  border-bottom: 1px solid #2b3544;
+  margin-bottom: 3px;
+}
+
+.pod-speed-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: none;
+  background: transparent;
+  color: #f1f5f9;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 110ms ease;
+}
+
+.pod-speed-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pod-speed-item.active {
+  color: #ffd166;
+  font-weight: 800;
+  background: rgba(212, 163, 56, 0.14);
+}
+
+.pod-speed-check {
+  width: 14px;
+  font-size: 12px;
+  color: #ffd166;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.pod-speed-tag {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
 /* Bottom Navigation Bar & Progress */
 .bottom-bar {
   display: flex;
@@ -996,4 +1283,220 @@ html, body, #root {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* =====================================================
+   Sleek Modern Light Loading Screen (Counter-Rotating Rings)
+   ===================================================== */
+.samurai-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f8fafc 58%, #eef2f7 100%);
+  color: #0f172a;
+  overflow: hidden;
+  transition: opacity 380ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.samurai-loader.is-exiting {
+  opacity: 0;
+  transform: scale(1.018);
+  pointer-events: none;
+}
+
+.samurai-loader-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(360px, calc(100vw - 40px));
+  text-align: center;
+}
+
+.samurai-emblem-wrap {
+  position: relative;
+  width: 212px;
+  height: 212px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.samurai-logo-halo {
+  position: absolute;
+  inset: 24px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 45%,
+    rgba(255, 30, 138, 0.16),
+    rgba(0, 210, 255, 0.16) 60%,
+    transparent 76%
+  );
+  filter: blur(16px);
+  pointer-events: none;
+}
+
+.samurai-svg-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.samurai-ring-cw {
+  animation: samuraiSpin 3.4s linear infinite;
+}
+
+.samurai-ring-ccw {
+  animation: samuraiSpinRev 2.6s linear infinite;
+}
+
+.samurai-logo-badge {
+  position: relative;
+  z-index: 2;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #161822 0%, #090a10 100%);
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.14),
+    0 0 0 1px rgba(255, 255, 255, 0.9),
+    -4px 0 16px rgba(255, 30, 138, 0.22),
+    4px 0 16px rgba(0, 210, 255, 0.22);
+  overflow: hidden;
+  animation: samuraiFloat 3s ease-in-out infinite;
+}
+
+.samurai-logo-img {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.samurai-title-block {
+  margin-bottom: 18px;
+}
+
+.samurai-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #64748b;
+  margin-bottom: 5px;
+}
+
+.samurai-heading {
+  margin: 0;
+  font-size: clamp(19px, 4.6vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.samurai-progress-block {
+  width: min(260px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.samurai-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.samurai-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff1e8a 0%, #9333ea 52%, #00c8ff 100%);
+  transition: width 60ms linear;
+}
+
+.samurai-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.samurai-status-text {
+  color: #64748b;
+}
+
+.samurai-pct {
+  color: #0f172a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.samurai-skip-btn {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  z-index: 3;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.9);
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.samurai-skip-btn:hover {
+  border-color: #cbd5e1;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+@keyframes samuraiSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes samuraiSpinRev {
+  to { transform: rotate(-360deg); }
+}
+@keyframes samuraiFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (max-width: 520px) {
+  .samurai-emblem-wrap {
+    width: 184px;
+    height: 184px;
+    margin-bottom: 18px;
+  }
+  .samurai-logo-badge {
+    width: 128px;
+    height: 128px;
+  }
+  .samurai-logo-img {
+    width: 112px;
+    height: 112px;
+  }
+  .samurai-skip-btn {
+    right: 16px;
+    bottom: 16px;
+  }
 }

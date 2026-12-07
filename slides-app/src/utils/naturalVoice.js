@@ -1,48 +1,92 @@
-// Natural-sounding Web Speech reader with neural voice ranking, technical symbol
-// normalization, and sentence-level chunking (prevents Chrome 15s cutoff).
+// Natural-sounding soothing Web Speech reader + gentle Japanese Zen chime (Web Audio API)
 
 let activeSessionId = 0;
 let activeTimer = null;
+let sharedAudioCtx = null;
 
 function isSpeechSupported() {
-  return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  return (
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof SpeechSynthesisUtterance !== 'undefined'
+  );
 }
 
-function scoreVoice(v) {
+/**
+ * Plays a very soft, soothing harmonic Zen bell chime (pure Web Audio, zero network assets)
+ * used gently between Podcast questions so transitions feel calm and natural.
+ */
+export function playSoothingChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+
+    const now = sharedAudioCtx.currentTime;
+    const freqs = [528, 792]; // Warm C5 + G5 fifth interval
+    freqs.forEach((hz, i) => {
+      const osc = sharedAudioCtx.createOscillator();
+      const gain = sharedAudioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(hz, now);
+
+      const peak = i === 0 ? 0.045 : 0.02;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+
+      osc.connect(gain);
+      gain.connect(sharedAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.1);
+    });
+  } catch {
+    // Ignore audio context restrictions gracefully
+  }
+}
+
+export function scoreVoice(v) {
   if (!v || !v.lang || !v.lang.toLowerCase().startsWith('en')) return -100;
   const name = (v.name || '').toLowerCase();
   const lang = (v.lang || '').toLowerCase();
   let score = 0;
 
-  // Prefer Microsoft Edge / Apple / Google natural neural voices
-  if (name.includes('natural')) score += 120;
-  if (name.includes('online')) score += 80;
-  if (name.includes('neural') || name.includes('wavenet')) score += 80;
-  if (name.includes('google us english') || name.includes('google uk english')) score += 75;
-  if (name.includes('aria') || name.includes('jenny') || name.includes('neerja') || name.includes('prabhat')) score += 50;
-  if (name.includes('samantha') || name.includes('siri') || name.includes('daniel') || name.includes('ava') || name.includes('rishi')) score += 45;
+  // Strongly prioritize warm, natural neural voices
+  if (name.includes('natural')) score += 140;
+  if (name.includes('online')) score += 85;
+  if (name.includes('neural') || name.includes('wavenet')) score += 85;
+  if (name.includes('aria') || name.includes('jenny') || name.includes('neerja')) score += 65;
+  if (name.includes('samantha') || name.includes('ava') || name.includes('siri') || name.includes('allison')) score += 55;
+  if (name.includes('google uk english female') || name.includes('google us english')) score += 78;
+  if (name.includes('prabhat') || name.includes('daniel') || name.includes('rishi')) score += 45;
   if (name.includes('enhanced') || name.includes('premium')) score += 40;
   if (lang === 'en-in' || lang === 'en-us' || lang === 'en-gb') score += 15;
-  if (name.includes('espeak') || name.includes('desktop')) score -= 25;
+  // Deprioritize robotic legacy SAPI/eSpeak voices
+  if (name.includes('david') || name.includes('zira') || name.includes('mark')) score -= 30;
+  if (name.includes('espeak') || name.includes('festival')) score -= 50;
 
   return score;
 }
 
-export function getBestNaturalVoice() {
-  if (!isSpeechSupported()) return null;
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices || voices.length === 0) return null;
+export function getRankedEnglishVoices() {
+  if (!isSpeechSupported()) return [];
+  const voices = window.speechSynthesis.getVoices() || [];
+  return voices
+    .filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'))
+    .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+}
 
-  let best = null;
-  let bestScore = -999;
-  for (const v of voices) {
-    const s = scoreVoice(v);
-    if (s > bestScore) {
-      bestScore = s;
-      best = v;
-    }
+export function getBestNaturalVoice(preferredName) {
+  const ranked = getRankedEnglishVoices();
+  if (ranked.length === 0) return null;
+  if (preferredName) {
+    const exact = ranked.find((v) => v.name === preferredName);
+    if (exact) return exact;
   }
-  return bestScore > -50 ? best : voices[0];
+  return ranked[0];
 }
 
 export function cleanTextForSpeech(raw) {
@@ -82,6 +126,35 @@ function splitSentences(text) {
     .filter((s) => s.length > 0);
 }
 
+export function buildSpeechQueue(question) {
+  if (!question) return [];
+  const titleText = cleanTextForSpeech(question.title);
+  const spokenSentences = splitSentences(cleanTextForSpeech(question.spoken));
+  const exampleSentences = splitSentences(cleanTextForSpeech(question.example));
+
+  const queue = [];
+  if (titleText) {
+    queue.push({ part: 'title', text: titleText, pauseAfter: 340 });
+  }
+  spokenSentences.forEach((s, i) => {
+    queue.push({
+      part: 'spoken',
+      text: s,
+      pauseAfter: i === spokenSentences.length - 1 ? 360 : 180
+    });
+  });
+  if (exampleSentences.length > 0) {
+    exampleSentences.forEach((s, i) => {
+      queue.push({
+        part: 'example',
+        text: i === 0 ? `For example, ${s}` : s,
+        pauseAfter: i === exampleSentences.length - 1 ? 0 : 170
+      });
+    });
+  }
+  return queue;
+}
+
 export function stopSpeaking() {
   activeSessionId++;
   if (activeTimer) {
@@ -93,7 +166,19 @@ export function stopSpeaking() {
   }
 }
 
-export function speakQuestionSlide(question, { onPartChange, onEnd, rate = 0.98 } = {}) {
+export function speakQuestionSlide(
+  question,
+  {
+    startIdx = 0,
+    voiceName = '',
+    rate = 0.91,
+    pitch = 0.97,
+    chimeStart = false,
+    onIndexChange,
+    onPartChange,
+    onEnd
+  } = {}
+) {
   if (!isSpeechSupported() || !question) {
     onEnd?.();
     return false;
@@ -101,34 +186,14 @@ export function speakQuestionSlide(question, { onPartChange, onEnd, rate = 0.98 
 
   stopSpeaking();
   const sessionId = activeSessionId;
-  const voice = getBestNaturalVoice();
-
-  const titleText = cleanTextForSpeech(question.title);
-  const spokenSentences = splitSentences(cleanTextForSpeech(question.spoken));
-  const exampleSentences = splitSentences(cleanTextForSpeech(question.example));
-
-  const queue = [];
-  if (titleText) {
-    queue.push({ part: 'title', text: titleText, pauseAfter: 260 });
-  }
-  spokenSentences.forEach((s, i) => {
-    queue.push({
-      part: 'spoken',
-      text: s,
-      pauseAfter: i === spokenSentences.length - 1 ? 260 : 120
-    });
-  });
-  if (exampleSentences.length > 0) {
-    exampleSentences.forEach((s, i) => {
-      queue.push({
-        part: 'example',
-        text: i === 0 ? `For example: ${s}` : s,
-        pauseAfter: i === exampleSentences.length - 1 ? 0 : 120
-      });
-    });
+  const queue = buildSpeechQueue(question);
+  if (queue.length === 0) {
+    onEnd?.();
+    return false;
   }
 
-  let idx = 0;
+  let idx = Math.max(0, Math.min(startIdx, queue.length - 1));
+  if (chimeStart) playSoothingChime();
 
   function speakNext() {
     if (sessionId !== activeSessionId) return;
@@ -138,9 +203,12 @@ export function speakQuestionSlide(question, { onPartChange, onEnd, rate = 0.98 
       return;
     }
 
+    const currentIdx = idx;
     const item = queue[idx++];
+    onIndexChange?.(currentIdx);
     onPartChange?.(item.part);
 
+    const voice = getBestNaturalVoice(voiceName);
     const utter = new SpeechSynthesisUtterance(item.text);
     if (voice) {
       utter.voice = voice;
@@ -148,22 +216,26 @@ export function speakQuestionSlide(question, { onPartChange, onEnd, rate = 0.98 
     } else {
       utter.lang = 'en-IN';
     }
+    // Slightly softer rate & pitch for relaxed, soothing storytelling
     utter.rate = rate;
-    utter.pitch = 1.0;
+    utter.pitch = pitch;
+    utter.volume = 0.95;
 
     let settled = false;
     const advance = () => {
       if (settled || sessionId !== activeSessionId) return;
       settled = true;
       if (item.pauseAfter > 0 && idx < queue.length) {
-        activeTimer = setTimeout(speakNext, item.pauseAfter);
+        const scaledPause = Math.max(70, Math.round(item.pauseAfter / Math.max(0.75, rate)));
+        activeTimer = setTimeout(speakNext, scaledPause);
       } else {
         speakNext();
       }
     };
 
     utter.onend = advance;
-    utter.onerror = () => {
+    utter.onerror = (ev) => {
+      if (ev?.error === 'interrupted' || ev?.error === 'canceled') return;
       if (sessionId === activeSessionId) {
         onPartChange?.(null);
         onEnd?.();
@@ -173,19 +245,21 @@ export function speakQuestionSlide(question, { onPartChange, onEnd, rate = 0.98 
     window.speechSynthesis.speak(utter);
   }
 
-  // Trigger voice loading warm-up if voices list wasn't populated yet
+  const startDelay = chimeStart ? 260 : 20;
   if (window.speechSynthesis.getVoices().length === 0) {
     const onVoices = () => {
       window.speechSynthesis.removeEventListener?.('voiceschanged', onVoices);
-      if (sessionId === activeSessionId) speakNext();
+      if (sessionId === activeSessionId) {
+        activeTimer = setTimeout(speakNext, startDelay);
+      }
     };
     window.speechSynthesis.addEventListener?.('voiceschanged', onVoices);
     activeTimer = setTimeout(() => {
       window.speechSynthesis.removeEventListener?.('voiceschanged', onVoices);
-      if (sessionId === activeSessionId && idx === 0) speakNext();
-    }, 150);
+      if (sessionId === activeSessionId && idx === startIdx) speakNext();
+    }, 180);
   } else {
-    speakNext();
+    activeTimer = setTimeout(speakNext, startDelay);
   }
 
   return true;
