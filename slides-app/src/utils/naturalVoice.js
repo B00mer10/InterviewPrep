@@ -58,10 +58,38 @@ export function scoreVoice(v) {
   if (name.includes('natural')) score += 140;
   if (name.includes('online')) score += 85;
   if (name.includes('neural') || name.includes('wavenet')) score += 85;
-  if (name.includes('aria') || name.includes('jenny') || name.includes('neerja')) score += 65;
-  if (name.includes('samantha') || name.includes('ava') || name.includes('siri') || name.includes('allison')) score += 55;
+  if (
+    name.includes('aria') ||
+    name.includes('jenny') ||
+    name.includes('neerja') ||
+    name.includes('ava') ||
+    name.includes('emma') ||
+    name.includes('andrew')
+  ) {
+    score += 65;
+  }
+  if (
+    name.includes('samantha') ||
+    name.includes('siri') ||
+    name.includes('allison') ||
+    name.includes('sonia') ||
+    name.includes('libby') ||
+    name.includes('natasha')
+  ) {
+    score += 58;
+  }
   if (name.includes('google uk english female') || name.includes('google us english')) score += 78;
-  if (name.includes('prabhat') || name.includes('daniel') || name.includes('rishi')) score += 45;
+  if (
+    name.includes('prabhat') ||
+    name.includes('ryan') ||
+    name.includes('brian') ||
+    name.includes('steffan') ||
+    name.includes('daniel') ||
+    name.includes('rishi') ||
+    name.includes('guy')
+  ) {
+    score += 50;
+  }
   if (name.includes('enhanced') || name.includes('premium')) score += 40;
   if (lang === 'en-in' || lang === 'en-us' || lang === 'en-gb') score += 15;
   // Deprioritize robotic legacy SAPI/eSpeak voices
@@ -69,6 +97,19 @@ export function scoreVoice(v) {
   if (name.includes('espeak') || name.includes('festival')) score -= 50;
 
   return score;
+}
+
+export function formatVoiceLabel(v) {
+  if (!v || !v.name) return 'Default Voice';
+  const cleanName = v.name
+    .replace(/^Microsoft\s+/i, '')
+    .replace(/\s+Online\s+\(Natural\)/i, ' ★')
+    .replace(/\s+\(Natural\)/i, ' ★')
+    .replace(/\s+-\s+English\s+\([^)]+\)/i, '')
+    .replace(/^Google\s+/i, 'Google ')
+    .trim();
+  const region = (v.lang || '').toUpperCase().replace('EN-GB', 'EN-UK');
+  return region ? `${cleanName} (${region})` : cleanName;
 }
 
 export function getRankedEnglishVoices() {
@@ -126,11 +167,13 @@ function splitSentences(text) {
     .filter((s) => s.length > 0);
 }
 
-export function buildSpeechQueue(question) {
+export function buildSpeechQueue(question, { includeExample = true } = {}) {
   if (!question) return [];
   const titleText = cleanTextForSpeech(question.title);
   const spokenSentences = splitSentences(cleanTextForSpeech(question.spoken));
-  const exampleSentences = splitSentences(cleanTextForSpeech(question.example));
+  const exampleSentences = includeExample
+    ? splitSentences(cleanTextForSpeech(question.example))
+    : [];
 
   const queue = [];
   if (titleText) {
@@ -140,7 +183,7 @@ export function buildSpeechQueue(question) {
     queue.push({
       part: 'spoken',
       text: s,
-      pauseAfter: i === spokenSentences.length - 1 ? 360 : 180
+      pauseAfter: i === spokenSentences.length - 1 ? (exampleSentences.length > 0 ? 360 : 0) : 180
     });
   });
   if (exampleSentences.length > 0) {
@@ -173,6 +216,7 @@ export function speakQuestionSlide(
     voiceName = '',
     rate = 0.91,
     pitch = 0.97,
+    includeExample = true,
     chimeStart = false,
     onIndexChange,
     onPartChange,
@@ -186,7 +230,7 @@ export function speakQuestionSlide(
 
   stopSpeaking();
   const sessionId = activeSessionId;
-  const queue = buildSpeechQueue(question);
+  const queue = buildSpeechQueue(question, { includeExample });
   if (queue.length === 0) {
     onEnd?.();
     return false;

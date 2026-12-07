@@ -35,6 +35,10 @@ export default function App() {
   const [voices, setVoices] = useState([]);
   const [selectedVoice, setSelectedVoice] = useState('');
   const [playbackRate, setPlaybackRate] = useState(0.9);
+  const [voiceVibe, setVoiceVibe] = useState('soothing');
+  const [includeExample, setIncludeExample] = useState(true);
+  const [autoAdvanceTopic, setAutoAdvanceTopic] = useState(true);
+  const [sleepMinutesLeft, setSleepMinutesLeft] = useState(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speakingPart, setSpeakingPart] = useState(null);
   const [podcastActive, setPodcastActive] = useState(initParams.get('podcast') === '1');
@@ -56,6 +60,14 @@ export default function App() {
   const safeIdx = Math.min(currentIdx, Math.max(0, visibleSlides.length - 1));
   const currentQuestion = visibleSlides[safeIdx];
   const topicInfo = topics.find((t) => t.id === currentQuestion?.topicId) || topics[0];
+
+  const nextTopicObj = useMemo(() => {
+    if (selectedTopic === 'all') return null;
+    const tPos = topics.findIndex((t) => t.id === selectedTopic);
+    return tPos >= 0 && tPos < topics.length - 1 ? topics[tPos + 1] : null;
+  }, [selectedTopic, topics]);
+
+  const activePitch = voiceVibe === 'balanced' ? 1.0 : voiceVibe === 'crisp' ? 1.05 : 0.96;
 
   const clearSpeechTimers = useCallback(() => {
     if (autoAdvanceTimerRef.current) {
@@ -94,6 +106,8 @@ export default function App() {
       startIdx: resumeSentenceIdxRef.current,
       voiceName: selectedVoice,
       rate: playbackRate,
+      pitch: activePitch,
+      includeExample,
       chimeStart: shouldChime,
       onIndexChange: (sIdx) => {
         resumeSentenceIdxRef.current = sIdx;
@@ -111,6 +125,14 @@ export default function App() {
             setAnimSeed((s) => s + 1);
             setPodcastPlayTrigger((t) => t + 1);
           }, 950);
+        } else if (autoAdvanceTopic && nextTopicObj) {
+          autoAdvanceTimerRef.current = setTimeout(() => {
+            chimeNextPlayRef.current = true;
+            setSelectedTopic(nextTopicObj.id);
+            setCurrentIdx(0);
+            setAnimSeed((s) => s + 1);
+            setPodcastPlayTrigger((t) => t + 1);
+          }, 1150);
         } else {
           setPodcastPaused(true);
         }
@@ -131,8 +153,30 @@ export default function App() {
     visibleSlides.length,
     selectedVoice,
     playbackRate,
+    activePitch,
+    includeExample,
+    autoAdvanceTopic,
+    nextTopicObj,
     clearSpeechTimers
   ]);
+
+  // Sleep timer countdown when Podcast is active and playing
+  useEffect(() => {
+    if (!podcastActive || podcastPaused || !sleepMinutesLeft) return;
+    const id = setInterval(() => {
+      setSleepMinutesLeft((mins) => {
+        if (!mins || mins <= 1) {
+          clearSpeechTimers();
+          setPodcastPaused(true);
+          setIsSpeaking(false);
+          setSpeakingPart(null);
+          return null;
+        }
+        return mins - 1;
+      });
+    }, 60000);
+    return () => clearInterval(id);
+  }, [podcastActive, podcastPaused, sleepMinutesLeft, clearSpeechTimers]);
 
   const replay = useCallback(() => {
     setAnimSeed((s) => s + 1);
@@ -262,16 +306,50 @@ export default function App() {
       return;
     }
     const ok = speakQuestionSlide(currentQuestion, {
+      startIdx: 0,
       voiceName: selectedVoice,
       rate: playbackRate,
+      pitch: activePitch,
+      includeExample: true,
+      onIndexChange: (sIdx) => {
+        resumeSentenceIdxRef.current = sIdx;
+      },
       onPartChange: (part) => setSpeakingPart(part),
       onEnd: () => {
         setIsSpeaking(false);
         setSpeakingPart(null);
+        resumeSentenceIdxRef.current = 0;
       }
     });
-    if (ok) setIsSpeaking(true);
-  }, [podcastActive, handlePodcastPausePlay, isSpeaking, clearSpeechTimers, currentQuestion, selectedVoice, playbackRate]);
+    if (ok) {
+      resumeSentenceIdxRef.current = 0;
+      setIsSpeaking(true);
+    }
+  }, [podcastActive, handlePodcastPausePlay, isSpeaking, clearSpeechTimers, currentQuestion, selectedVoice, playbackRate, activePitch]);
+
+  const restartSingleListenWith = useCallback(
+    (voiceOverride, rateOverride) => {
+      clearSpeechTimers();
+      const ok = speakQuestionSlide(currentQuestion, {
+        startIdx: resumeSentenceIdxRef.current,
+        voiceName: voiceOverride ?? selectedVoice,
+        rate: rateOverride ?? playbackRate,
+        pitch: activePitch,
+        includeExample: true,
+        onIndexChange: (sIdx) => {
+          resumeSentenceIdxRef.current = sIdx;
+        },
+        onPartChange: (part) => setSpeakingPart(part),
+        onEnd: () => {
+          setIsSpeaking(false);
+          setSpeakingPart(null);
+          resumeSentenceIdxRef.current = 0;
+        }
+      });
+      if (ok) setIsSpeaking(true);
+    },
+    [clearSpeechTimers, currentQuestion, selectedVoice, playbackRate, activePitch]
+  );
 
   const handleChangeRate = useCallback(
     (nextRate) => {
@@ -279,9 +357,11 @@ export default function App() {
       if (podcastActive && !podcastPaused) {
         clearSpeechTimers();
         setPodcastPlayTrigger((t) => t + 1);
+      } else if (!podcastActive && isSpeaking) {
+        restartSingleListenWith(undefined, nextRate);
       }
     },
-    [podcastActive, podcastPaused, clearSpeechTimers]
+    [podcastActive, podcastPaused, isSpeaking, clearSpeechTimers, restartSingleListenWith]
   );
 
   const handleSelectVoice = useCallback(
@@ -290,16 +370,40 @@ export default function App() {
       if (podcastActive && !podcastPaused) {
         clearSpeechTimers();
         setPodcastPlayTrigger((t) => t + 1);
+      } else if (!podcastActive && isSpeaking) {
+        restartSingleListenWith(name, undefined);
+      }
+    },
+    [podcastActive, podcastPaused, isSpeaking, clearSpeechTimers, restartSingleListenWith]
+  );
+
+  const handleChangeVibe = useCallback(
+    (vibeId) => {
+      setVoiceVibe(vibeId);
+      if (podcastActive && !podcastPaused) {
+        clearSpeechTimers();
+        setPodcastPlayTrigger((t) => t + 1);
       }
     },
     [podcastActive, podcastPaused, clearSpeechTimers]
   );
 
-  const nextTopicObj = useMemo(() => {
-    if (selectedTopic === 'all') return null;
-    const tPos = topics.findIndex((t) => t.id === selectedTopic);
-    return tPos >= 0 && tPos < topics.length - 1 ? topics[tPos + 1] : null;
-  }, [selectedTopic, topics]);
+  const handleToggleExample = useCallback(() => {
+    setIncludeExample((v) => !v);
+    if (podcastActive && !podcastPaused) {
+      resumeSentenceIdxRef.current = 0;
+      clearSpeechTimers();
+      setPodcastPlayTrigger((t) => t + 1);
+    }
+  }, [podcastActive, podcastPaused, clearSpeechTimers]);
+
+  const handleToggleAutoTopic = useCallback(() => {
+    setAutoAdvanceTopic((v) => !v);
+  }, []);
+
+  const handleSetSleepTimer = useCallback((mins) => {
+    setSleepMinutesLeft(mins > 0 ? mins : null);
+  }, []);
 
   const toggleFullscreen = useCallback(() => {
     const el = stageShellRef.current;
@@ -491,6 +595,11 @@ export default function App() {
           topicSeal={topicInfo?.seal}
           isSpeaking={isSpeaking}
           speakingPart={speakingPart}
+          voices={voices}
+          selectedVoice={selectedVoice}
+          playbackRate={playbackRate}
+          onSelectVoice={handleSelectVoice}
+          onChangeRate={handleChangeRate}
           onToggleListen={handleToggleSingleListen}
         />
 
@@ -518,8 +627,16 @@ export default function App() {
           voices={voices}
           selectedVoice={selectedVoice}
           playbackRate={playbackRate}
+          voiceVibe={voiceVibe}
+          includeExample={includeExample}
+          autoAdvanceTopic={autoAdvanceTopic}
+          sleepMinutesLeft={sleepMinutesLeft}
           onSelectVoice={handleSelectVoice}
           onChangeRate={handleChangeRate}
+          onChangeVibe={handleChangeVibe}
+          onToggleExample={handleToggleExample}
+          onToggleAutoTopic={handleToggleAutoTopic}
+          onSetSleepTimer={handleSetSleepTimer}
           onTogglePause={handlePodcastPausePlay}
           onPrevQuestion={goPrev}
           onNextQuestion={goNext}

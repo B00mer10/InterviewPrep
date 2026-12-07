@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { RichText } from '../utils/formatRichText.jsx';
 import { WashiSvgVisual } from './visuals/WashiSvgVisual.jsx';
 import { SumiTerminal } from './SumiTerminal.jsx';
-import { isSpeechSupported } from '../utils/naturalVoice.js';
+import { formatVoiceLabel, isSpeechSupported } from '../utils/naturalVoice.js';
+
+const QUICK_RATES = [0.75, 0.9, 1, 1.25, 1.5, 1.75, 2];
 
 export function SlideStage({
   question,
@@ -12,9 +14,24 @@ export function SlideStage({
   topicSeal,
   isSpeaking,
   speakingPart,
+  voices = [],
+  selectedVoice = '',
+  playbackRate = 0.9,
+  onSelectVoice,
+  onChangeRate,
   onToggleListen
 }) {
+  const [voicePickerOpen, setVoicePickerOpen] = useState(false);
+
   if (!question) return null;
+
+  const showVoiceControls = (isSpeaking || voicePickerOpen) && voices.length > 0;
+
+  const cycleQuickRate = () => {
+    const idx = QUICK_RATES.findIndex((r) => Math.abs(r - playbackRate) < 0.01);
+    const next = QUICK_RATES[(idx + 1) % QUICK_RATES.length];
+    onChangeRate?.(next);
+  };
 
   return (
     <article className="slide-stage" aria-live="polite">
@@ -26,17 +43,60 @@ export function SlideStage({
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <div className="slide-header-right">
             {isSpeechSupported() && (
-              <button
-                type="button"
-                className={`voice-btn ${isSpeaking ? 'speaking' : ''}`}
-                onClick={onToggleListen}
-                aria-label={isSpeaking ? 'Stop reading slide' : 'Listen to Question, Answer and Example'}
-                title={isSpeaking ? 'Stop Voice' : 'Listen naturally (Question + Answer + Example)'}
-              >
-                <span>{isSpeaking ? '⏹ Stop' : '🔊 Listen'}</span>
-              </button>
+              <div className="listen-group">
+                <button
+                  type="button"
+                  className={`voice-btn ${isSpeaking ? 'speaking' : ''}`}
+                  onClick={() => {
+                    if (!isSpeaking) setVoicePickerOpen(true);
+                    onToggleListen();
+                  }}
+                  aria-label={isSpeaking ? 'Stop reading slide' : 'Listen to Question, Answer and Example'}
+                  title={isSpeaking ? 'Stop Voice' : 'Listen naturally (Question + Answer + Example)'}
+                >
+                  <span>{isSpeaking ? '⏹ Stop' : '🔊 Listen'}</span>
+                </button>
+
+                {voices.length > 0 && !isSpeaking && (
+                  <button
+                    type="button"
+                    className={`voice-picker-toggle ${voicePickerOpen ? 'open' : ''}`}
+                    onClick={() => setVoicePickerOpen((v) => !v)}
+                    title="Choose natural voice before listening"
+                    aria-label="Toggle voice selector"
+                  >
+                    ▾
+                  </button>
+                )}
+
+                {showVoiceControls && (
+                  <div className="listen-options-pill">
+                    <select
+                      aria-label="Select voice for Listen"
+                      className="slide-voice-select"
+                      value={selectedVoice}
+                      onChange={(e) => onSelectVoice?.(e.target.value)}
+                      title="Select soothing voice"
+                    >
+                      {voices.slice(0, 20).map((v) => (
+                        <option key={v.name} value={v.name}>
+                          {formatVoiceLabel(v)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="slide-rate-chip"
+                      onClick={cycleQuickRate}
+                      title="Tap to cycle Listen playback speed"
+                    >
+                      {playbackRate}x
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
 
             <div className="hanko-badge">
