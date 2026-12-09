@@ -448,34 +448,38 @@ tensor = np.array([[[1, 2], [3, 4]], [[5, 6], [7, 8]]])`
         ]
       },
       {
-        heading: 'Column Selection & Understanding the Index',
+        heading: 'Column Selection, loc vs iloc & Value Counts',
         items: [
           '**Single Column (`Series`):** `df["marks"]` returns 1 column with its index.',
           '**Multiple Columns (`DataFrame`):** `df[["name", "marks"]]` uses **double brackets** because you pass a Python list of column names.',
-          '**What the Row Index Does:** Every row gets a numbered index (`0, 1, 2...`) by default—Pandas uses it to align rows safely across filters and joins.'
+          '**`df.loc[]` vs `df.iloc[]` (Used Daily in Analysis):** `df.loc[row_label, "col"]` slices by **labels** (end is **inclusive**); `df.iloc[0:2, 0:2]` slices by **integer position** (end is **exclusive**).',
+          '**Quick Category Counts (`value_counts()`):** `df["grade"].value_counts()` instantly counts how many times each category appears—plus **`Index`** keeps every row aligned across operations.'
         ]
       }
     ],
     comparisonTable: {
-      title: 'First-Look Pandas Inspection Commands',
+      title: 'First-Look Inspection & Slicing Commands',
       headers: ['Command', 'What It Answers', 'Example Insight'],
       rows: [
         ['df.head()', 'What do actual rows look like?', 'Spot weird formatting or column names'],
         ['df.shape', 'How big is the dataset?', '(rows, columns) tuple e.g. (3500, 9)'],
         ['df.info()', 'Are types wrong or values missing?', 'Sees "object" strings where numbers belong'],
-        ['df.describe()', 'What is the numeric range & spread?', 'Checks mean, median (50%), min, max & outliers']
+        ['df.describe()', 'What is the numeric range & spread?', 'Checks mean, median (50%), min, max & outliers'],
+        ['df.loc[] / df.iloc[]', 'Slice rows + cols by name vs position?', 'loc includes stop label; iloc excludes stop index'],
+        ['df["col"].value_counts()', 'How frequent is each category?', 'Reveals dominant groups or rare typos immediately']
       ]
     },
     labs: [
       {
-        title: 'Creating a DataFrame, Inspecting Data & Selecting Columns',
-        note: 'Run head(), info(), and describe() on every dataset before writing analysis code.',
+        title: 'Creating a DataFrame, Inspecting, Selecting, loc/iloc & value_counts()',
+        note: 'Run head(), info(), describe(), loc/iloc, and value_counts() on every dataset before analysis.',
         code: `import pandas as pd
 
 # 1. Build DataFrame from a Dictionary (each key becomes a column)
 data = {
     "name":  ["Ali", "Sara", "John"],
-    "marks": [85, 90, 78]
+    "marks": [85, 90, 78],
+    "city":  ["HYD", "BLR", "HYD"]
 }
 df = pd.DataFrame(data)
 
@@ -487,7 +491,11 @@ print(df.describe())
 # 3. Selecting 1 Column (Series) vs Multiple Columns (DataFrame)
 single_col = df["marks"]
 subset_df  = df[["name", "marks"]]
-print(subset_df)`
+
+# 4. loc (label-based, end inclusive) vs iloc (position-based, end exclusive)
+print(df.loc[0:1, ["name", "marks"]])   # Rows 0 & 1 by label
+print(df.iloc[0:2, 0:2])                # Rows 0..1, Cols 0..1 by position
+print(df["city"].value_counts())        # Frequency per category`
       }
     ]
   },
@@ -512,52 +520,60 @@ print(subset_df)`
         ]
       },
       {
-        heading: 'Renaming, Types, Duplicates & .str Cleaning',
+        heading: 'Renaming, Types, Dates (.dt) & Feature Columns (np.where / apply)',
         items: [
-          '**Clean Headers Early:** `df = df.rename(columns={"Product Name": "product_name"})`.',
-          '**Fix Wrong Types:** Check with `df.dtypes` and convert with `df["price"] = df["price"].astype(float)`.',
+          '**Clean Headers & Types Early:** `df.rename(columns={"Product Name": "product_name"})`, check `df.dtypes`, cast `df["price"].astype(float)`, and clean text with `df["category"].str.lower().str.strip()`.',
           '**Remove Duplicates:** `df.drop_duplicates()` stops repeated rows from inflating counts & averages.',
-          '**Clean Messy Text:** `df["category"] = df["category"].str.lower().str.strip()` merges `" Electronics"`, `"electronics"`, and `"ELECTRONICS"` into one clean group.'
+          '**Dates in Analysis (`pd.to_datetime` & `.dt`):** CSV dates load as text! Convert with `pd.to_datetime(df["order_date"])`, then extract `.dt.year`, `.dt.month`, and `.dt.day_name()`.',
+          '**Conditional Columns (`np.where`, `pd.cut`, `.apply`):** Create business tiers (like SQL `CASE WHEN`): `np.where(df["price"] >= 500, "Premium", "Budget")`, `pd.cut(...)` buckets, or `.apply(lambda x: ...)`. '
         ]
       }
     ],
     comparisonTable: {
-      title: '12 Must-Know Pandas Cleaning & Exploration Functions (Pages 19–20)',
+      title: '14 Must-Know Pandas Cleaning & Transformation Functions',
       headers: ['Purpose', 'Pandas Syntax', 'Purpose (Cont.)', 'Pandas Syntax'],
       rows: [
-        ['View first rows', 'df.head()', 'Fill missing values', 'df.fillna(val)'],
-        ['Dataset summary', 'df.info()', 'Rename columns', 'df.rename(columns={...})'],
-        ['Statistical summary', 'df.describe()', 'Change data type', 'df["col"].astype(float)'],
-        ['Select column', 'df["col"]', 'Remove duplicates', 'df.drop_duplicates()'],
-        ['Filter rows', 'df[condition]', 'String lowercase', 'df["col"].str.lower()'],
-        ['Check / drop nulls', 'df.isna().sum() / dropna()', 'Trim whitespace', 'df["col"].str.strip()']
+        ['View first rows', 'df.head()', 'Change data type', 'df["col"].astype(float)'],
+        ['Dataset summary', 'df.info()', 'Remove duplicates', 'df.drop_duplicates()'],
+        ['Statistical summary', 'df.describe()', 'String lower / strip', 'df["col"].str.lower().str.strip()'],
+        ['Select / filter', 'df["col"] / df[condition]', 'Parse dates & parts', 'pd.to_datetime(col).dt.month'],
+        ['Check / drop nulls', 'df.isna().sum() / dropna()', 'If/Else column', 'np.where(cond, val_t, val_f)'],
+        ['Fill missing values', 'df.fillna(val)', 'Custom row transform', 'df["col"].apply(lambda x: ...)'],
+        ['Rename columns', 'df.rename(columns={...})', 'Numeric bins/buckets', 'pd.cut(df["col"], bins=[...])']
       ]
     },
     labs: [
       {
-        title: 'Filter Rows, Handle Nulls, Rename, Cast Types, Dedup & Clean Strings',
-        note: 'Notice parentheses around each condition with & and the chained .str cleaning.',
+        title: 'Filter, Nulls, Dedup, .str Clean, to_datetime (.dt) & np.where / apply',
+        note: 'Covers all cleaning essentials plus real-world date parsing and conditional tier columns.',
         code: `import pandas as pd
+import numpy as np
 
 df = pd.DataFrame({
     "Product Name": [" Laptop ", "Mouse", "Mouse", "Phone"],
     "category":     [" Tech ", "TECH", "TECH", " tech"],
     "price":        ["1200", "25", "25", "700"],
-    "rating":       [4.6, None, None, 4.3]
+    "rating":       [4.6, None, None, 4.3],
+    "order_date":   ["2026-01-15", "2026-01-20", "2026-01-20", "2026-02-10"]
 })
 
-# 1. Rename columns & convert numeric strings
+# 1. Rename columns, cast types & clean strings + duplicates
 df = df.rename(columns={"Product Name": "product_name"})
-df["price"] = df["price"].astype(float)
-
-# 2. Clean strings & drop exact duplicate rows
+df["price"]        = df["price"].astype(float)
 df["product_name"] = df["product_name"].str.strip()
 df["category"]     = df["category"].str.lower().str.strip()
 df = df.drop_duplicates()
 
-# 3. Inspect & fill missing rating values
+# 2. Inspect & fill missing rating values
 print("Nulls:\n", df.isna().sum())
 df["rating"] = df["rating"].fillna(df["rating"].mean())
+
+# 3. Date Parsing (.dt) & Conditional Columns (np.where / pd.cut / apply)
+df["order_date"]  = pd.to_datetime(df["order_date"])
+df["order_month"] = df["order_date"].dt.month
+df["order_day"]   = df["order_date"].dt.day_name()
+df["tier"]        = np.where(df["price"] >= 500, "Premium", "Budget")
+df["price_tax"]   = df["price"].apply(lambda p: round(p * 1.18, 2))
 
 # 4. Multi-condition filter (always wrap each condition in parentheses!)
 top_items = df[(df["price"] > 500) & (df["rating"] >= 4)]
@@ -569,12 +585,12 @@ print(top_items)`
     id: '08',
     numLabel: 'Ch 08',
     seal: '入',
-    shortTitle: 'CSV & Excel I/O',
-    fullTitle: '8. Reading & Writing CSV and Excel Files',
-    tagline: 'Library #2 (Part 3): Custom separators, sheets, na_values, chunking, ExcelWriter & index=False',
+    shortTitle: 'I/O, Merge & Pivot',
+    fullTitle: '8. CSV/Excel I/O, pd.merge, pd.concat & Pivot Tables',
+    tagline: 'Library #2 (Part 3): File loading/exporting plus combining multi-file tables & 2D pivot summaries',
     accent: '#355070',
     voiceSummary:
-      'Real-world data lives in CSV and Excel files, and your job is never finished until clean results are saved back out. When loading CSVs, know how to handle semicolon separators, skip header noise, load only needed columns with usecols, map custom missing strings like NA or dash with na_values, enforce dtypes early, and stream huge files using chunksize. When exporting, always pass index equals False unless you want messy row numbers saved, and use ExcelWriter for multi-sheet workbooks.',
+      'Real-world data lives in multiple CSV and Excel files, and your job is to load, combine, summarize, and export clean results. When loading CSVs, know sep, skiprows, usecols, na_values, dtype, and chunksize. Combine multi-table data using pd dot merge like SQL joins, or stack monthly files vertically with pd dot concat like UNION ALL. Build fast 2D Excel summaries with pd dot pivot_table, and always pass index equals False when exporting.',
     concepts: [
       {
         heading: 'Smart File Loading (read_csv & read_excel)',
@@ -586,32 +602,34 @@ print(top_items)`
         ]
       },
       {
-        heading: 'Clean Exporting (to_csv, to_excel & ExcelWriter)',
+        heading: 'Combining Tables (merge / concat), Pivot Tables & Exporting',
         items: [
-          '**Always Pass `index=False`:** `df.to_csv("clean_data.csv", index=False)` prevents Pandas from writing a useless `0, 1, 2...` unnamed first column.',
-          '**Multi-Sheet Excel Reports:** Open `with pd.ExcelWriter("report.xlsx") as writer:` and write `df_sales` and `df_users` to separate tabs.',
-          '**Appending & Formatting CSVs:** `mode="a", header=False, index=False` appends logs carefully; `sep=";"` or `na_rep="NA"` customizes delimiter & null text. Export only needed cleaned columns!'
+          '**`pd.merge()` (SQL `JOIN` in Pandas):** `pd.merge(orders, customers, on="cust_id", how="left")` joins two tables horizontally by key (`inner`, `left`, `right`, `outer`).',
+          '**`pd.concat()` (SQL `UNION ALL` in Pandas):** `pd.concat([jan_df, feb_df], ignore_index=True)` stacks monthly files vertically cleanly.',
+          '**`pd.pivot_table()` (Excel Pivot in 1 Line):** `pd.pivot_table(df, values="sales", index="region", columns="month", aggfunc="sum")` creates a crisp 2D report.',
+          '**Clean Exporting (`index=False` & `ExcelWriter`):** Always pass `index=False` in `to_csv()` / `to_excel()`; use `with pd.ExcelWriter("report.xlsx") as writer:` for multi-tab Excel, `mode="a"` to append, and `sep=";"` / `na_rep="NA"` for formatting.'
         ]
       }
     ],
     comparisonTable: {
-      title: 'Essential Pandas Read / Write Options',
-      headers: ['Goal', 'Parameter', 'Example'],
+      title: 'Essential Pandas Read, Combine, Pivot & Export Options',
+      headers: ['Goal', 'Method / Parameter', 'Example'],
       rows: [
-        ['Semicolon-separated file', 'sep=";"', 'pd.read_csv("data.csv", sep=";")'],
-        ['Turn "-", "missing" into NaN', 'na_values=[...]', 'pd.read_csv("data.csv", na_values=["NA", "-"])'],
-        ['Stream 10k rows at a time', 'chunksize=10000', 'for chunk in pd.read_csv("big.csv", chunksize=10000):'],
-        ['Avoid extra index column', 'index=False', 'df.to_csv("clean.csv", index=False)'],
-        ['Multiple Excel sheets', 'pd.ExcelWriter', 'df.to_excel(writer, sheet_name="Sales", index=False)']
+        ['Semicolon CSV / skip headers', 'sep=";" / skiprows=2', 'pd.read_csv("data.csv", sep=";", skiprows=2)'],
+        ['Map "-", "missing" & stream big CSV', 'na_values / chunksize', 'pd.read_csv("big.csv", na_values=["NA", "-"], chunksize=10000)'],
+        ['Join 2 tables side-by-side (SQL JOIN)', 'pd.merge(..., how="left")', 'pd.merge(orders, users, on="user_id", how="left")'],
+        ['Stack monthly CSVs vertically', 'pd.concat([...])', 'pd.concat([jan_df, feb_df], ignore_index=True)'],
+        ['2D Excel-style summary table', 'pd.pivot_table(...)', 'pd.pivot_table(df, values="amt", index="dept", columns="yr", aggfunc="sum")'],
+        ['Clean export & multi-sheet Excel', 'index=False / ExcelWriter', 'df.to_excel(writer, sheet_name="Sales", index=False)']
       ]
     },
     labs: [
       {
-        title: 'Production CSV/Excel Read Options, Chunking & Multi-Sheet Export',
-        note: 'All real-world options covered on Pages 21–26 of your Python notes.',
+        title: 'CSV/Excel I/O, pd.merge, pd.concat, Pivot Table & Multi-Sheet Export',
+        note: 'Combines Pages 21–26 file I/O with everyday analyst multi-table merging and pivoting.',
         code: `import pandas as pd
 
-# --- READING FILES SAFELY ---
+# --- 1. READING FILES SAFELY ---
 df = pd.read_csv(
     "data.csv",
     sep=",",                           # Or sep=";" for semicolon CSVs
@@ -623,28 +641,34 @@ df = pd.read_csv(
 df.head()
 df.info()
 
-# Custom delimiter CSV export: df.to_csv("semi.csv", sep=";", index=False)
-
-# Streaming huge CSVs in safe chunks
+# Streaming huge CSVs + reading Excel sheets
 for chunk in pd.read_csv("data.csv", chunksize=10000):
     print("Loaded chunk rows:", len(chunk))
-
-# Excel: list all sheets & load one tab
 sheets = pd.ExcelFile("data.xlsx").sheet_names
 df_s1  = pd.read_excel("data.xlsx", sheet_name="Sheet1")
 
-# --- WRITING CLEAN RESULTS ---
-# Export only required cleaned columns without the numeric index
+# --- 2. COMBINING TABLES & PIVOT SUMMARIES (Used Daily in Analysis!) ---
+orders    = pd.DataFrame({"order_id": [1, 2], "cust_id": [10, 20], "region": ["West", "South"], "sales": [500, 900]})
+customers = pd.DataFrame({"cust_id": [10, 20], "segment": ["VIP", "Retail"]})
+
+# SQL LEFT JOIN in Pandas
+merged = pd.merge(orders, customers, on="cust_id", how="left")
+
+# Stack two monthly DataFrames vertically (SQL UNION ALL)
+stacked = pd.concat([orders, orders], ignore_index=True)
+
+# 2D Excel-style Pivot Summary
+summary_pivot = pd.pivot_table(merged, values="sales", index="region", columns="segment", aggfunc="sum", fill_value=0)
+
+# --- 3. WRITING CLEAN RESULTS ---
 df[["name", "price"]].to_csv("final_output.csv", index=False, na_rep="NA")
 df.to_excel("clean_data.xlsx", index=False)
 
-# Multi-sheet Excel report
 with pd.ExcelWriter("report.xlsx") as writer:
-    df.to_excel(writer, sheet_name="Sales", index=False)
-    df_s1.to_excel(writer, sheet_name="Sheet1", index=False)
+    merged.to_excel(writer, sheet_name="Orders", index=False)
+    summary_pivot.to_excel(writer, sheet_name="PivotSummary")
 
-# Append rows to a log CSV without repeating headers
-df.to_csv("log.csv", mode="a", header=False, index=False)`
+# Custom delimiter / append CSV: df.to_csv("log.csv", mode="a", header=False, index=False, sep=";")`
       }
     ]
   },
@@ -880,7 +904,11 @@ for col in ["status", "rera_approval", "flat_type"]:
 
 df = df.drop_duplicates()
 
-# 3. Answering All 10 Business Questions
+# Bonus Real-World Prep: Size Bucketing (pd.cut / np.where) & Category Counts
+df["size_tier"]   = pd.cut(df["area"], bins=[0, 1200, 2200, 100000], labels=["Compact", "Standard", "Large"])
+print("RERA Breakdown:\n", df["rera_approval"].value_counts())
+
+# 3. Answering All 10 Business Questions + 2D Pivot Summary
 q1_costliest   = df.loc[df["price"].idxmax()]
 q2_top_loc     = df.groupby("locality")["price"].mean().sort_values(ascending=False)
 q3_top_sqft    = df.groupby("locality")["rate_per_sqft"].mean().sort_values(ascending=False)
@@ -889,6 +917,9 @@ q5_rera_med    = df.groupby("rera_approval")["price"].median()
 q7_bhk_avg     = df.groupby("bhk_count")["price"].mean()
 q8_type_avg    = df.groupby("flat_type")["price"].mean()
 q9_builder_top = df.groupby("company_name")["price"].mean().sort_values(ascending=False)
+
+# Executive 2D Pivot Table: Median Price across Locality x BHK
+loc_bhk_pivot  = pd.pivot_table(df, values="price", index="locality", columns="bhk_count", aggfunc="median")
 
 # Q6 & Q10: Visual correlation & economies-of-scale check
 sns.scatterplot(x="area", y="price", data=df)
