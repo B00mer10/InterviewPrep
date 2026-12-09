@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { SQL_CHAPTERS } from '../data/sqlChaptersData.js';
 import { RichText } from '../utils/formatRichText.jsx';
 import { SqlSchemaExplorer } from './SqlSchemaExplorer.jsx';
-import { SqlMagicWidget } from './SqlMagicWidget.jsx';
 import { formatVoiceLabel, isSpeechSupported, speakQuestionSlide, stopSpeaking } from '../utils/naturalVoice.js';
 
 const SQL_PROGRESS_KEY = 'washi_sql_mastered_chapters_v1';
@@ -27,9 +26,7 @@ export function OracleSqlStudio({
   onChangeRate
 }) {
   const [schemaOpen, setSchemaOpen] = useState(false);
-  const [ranLabs, setRanLabs] = useState({});
   const [copiedLab, setCopiedLab] = useState(null);
-  const [quizAnswers, setQuizAnswers] = useState({});
   const [masteredIds, setMasteredIds] = useState(loadMastered);
   const [isSpeakingChapter, setIsSpeakingChapter] = useState(false);
   const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
@@ -41,7 +38,6 @@ export function OracleSqlStudio({
   const chapter = SQL_CHAPTERS[chapterIdx] || SQL_CHAPTERS[0];
 
   useEffect(() => {
-    setRanLabs({});
     setIsSpeakingChapter(false);
     stopSpeaking();
   }, [chapter.id]);
@@ -90,16 +86,12 @@ export function OracleSqlStudio({
     }
   };
 
-  const toggleRunLab = (idx) => {
-    setRanLabs((prev) => ({ ...prev, [idx]: !prev[idx] }));
-  };
-
   const masteredPct = Math.round((masteredIds.length / SQL_CHAPTERS.length) * 100);
   const isChapterMastered = masteredIds.includes(chapter.id);
 
   return (
     <div className="sql-studio-shell">
-      {/* Expandable 4-Table Reference Schema Inspector */}
+      {/* Expandable 4-Table Reference Schema */}
       <SqlSchemaExplorer open={schemaOpen} onToggle={() => setSchemaOpen((v) => !v)} />
 
       {/* Mobile Compact Chapter Dropdown */}
@@ -151,7 +143,14 @@ export function OracleSqlStudio({
                   className={`sql-rail-item ${active ? 'active' : ''}`}
                   onClick={() => onSelectChapter(ch.id)}
                 >
-                  <span className="sql-rail-seal" style={{ borderColor: ch.accent, color: active ? '#fff' : ch.accent, background: active ? ch.accent : undefined }}>
+                  <span
+                    className="sql-rail-seal"
+                    style={{
+                      borderColor: ch.accent,
+                      color: active ? '#fff' : ch.accent,
+                      background: active ? ch.accent : undefined
+                    }}
+                  >
                     {ch.seal}
                   </span>
                   <span className="sql-rail-text">
@@ -165,9 +164,8 @@ export function OracleSqlStudio({
           </div>
         </aside>
 
-        {/* Main Active Chapter Workspace */}
+        {/* Main Active Chapter Workspace: Theory Concepts + Proper Queries */}
         <main className="sql-chapter-main" key={chapter.id}>
-          {/* Chapter Hero Header */}
           <div className="sql-ch-hero" style={{ borderLeftColor: chapter.accent }}>
             <div className="sql-ch-hero-top">
               <span className="cat-pill" style={{ background: chapter.accent }}>
@@ -211,7 +209,9 @@ export function OracleSqlStudio({
                         <button
                           type="button"
                           className="slide-rate-chip"
-                          onClick={() => onChangeRate?.(playbackRate >= 1.5 ? 0.9 : Number((playbackRate + 0.25).toFixed(2)))}
+                          onClick={() =>
+                            onChangeRate?.(playbackRate >= 1.5 ? 0.9 : Number((playbackRate + 0.25).toFixed(2)))
+                          }
                         >
                           {playbackRate}x
                         </button>
@@ -234,7 +234,7 @@ export function OracleSqlStudio({
             <p className="sql-ch-tagline">{chapter.tagline}</p>
           </div>
 
-          {/* Easy Concept Cards */}
+          {/* Clear, Roomy Theory & Concept Cards */}
           <div className="sql-concepts-grid">
             {chapter.concepts.map((group) => (
               <section key={group.heading} className="sql-concept-card">
@@ -279,21 +279,15 @@ export function OracleSqlStudio({
             </section>
           )}
 
-          {/* Chapter-Specific Magic Interactive Visualizer */}
-          <SqlMagicWidget widget={chapter.magicWidget} />
-
-          {/* Practical Query Labs + Interactive Output Simulator */}
+          {/* Proper Practical SQL Query Blocks (4-Table Schema) */}
           <div className="sql-labs-stack">
             {chapter.labs.map((lab, labIdx) => {
-              const isShown = !!ranLabs[labIdx];
               const codeLines = lab.sql.split('\n');
               return (
                 <section key={labIdx} className="sql-lab-card">
                   <div className="sql-lab-head">
-                    <div>
-                      <div className="sql-lab-title">🧪 Practical Query — {lab.title}</div>
-                      <div className="sql-lab-note">{lab.note}</div>
-                    </div>
+                    <div className="sql-lab-title">🧪 Practical Query — {lab.title}</div>
+                    <div className="sql-lab-note">{lab.note}</div>
                   </div>
 
                   <div className="sumi-terminal">
@@ -307,25 +301,16 @@ export function OracleSqlStudio({
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button
-                          type="button"
-                          className={`sql-run-btn ${isShown ? 'active' : ''}`}
-                          onClick={() => toggleRunLab(labIdx)}
-                        >
-                          {isShown ? '▾ Hide Output' : '▶ Run Query'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCopySql(labIdx, lab.sql)}
-                          className="sql-copy-btn"
-                        >
-                          {copiedLab === labIdx ? 'Copied ✓' : 'Copy'}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopySql(labIdx, lab.sql)}
+                        className="sql-copy-btn"
+                      >
+                        {copiedLab === labIdx ? 'Copied ✓' : 'Copy'}
+                      </button>
                     </div>
 
-                    <div className="sumi-term-code" style={{ padding: '10px 12px', fontSize: 12.5, lineHeight: 1.46 }}>
+                    <div className="sumi-term-code" style={{ padding: '10px 12px', fontSize: 12.5, lineHeight: 1.48 }}>
                       {codeLines.map((line, lineIdx) => (
                         <div key={lineIdx} className="code-line">
                           <span style={{ color: '#64748b', marginRight: 10, userSelect: 'none' }}>
@@ -336,85 +321,12 @@ export function OracleSqlStudio({
                       ))}
                     </div>
                   </div>
-
-                  {isShown && (
-                    <div className="sql-sim-output">
-                      <div className="sql-sim-out-head">
-                        <span>✓ {lab.resultTitle}</span>
-                        <span className="sql-sim-badge">{lab.rows.length} rows</span>
-                      </div>
-                      <div className="sql-table-scroll">
-                        <table className="sql-data-table">
-                          <thead>
-                            <tr>
-                              {lab.columns.map((c) => (
-                                <th key={c}>{c}</th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {lab.rows.map((r, rIdx) => (
-                              <tr key={rIdx}>
-                                {r.map((cell, cIdx) => (
-                                  <td key={cIdx} className={cell === 'NULL' ? 'is-null-cell' : ''}>
-                                    {String(cell)}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
                 </section>
               );
             })}
           </div>
 
-          {/* Quick Interview Check Quiz */}
-          {chapter.quiz?.length > 0 && (
-            <section className="sql-quiz-card">
-              <div className="sql-quiz-head">🎯 Quick Interview Check — {chapter.numLabel}</div>
-              {chapter.quiz.map((qObj, qIdx) => {
-                const qKey = `${chapter.id}-${qIdx}`;
-                const picked = quizAnswers[qKey];
-                const answered = picked !== undefined;
-                return (
-                  <div key={qKey} className="sql-quiz-item">
-                    <div className="sql-quiz-q">{qObj.q}</div>
-                    <div className="sql-quiz-opts">
-                      {qObj.options.map((opt, oIdx) => {
-                        let cls = 'sql-quiz-opt';
-                        if (answered) {
-                          if (oIdx === qObj.answerIdx) cls += ' is-correct';
-                          else if (oIdx === picked) cls += ' is-wrong';
-                        }
-                        return (
-                          <button
-                            key={oIdx}
-                            type="button"
-                            className={cls}
-                            onClick={() => setQuizAnswers((p) => ({ ...p, [qKey]: oIdx }))}
-                          >
-                            {opt}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {answered && (
-                      <div className={`sql-quiz-why ${picked === qObj.answerIdx ? 'ok' : 'bad'}`}>
-                        {picked === qObj.answerIdx ? '✓ Spot on! ' : '✗ Watch out: '}
-                        {qObj.why}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </section>
-          )}
-
-          {/* Bottom Chapter Stepper */}
+          {/* Bottom Chapter Navigation */}
           <footer className="sql-ch-footer">
             <button
               type="button"

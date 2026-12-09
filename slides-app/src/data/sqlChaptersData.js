@@ -1,4 +1,4 @@
-// Complete 12-Chapter Oracle SQL Studio Data (Ch 00–12)
+// Complete 12-Chapter Oracle SQL Guide (Ch 00–12)
 // Unified 4-Table Company Schema: DEPT, PROJECTS, EMP, PROJECT_BILLING
 
 export const SCHEMA_TABLES = [
@@ -6,7 +6,7 @@ export const SCHEMA_TABLES = [
     name: 'DEPT',
     role: 'Parent #1',
     accent: '#355070',
-    note: 'Dept 40 OPERATIONS has 0 employees — built intentionally for Outer Join & NOT EXISTS tests.',
+    note: 'Holds all departments. Dept 40 (OPERATIONS) has zero employees so we can test Outer Joins and NOT EXISTS.',
     columns: [
       { name: 'DEPTNO', type: 'NUMBER(2)', badge: 'PK' },
       { name: 'DNAME', type: 'VARCHAR2(20)', badge: 'NOT NULL · UQ' },
@@ -24,7 +24,7 @@ export const SCHEMA_TABLES = [
     name: 'PROJECTS',
     role: 'Parent #2',
     accent: '#4F775A',
-    note: 'Project 103 Cloud Migration has 0 assigned staff & uses Table-Level CHECK (end_dt > start_dt).',
+    note: 'Holds company projects. Project 103 (Cloud Migration) has no staff assigned, and end_dt must be after start_dt.',
     columns: [
       { name: 'PROJID', type: 'NUMBER(4)', badge: 'PK' },
       { name: 'PNAME', type: 'VARCHAR2(30)', badge: 'NOT NULL · UQ' },
@@ -44,7 +44,7 @@ export const SCHEMA_TABLES = [
     name: 'EMP',
     role: 'Child + Self-FK (SET NULL)',
     accent: '#C84B31',
-    note: '109 KAVYA has NULL dept/proj/mgr/bonus. 45000 salary ties (MEENA & SATISH). VIJAY earns > Manager CHETAN.',
+    note: 'Holds 10 employees. 109 KAVYA has NULL dept/proj/mgr/bonus. MEENA & SATISH tie at 45,000. VIJAY earns more than Manager CHETAN.',
     columns: [
       { name: 'EMPID', type: 'NUMBER(4)', badge: 'PK' },
       { name: 'ENAME', type: 'VARCHAR2(25)', badge: 'NOT NULL' },
@@ -73,7 +73,7 @@ export const SCHEMA_TABLES = [
     name: 'PROJECT_BILLING',
     role: 'Bridge (Composite PK + CASCADE)',
     accent: '#B45309',
-    note: 'Composite PK = (PROJID, EMPID, BILL_MONTH). Deleting a Parent cascades and cleans child billing entries.',
+    note: 'Tracks monthly project billing. Uses a 3-column Composite PK (projid, empid, bill_month) and ON DELETE CASCADE.',
     columns: [
       { name: 'PROJID', type: 'NUMBER(4)', badge: 'CPK · FK → PROJ (CASCADE)' },
       { name: 'EMPID', type: 'NUMBER(4)', badge: 'CPK · FK → EMP (CASCADE)' },
@@ -102,37 +102,56 @@ export const SQL_CHAPTERS = [
     seal: '礎',
     shortTitle: 'DB, Oracle & SQL Basics',
     fullTitle: '0. Database, Oracle Architecture & SQL Basics',
-    tagline: 'OLTP vs OLAP, E.F. Codd RDBMS, ORDBMS, Dev vs DBA, Versions & 5 Sublanguages',
+    tagline: 'Easy introduction to Databases, OLTP vs OLAP, RDBMS, Oracle versions, Architecture, and SQL sublanguages',
     accent: '#355070',
     voiceSummary:
-      'Chapter zero covers core database fundamentals. Use OLTP for daily transactions like Create, Read, Update, Delete, and OLAP for analyzing business trends. In Oracle, your permanent data lives on Disk in the Database, while active work stays temporarily in RAM Instance until you run COMMIT.',
+      'Chapter zero introduces databases and Oracle basics. Use OLTP for daily transactions like create, read, update, and delete, and OLAP for business reports. In Oracle, permanent data lives on hard disk in the Database, while active work stays temporarily in RAM Instance until you run COMMIT.',
     concepts: [
       {
-        heading: 'Database, OLTP vs OLAP & DBMS Evolution',
+        heading: 'What Is a Database & DBMS?',
         items: [
-          '**Database:** Organized collection of related tables kept together (our company links `DEPT`, `PROJECTS`, `EMP`, and `PROJECT_BILLING`).',
-          '**OLTP vs OLAP:** **OLTP** runs daily business (`CRUD`: Create, Read, Update, Delete). **OLAP** analyzes historical data for reports & decisions.',
-          '**Timeline:** `1960` FMS *(File)* → `1970` HDBMS *(Tree)* & NDBMS *(Network)* → `1980` **RDBMS** *(Tables)* → `1990` **ORDBMS** *(Tables + OOP)*.',
-          '**RDBMS (by E.F. Codd):** Organizes everything as rows & columns with a Primary Key (`empid`, `accno`, `aadharno`, `panno`, `voterid`). **6 Perks:** easy commands, less duplication via one server, security, data quality, multi-user sharing, and money transactions.',
-          '**ORDBMS:** `RDBMS + OOP reusability`. Oracle `1–7` = RDBMS; Oracle `8i+`, SQL Server, and PostgreSQL = ORDBMS.'
+          '**Database:** A database is simply an organized collection of related data kept in one place so it is easy to find and update. For example, a company database stores departments, employees, projects, and billing together.',
+          '**OLTP vs OLAP:** Organizations use **OLTP** *(Online Transaction Processing)* for day-to-day operations — **CRUD**: Create, Read, Update, and Delete. They use **OLAP** *(Online Analytical Processing)* to check past data, spot trends, and build reports. In short: OLTP runs the business, while OLAP analyzes the business.',
+          '**DBMS:** Stands for *Database Management System*. It is the software that sits between you and the database to safely create, store, and manage data.',
+          '**How Databases Evolved:** `1960` FMS *(File Management System)* → `1970` HDBMS *(Hierarchical / Tree)* and NDBMS *(Network)* → `1980` **RDBMS** *(Relational)* → `1990` **ORDBMS** *(Object-Relational)*.'
         ]
       },
       {
-        heading: 'DB Lifecycle, Oracle Versions & Architecture',
+        heading: 'RDBMS (E.F. Codd) & ORDBMS',
         items: [
-          '**Lifecycle:** `Analysis` → `Design` *(ER Model + Normalization)* → `Development` *(Devs build tables/views/queries/procs; DBAs install, create users, backup & tune)* → `Testing` *(QA / Selenium)* → `Implementation` *(DEV → PROD)* → `Maintenance`.',
-          '**SQL Origin:** Created by **IBM** *(originally SEQUEL)*. Common across Oracle (`SQL*Plus`), SQL Server (`SSMS`), MySQL (`Workbench`), and PostgreSQL.',
-          '**Versions:** `i` = Internet (`8i,9i`) · `g` = Grid multi-server high availability (`10g,11g`) · `c` = Cloud vs On-Premises (`12c–21c`, Cloud cuts upfront hardware cost) · `ai` = AI (`23ai,26ai`).',
-          "**Server & Client:** Server has **DB** *(Hard Disk = permanent)* + **Instance** *(RAM = temporary)*. Clients: **`SQL*Plus`** *(CUI)* & **SQL Developer** *(GUI)*. A user in Oracle = a **Schema** (`SYS`/`SYSTEM` admins).",
-          '**Metadata vs Data:** Column rules (`EMPID NUMBER(4)`) = **Metadata**; actual rows (`100 KING`) = **Data**. Normal **`EXIT;`** saves work; abrupt close loses RAM changes.'
+          '**RDBMS Rules:** Introduced by **E.F. Codd**. Data is always stored inside **Tables** *(rows and columns)*. Every table should have a **Primary Key** *(like `empid`, `accno`, `aadharno`, `panno`, or `voterid`)* so each row stays unique.',
+          '**6 Key Advantages of RDBMS:** (1) Simple English-like commands anyone can learn, (2) Less data duplication because data lives on one central server, (3) Strong security so only authorized users can enter, (4) High data quality that blocks invalid values, (5) Multi-user sharing at the exact same time, and (6) Safe money transactions.',
+          '**Popular RDBMS Software:** Oracle, SQL Server *(Microsoft)*, DB2 *(IBM)*, MySQL, and PostgreSQL.',
+          '**ORDBMS:** Stands for *Object-Relational DBMS* (`RDBMS + OOP Reusability`). Oracle up to version `7` was RDBMS; from version `8i` onwards, Oracle (along with SQL Server and PostgreSQL) supports ORDBMS features.'
         ]
       },
       {
-        heading: '5 SQL Sublanguages',
+        heading: 'DB Development Lifecycle & Team Roles',
         items: [
-          '**DDL (Auto-commits!):** `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `RENAME`, `FLASHBACK`, `PURGE`.',
-          '**DML (RAM until `COMMIT`):** `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `INSERT ALL`.',
-          '**DQL:** `SELECT` · **TCL:** `COMMIT`, `ROLLBACK`, `SAVEPOINT` · **DCL:** `GRANT`, `REVOKE`.'
+          '**6 Lifecycle Stages:** **Analysis** → **Design** *(using ER Models and Normalization to plan tables)* → **Development** *(actually creating the tables and queries)* → **Testing** *(QA team checks data with tools like Selenium)* → **Implementation** *(moving the database from DEV server to PROD server for real users)* → **Maintenance**.',
+          '**Developers vs DBAs:** **Developers** create tables, views, synonyms, sequences, indexes, procedures, functions, packages, triggers, and write SQL queries. **DBAs** *(Database Administrators)* install Oracle, create the database and user accounts, take backups and restores, export/import data, and tune performance.'
+        ]
+      },
+      {
+        heading: 'Oracle Versions, Architecture & Schema',
+        items: [
+          '**Oracle Version Letters:** **`i`** = Internet (`8i, 9i` added web support) · **`g`** = Grid (`10g, 11g` connect multiple servers for better availability) · **`c`** = Cloud (`12c–21c` run either On-Premises on client servers or On-Cloud via providers like AWS, which lowers upfront hardware cost) · **`ai`** = Artificial Intelligence (`23ai, 26ai`).',
+          '**Server Architecture (DB vs Instance):** On the server, Oracle manages two parts. The **DB** sits on the **Hard Disk** and acts as permanent storage. The **Instance** sits in **RAM** and acts as temporary memory while you work.',
+          '**Client Tools:** Users connect to the server using **`SQL*Plus`** *(text/CUI screen)* or **SQL Developer** *(visual/GUI app)*.',
+          '**Schema:** Any user account created inside Oracle is called a **Schema**. Admin users (`SYS` / `SYSTEM`) create practice users like `c##batch10` and grant `CONNECT` and `RESOURCE` permissions.',
+          '**Metadata vs Data:** Column names and rules (`EMPID NUMBER(4)`) are **Metadata (Data Definition)**, while the actual values (`100 KING`) are **Data**.'
+        ]
+      },
+      {
+        heading: 'SQL Origin & 5 SQL Sublanguages',
+        items: [
+          '**What Is SQL?** *Structured Query Language* was developed by **IBM** (originally named **SEQUEL**, later renamed **SQL**). It works across all major RDBMS tools like Oracle (`SQL*Plus`), SQL Server (`SSMS`), and MySQL (`Workbench`).',
+          '**1. DDL (Data Definition — auto-commits immediately):** `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `RENAME`, `FLASHBACK`, `PURGE`.',
+          '**2. DML (Data Manipulation — stays in RAM until `COMMIT`):** `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `INSERT ALL`.',
+          '**3. DQL (Data Query):** `SELECT` (displays data).',
+          '**4. TCL (Transaction Control):** `COMMIT` *(save RAM to Disk)*, `ROLLBACK` *(cancel unsaved changes)*, `SAVEPOINT` *(bookmark)*.',
+          '**5. DCL (Data Control):** `GRANT` *(give permissions)*, `REVOKE` *(take back permissions)*.',
+          '**Normal vs Abnormal Exit:** Typing `EXIT;` saves your pending changes cleanly (**Normal Exit**). Clicking the X to close the window loses unsaved RAM work (**Abnormal Exit**).'
         ]
       }
     ],
@@ -140,48 +159,25 @@ export const SQL_CHAPTERS = [
       title: 'SQL (Language) vs SQL*Plus (Client Tool)',
       headers: ['Feature', 'SQL (Language)', 'SQL*Plus (Client Tool)'],
       rows: [
-        ['Ending symbol', 'Must end with semicolon ;', 'Semicolon is optional'],
+        ['Semicolon rule', 'Every SQL command must end with ;', 'Semicolon is not required'],
         ['Short forms', 'Cannot be abbreviated (SELECT, INSERT)', 'Can be abbreviated (DESC, ED)'],
-        ['Purpose', 'Queries DB data & structures', 'Formatting & session tools (SET LINESIZE 200, PAGESIZE 100, WRAP OFF, SHOW RECYCLEBIN, / re-run)']
+        ['Purpose', 'Performs database data & structure operations', 'Controls screen formatting & buffer (SET LINESIZE 200, PAGESIZE 100, WRAP OFF, SHOW RECYCLEBIN, / to re-run last command)']
       ]
     },
-    magicWidget: { type: 'dbRam' },
     labs: [
       {
-        title: 'Create Schema User & Grant Privileges (Admin Setup)',
-        note: 'Admins (SYS/SYSTEM) create user schemas, allocate table quota, switch PDB container, and grant CONNECT + RESOURCE.',
-        sql: `-- Run as SYSTEM (Admin) once to create your schema user:
+        title: 'Create Schema User & Grant Permissions (Admin Setup)',
+        note: 'Only admin users (SYS or SYSTEM) can create a new schema user and grant permissions to connect and build tables.',
+        sql: `-- Step 1: Connect as Admin (SYSTEM / MANAGER), then create user:
 CREATE USER c##batch10 IDENTIFIED BY oracle
 DEFAULT TABLESPACE users
 QUOTA UNLIMITED ON users;
 
+-- Step 2: Switch to PDB container if using Oracle XE/CDB:
 ALTER SESSION SET CONTAINER = xepdb1;
-GRANT CONNECT, RESOURCE, CREATE VIEW, CREATE SYNONYM TO c##batch10;`,
-        resultTitle: 'Oracle Admin Console Output',
-        columns: ['Step', 'Command Executed', 'Status'],
-        rows: [
-          [1, 'CREATE USER c##batch10 ...', 'User created (dummy until granted)'],
-          [2, 'ALTER SESSION SET CONTAINER = xepdb1', 'Session altered (Pluggable DB)'],
-          [3, 'GRANT CONNECT, RESOURCE, CREATE VIEW...', 'Grant succeeded (Ready to build 4 tables)']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'You run INSERT INTO dept..., see "1 row created", and suddenly kill the terminal window without typing COMMIT or EXIT. What happens?',
-        options: [
-          'The row stays saved on Hard Disk forever',
-          'Lost! Uncommitted DML sits only in RAM Instance and rolls back on abnormal exit',
-          'Oracle auto-commits every INSERT immediately'
-        ],
-        answerIdx: 1,
-        why: 'DML changes stay only inside temporary RAM Instance until COMMIT (or normal EXIT; / a DDL statement).'
-      },
-      {
-        q: 'Which Oracle tool setting re-runs your exact previous SQL command with one keystroke?',
-        options: ['Run semicolon ;', 'Forward slash / in SQL*Plus', 'DESC /'],
-        answerIdx: 1,
-        why: 'Typing / in SQL*Plus immediately re-executes the buffer’s previous command.'
+
+-- Step 3: Grant permissions (without this, the new user cannot log in or create tables):
+GRANT CONNECT, RESOURCE, CREATE VIEW, CREATE SYNONYM TO c##batch10;`
       }
     ]
   },
@@ -191,54 +187,38 @@ GRANT CONNECT, RESOURCE, CREATE VIEW, CREATE SYNONYM TO c##batch10;`,
     seal: '構',
     shortTitle: '1NF–3NF & 4-Table Schema',
     fullTitle: '1. Normalization (1NF–3NF) & Our One 4-Table Schema',
-    tagline: 'Eliminating duplicate groups, atomic cells & connecting DEPT → PROJECTS → EMP → PROJECT_BILLING',
+    tagline: 'How to design clean tables without duplicate data, and how our 4 company tables connect',
     accent: '#4F775A',
     voiceSummary:
-      'Chapter one explains database design using First, Second, and Third Normal Form, and introduces our four connected company tables: DEPT, PROJECTS, EMP, and PROJECT_BILLING, designed with intentional NULLs, ties, and empty parents so every concept works cleanly.',
+      'Chapter one explains database design with First, Second, and Third Normal Form, and introduces our four connected company tables: DEPT, PROJECTS, EMP, and PROJECT_BILLING, designed with intentional NULL values and ties so every SQL concept can be practiced in one place.',
     concepts: [
       {
-        heading: '1NF → 2NF → 3NF in Plain English',
+        heading: 'Normalization (1NF → 2NF → 3NF) in Plain English',
         items: [
-          '**1NF (Single Value Per Box):** Never cram `"HR, IT"` into one column cell — one atomic value per column.',
-          '**2NF (Full Key Dependency):** Starts from `1NF`, plus every non-key field must depend on the **entire** Primary Key *(why `bill_amount` belongs with `(projid, empid, bill_month)` in `PROJECT_BILLING`)*.',
-          '**3NF (No Indirect Dependencies):** Starts from `2NF`, plus non-key columns can’t depend on another non-key column *(department city `loc` lives once in `DEPT`, NOT repeated on every `EMP` row)*.'
+          '**Why Normalize?** During the Design stage, we split messy spreadsheets into clean tables so we don’t repeat the same text thousands of times or risk mismatched updates.',
+          '**1NF (First Normal Form):** Every cell in a table must hold only **one single value**. Never store comma-separated lists like `"HR, IT"` inside a single box.',
+          '**2NF (Second Normal Form):** Must follow `1NF`, AND every non-key column must depend on the **entire** Primary Key. For example, in `PROJECT_BILLING` (which has a 3-column Composite PK), `hours_worked` depends on that exact project + employee + month together.',
+          '**3NF (Third Normal Form):** Must follow `2NF`, AND no non-key column should depend on another non-key column. That is why department city `loc` stays inside `DEPT`, instead of being repeated on every `EMP` row.'
         ]
       },
       {
-        heading: 'Why These Exact 4 Tables Are Special',
+        heading: 'Our 4 Connected Tables (One Company Schema)',
         items: [
-          '**1. `DEPT` (4 rows):** Parent #1. Includes `40 OPERATIONS` with zero staff so `RIGHT JOIN` & `NOT EXISTS` produce real matches.',
-          '**2. `PROJECTS` (4 rows):** Parent #2. Includes `103 Cloud Migration` (0 staff) and Table-Level date validation.',
-          '**3. `EMP` (10 rows):** Child of `DEPT` & `PROJECTS` + Self-FK `mgr`. `109 KAVYA` has `NULL` dept/proj/mgr/bonus (`NOT IN` trap!), plus `45000` salary ties.',
-          '**4. `PROJECT_BILLING` (8 rows):** Bridge child with Composite PK `(projid, empid, bill_month)`, `ON DELETE CASCADE`, and Jan–May 2026 revenue.'
+          '**1. `DEPT` (Parent #1 — 4 rows):** Stores `deptno`, `dname`, `loc`, and `budget`. Department `40 (OPERATIONS)` intentionally has zero employees so we can test Outer Joins and `NOT EXISTS`.',
+          '**2. `PROJECTS` (Parent #2 — 4 rows):** Stores `projid`, `pname`, `client`, `start_dt`, `end_dt`, and `proj_cap`. Project `103 (Cloud Migration)` has no assigned staff.',
+          '**3. `EMP` (Child + Self-FK — 10 rows):** Stores employee details and links to `DEPT` (`deptno`), `PROJECTS` (`projid`), and back to itself (`mgr` → `empid`). Employee `109 KAVYA` has `NULL` dept/project/manager/bonus, while `MEENA` and `SATISH` share a `45,000` salary tie.',
+          '**4. `PROJECT_BILLING` (Child Bridge — 8 rows):** Links `PROJECTS` and `EMP` by `bill_month` (`Jan–May 2026`). Uses a 3-column Composite Primary Key and `ON DELETE CASCADE`.'
         ]
       }
     ],
-    magicWidget: { type: 'schemaMap' },
     labs: [
       {
-        title: 'Inspect Schema Tables & Parent/Child Relationships',
-        note: 'Quick check verifying all 4 tables exist cleanly inside our single schema.',
-        sql: `SELECT table_name, num_rows
+        title: 'Verify Your 4 Created Tables in Oracle',
+        note: 'Run this after creating the tables to confirm all 4 tables exist in your schema.',
+        sql: `SELECT table_name
 FROM user_tables
 WHERE table_name IN ('DEPT', 'PROJECTS', 'EMP', 'PROJECT_BILLING')
-ORDER BY table_name;`,
-        resultTitle: 'Live Schema Snapshot',
-        columns: ['TABLE_NAME', 'ROLE / SEED ROWS', 'KEY RELATION'],
-        rows: [
-          ['DEPT', '4 rows (10..40)', 'PK: deptno (Parent #1)'],
-          ['EMP', '10 rows (100..109)', 'PK: empid | Self-FK mgr | FK deptno, projid'],
-          ['PROJECTS', '4 rows (100..103)', 'PK: projid (Parent #2)'],
-          ['PROJECT_BILLING', '8 rows (Jan–May 26)', 'Composite PK(projid, empid, bill_month)']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'Why do we store department city LOC only inside DEPT instead of repeating LOC inside every EMP row?',
-        options: ['1NF rule', '3NF (removes indirect transitive dependency)', 'Composite PK rule'],
-        answerIdx: 1,
-        why: '3NF avoids storing attributes (LOC) inside EMP that depend on a non-key/department attribute (DEPTNO) rather than EMPID.'
+ORDER BY table_name;`
       }
     ]
   },
@@ -248,30 +228,39 @@ ORDER BY table_name;`,
     seal: '規',
     shortTitle: 'Datatypes & 6 Constraints',
     fullTitle: '2. Datatypes, Table Rules & All 6 Integrity Constraints',
-    tagline: 'CHAR vs VARCHAR2, NUMBER(p,s), BLOB vs BFILE, Composite PK/FK, Delete Rules & NOVALIDATE',
+    tagline: 'Choosing the right Oracle datatypes and protecting data quality with Primary Keys, Foreign Keys & Checks',
     accent: '#C84B31',
     voiceSummary:
-      'Chapter two covers all Oracle datatypes including fixed CHAR versus variable VARCHAR2, NUMBER precision and scale, external BFILE versus internal BLOB, plus all six integrity constraints: NOT NULL, UNIQUE, PRIMARY KEY, CHECK, FOREIGN KEY with its three delete rules, and DEFAULT.',
+      'Chapter two covers all Oracle datatypes including fixed CHAR versus variable VARCHAR2, NUMBER precision and scale, external BFILE versus internal BLOB, plus all six integrity constraints: NOT NULL, UNIQUE, PRIMARY KEY, CHECK, FOREIGN KEY with delete rules, and DEFAULT.',
     concepts: [
       {
-        heading: 'Oracle Datatypes & Table Naming Rules',
+        heading: 'Oracle Datatypes (What Values Fit & How Space Works)',
         items: [
-          "**ASCII Text (256 chars):** `CHAR(size)` *(up to 2000, pads blanks — `'M'/'F'`)* · `VARCHAR2(size)` *(up to 4000, saves memory)* · `LONG` *(2 GB)* · `CLOB` *(4 GB)*.",
-          '**Unicode (65,536 chars):** `NCHAR`, `NVARCHAR2`, `NCLOB` *(global languages)*.',
-          '**Numbers:** `NUMBER(p)` *(integers, up to 38 digits)* · `NUMBER(p, s)` *(`p` = total digits, `s` = decimals; auto-rounds e.g. `5000.507` → `5000.51`)*.',
-          '**Dates & Binary Media:** `DATE` *(date + time, `DD-MON-YY`)* · `TIMESTAMP` *(+ milliseconds)* · `BFILE` *(path on disk)* vs **`BLOB`** *(up to 4 GB inside DB)*.',
-          '**Table Rules:** Start with a letter, max `128` chars, allows letters/digits/`_`/`$`/`#`, max `1,000` columns, unlimited rows.'
+          '**ASCII Text (256 characters — a-z, A-Z, 0-9, symbols):** `CHAR(size)` holds up to `2,000` chars with **fixed length** — if you store `"M"` in `CHAR(1)`, zero space is wasted; if you store `"RAVI"` in `CHAR(10)`, 6 spaces are wasted. `VARCHAR2(size)` holds up to `4,000` chars and **releases unused bytes**, making it ideal for names and emails. `LONG` holds up to `2 GB`, and `CLOB` holds up to `4 GB`.',
+          '**Unicode Text (65,536 characters — all world languages):** Use `NCHAR`, `NVARCHAR2`, and `NCLOB` when storing non-English text.',
+          '**Numbers:** `NUMBER(p)` stores integers up to `38` digits (e.g., `NUMBER(4)` allows `0` to `9999`). `NUMBER(p, s)` stores decimals where **`p`** (Precision) = total digits allowed and **`s`** (Scale) = digits after the decimal point. Extra decimal digits are auto-rounded (`5000.507` becomes `5000.51` in `NUMBER(7,2)`).',
+          '**Date & Time:** `DATE` stores date + optional time *(default display format is `DD-MON-YY` / `YYYY`)*. `TIMESTAMP` stores date + time + **milliseconds**.',
+          '**Binary Media (Audio, Video, Photos):** `BFILE` is an *external* LOB (file stays on disk and DB only stores the file path). **`BLOB`** is an *internal* LOB (stores the actual binary file up to `4 GB` inside the database).'
         ]
       },
       {
-        heading: 'All 6 Integrity Constraints + FK Delete Rules',
+        heading: 'Table Naming Rules',
         items: [
-          '**1. `NOT NULL`:** Mandatory value; **column-level only** *(or `MODIFY col NOT NULL`)*.',
-          '**2. `UNIQUE`:** No duplicates, **but allows multiple `NULL`s**. Combine `UNIQUE NOT NULL` for extra unique keys.',
-          '**3. `PRIMARY KEY`:** `UNIQUE` + `NOT NULL` *(only 1 PK per table; can be multi-column **Composite PK**)*.',
-          '**4. `CHECK(cond)`:** Custom rule (`sal >= 10000`, table-level `end_dt > start_dt`). Allows `NULL`.',
-          '**5. `FOREIGN KEY`:** Links Child to Parent PK *(or **Composite FK**: `FOREIGN KEY(a,b) REFERENCES parent(a,b)`)*. Delete rules: `NO ACTION` (blocks), `SET NULL` (clears child FK), `CASCADE` (deletes child).',
-          '**6. `DEFAULT`:** Auto-fills omitted columns on `INSERT`. Helpers: `NOVALIDATE` *(checks only new rows)*, `DROP PRIMARY KEY CASCADE`, check `USER_CONSTRAINTS`.'
+          '**5 Simple Rules:** (1) Table names must start with an alphabet letter (`a–z`), (2) Max length is `128` characters, (3) No spaces or special symbols except `_`, `$`, `#`, (4) Max `1,000` columns per table, and (5) Unlimited rows.'
+        ]
+      },
+      {
+        heading: 'All 6 Integrity Constraints (Data Quality Rules)',
+        items: [
+          '**Why Constraints?** Constraints block invalid data before it ever enters your table. You can write them at **Column Level** *(right next to a column)* or **Table Level** *(at the bottom of `CREATE TABLE` for multi-column rules)*.',
+          '**1. `NOT NULL`:** Makes a column mandatory (cannot be blank). **Must** be declared at Column Level *(or added via `ALTER TABLE ... MODIFY col NOT NULL`)*.',
+          '**2. `UNIQUE`:** Blocks duplicate values, **but still allows multiple `NULL` values** because two `NULL`s are never considered equal.',
+          '**3. `PRIMARY KEY`:** Combines `UNIQUE` + `NOT NULL` to uniquely identify every row. Only **1 Primary Key** is allowed per table (though it can combine columns as a **Composite Primary Key**). If you need extra unique non-null columns like `aadharno` or `panno`, declare them `UNIQUE NOT NULL`.',
+          '**4. `CHECK(condition)`:** Enforces a custom business rule (`sal >= 10000`, `gender IN (\'M\', \'F\')`). Use a **Table-Level `CHECK`** to compare two columns (`end_dt > start_dt`). Note: `CHECK` allows `NULL` unless paired with `NOT NULL`.',
+          '**5. `FOREIGN KEY`:** Connects a Child column to a Parent table’s Primary Key *(Parent must be created first)*. You can also create a **Composite Foreign Key** (`FOREIGN KEY(a, b) REFERENCES parent(a, b)`) pointing to a Composite PK.',
+          '**3 Foreign Key Delete Rules:** `ON DELETE NO ACTION` *(default: blocks deleting Parent if Child rows exist)* · **`ON DELETE SET NULL`** *(deletes Parent and sets Child’s FK to `NULL`)* · **`ON DELETE CASCADE`** *(deletes Parent and automatically deletes its Child rows too)*.',
+          '**6. `DEFAULT value`:** Automatically fills a default value (like `SYSDATE` or `500000`) when an `INSERT` skips that column.',
+          '**Extra Helpers:** Use **`NOVALIDATE`** to add a new constraint without checking old existing rows. Use **`DROP PRIMARY KEY CASCADE`** to drop a parent PK along with its child FKs. View all rules via `USER_CONSTRAINTS`.'
         ]
       }
     ],
@@ -280,22 +269,23 @@ ORDER BY table_name;`,
       headers: ['Rule', 'UNIQUE', 'PRIMARY KEY'],
       rows: [
         ['Duplicates allowed?', 'No', 'No'],
-        ['NULL values allowed?', 'Yes (multiple NULLs allowed)', 'No (blocks NULL completely)'],
-        ['Max per table', 'Multiple allowed (use UNIQUE NOT NULL for extras)', 'Strictly 1 per table (single or composite)']
+        ['NULL values allowed?', 'Yes (multiple NULLs allowed)', 'No (NULL is blocked)'],
+        ['How many per table?', 'Multiple columns allowed', 'Only 1 Primary Key per table (single or composite)']
       ]
     },
-    magicWidget: { type: 'constraintsSim' },
     labs: [
       {
         title: 'Create All 4 Connected Tables (Parent → Child Order)',
-        note: 'Covers Column-level & Table-level CHECK, Self-FK, ON DELETE SET NULL vs CASCADE, Composite PK, DEFAULT, and USER_CONSTRAINTS check.',
-        sql: `CREATE TABLE dept (
+        note: 'Creates DEPT and PROJECTS first, then EMP (with Self-FK & ON DELETE SET NULL), then PROJECT_BILLING (Composite PK & ON DELETE CASCADE).',
+        sql: `-- 1. Parent #1: DEPT
+CREATE TABLE dept (
   deptno NUMBER(2)     CONSTRAINT pk_dept PRIMARY KEY,
   dname  VARCHAR2(20)  NOT NULL UNIQUE,
   loc    VARCHAR2(20)  NOT NULL,
-  budget NUMBER(10,2)  DEFAULT 500000 CHECK (budget >= 100000)
+  budget NUMBER(10,2)  DEFAULT 500000 CONSTRAINT chk_dept_budget CHECK (budget >= 100000)
 );
 
+-- 2. Parent #2: PROJECTS (Table-Level CHECK compares start_dt and end_dt)
 CREATE TABLE projects (
   projid   NUMBER(4)     CONSTRAINT pk_projects PRIMARY KEY,
   pname    VARCHAR2(30)  NOT NULL UNIQUE,
@@ -306,23 +296,25 @@ CREATE TABLE projects (
   CONSTRAINT chk_proj_dates CHECK (end_dt IS NULL OR end_dt > start_dt)
 );
 
+-- 3. Child: EMP (Self-FK mgr, ON DELETE SET NULL, CHAR, CHECK, UNIQUE email)
 CREATE TABLE emp (
   empid    NUMBER(4)     CONSTRAINT pk_emp PRIMARY KEY,
   ename    VARCHAR2(25)  NOT NULL,
-  gender   CHAR(1)       NOT NULL CHECK (gender IN ('M', 'F')),
+  gender   CHAR(1)       NOT NULL CONSTRAINT chk_emp_gender CHECK (gender IN ('M', 'F')),
   job      VARCHAR2(20)  NOT NULL,
-  mgr      NUMBER(4)     REFERENCES emp(empid) ON DELETE SET NULL,
-  sal      NUMBER(8,2)   CHECK (sal >= 10000),
+  mgr      NUMBER(4)     CONSTRAINT fk_emp_mgr REFERENCES emp(empid) ON DELETE SET NULL,
+  sal      NUMBER(8,2)   CONSTRAINT chk_emp_sal CHECK (sal >= 10000),
   bonus    NUMBER(7,2),
   hiredate DATE          DEFAULT SYSDATE NOT NULL,
-  deptno   NUMBER(2)     REFERENCES dept(deptno) ON DELETE SET NULL,
-  projid   NUMBER(4)     REFERENCES projects(projid) ON DELETE SET NULL,
-  emailid  VARCHAR2(45)  UNIQUE CHECK (emailid LIKE '%@%.%')
+  deptno   NUMBER(2)     CONSTRAINT fk_emp_dept REFERENCES dept(deptno) ON DELETE SET NULL,
+  projid   NUMBER(4)     CONSTRAINT fk_emp_proj REFERENCES projects(projid) ON DELETE SET NULL,
+  emailid  VARCHAR2(45)  UNIQUE CONSTRAINT chk_emp_email CHECK (emailid LIKE '%@%.%')
 );
 
+-- 4. Child Bridge: PROJECT_BILLING (Composite PK + ON DELETE CASCADE)
 CREATE TABLE project_billing (
-  projid       NUMBER(4)    REFERENCES projects(projid) ON DELETE CASCADE,
-  empid        NUMBER(4)    REFERENCES emp(empid)      ON DELETE CASCADE,
+  projid       NUMBER(4)    CONSTRAINT fk_bill_proj REFERENCES projects(projid) ON DELETE CASCADE,
+  empid        NUMBER(4)    CONSTRAINT fk_bill_emp  REFERENCES emp(empid)      ON DELETE CASCADE,
   bill_month   DATE         NOT NULL,
   hours_worked NUMBER(4)    NOT NULL CHECK (hours_worked BETWEEN 1 AND 300),
   bill_amount  NUMBER(9,2)  NOT NULL CHECK (bill_amount > 0),
@@ -330,31 +322,15 @@ CREATE TABLE project_billing (
   CONSTRAINT pk_proj_billing PRIMARY KEY (projid, empid, bill_month)
 );
 
+-- Inspect structure, constraints & NOVALIDATE / Composite FK / CASCADE examples:
+DESC emp;
 SELECT table_name, constraint_name, constraint_type, delete_rule
-FROM user_constraints WHERE table_name IN ('DEPT','PROJECTS','EMP','PROJECT_BILLING');`,
-        resultTitle: 'USER_CONSTRAINTS Verification (Selected Keys)',
-        columns: ['TABLE_NAME', 'CONSTRAINT_NAME', 'TYPE', 'DELETE_RULE'],
-        rows: [
-          ['DEPT', 'PK_DEPT', 'P (Primary Key)', '—'],
-          ['PROJECTS', 'CHK_PROJ_DATES', 'C (Check end>start)', '—'],
-          ['EMP', 'FK_EMP_DEPT', 'R (Foreign Key)', 'SET NULL'],
-          ['PROJECT_BILLING', 'PK_PROJ_BILLING', 'P (Composite PK 3 cols)', '—'],
-          ['PROJECT_BILLING', 'FK_BILL_PROJ', 'R (Foreign Key)', 'CASCADE']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'Which constraint CANNOT be declared at Table Level in CREATE TABLE?',
-        options: ['CHECK', 'NOT NULL', 'PRIMARY KEY'],
-        answerIdx: 1,
-        why: 'NOT NULL can only be written inline on the column (or added later via ALTER TABLE ... MODIFY col NOT NULL).'
-      },
-      {
-        q: 'An existing EMP row has sal = 24000 (ANANYA). You run ALTER TABLE emp ADD CHECK(sal >= 30000) NOVALIDATE. Result?',
-        options: ['Fails with ORA-02293', 'Succeeds — skips old rows and checks only future INSERT/UPDATE', 'Deletes ANANYA'],
-        answerIdx: 1,
-        why: 'NOVALIDATE skips validation on pre-existing rows while still enforcing the rule on all future writes.'
+FROM user_constraints WHERE table_name IN ('DEPT','PROJECTS','EMP','PROJECT_BILLING');
+
+ALTER TABLE emp ADD CONSTRAINT chk_hi_sal CHECK (sal >= 50000) NOVALIDATE;
+ALTER TABLE emp DROP CONSTRAINT chk_hi_sal;
+-- Composite FK syntax: FOREIGN KEY (projid, empid, bill_month) REFERENCES project_billing(projid, empid, bill_month)
+-- Drop locked PK:     ALTER TABLE dept DROP PRIMARY KEY CASCADE;`
       }
     ]
   },
@@ -364,68 +340,71 @@ FROM user_constraints WHERE table_name IN ('DEPT','PROJECTS','EMP','PROJECT_BILL
     seal: '入',
     shortTitle: 'Adding Rows (INSERT)',
     fullTitle: '3. Loading Data (INSERT, INSERT ALL, NULLs & COMMIT)',
-    tagline: 'All 4 INSERT methods, Parent-before-Child load order, &var loop & saving RAM to Disk',
+    tagline: 'All 4 ways to insert rows, how NULLs work, &var interactive loading, and saving RAM to Disk',
     accent: '#355070',
     voiceSummary:
-      'Chapter three shows all four ways to insert rows: positional values, named columns to activate defaults or nulls, explicit null strings, and interactive ampersand prompts, plus INSERT ALL for batch loading and COMMIT to copy from temporary RAM into permanent storage.',
+      'Chapter three covers inserting rows into tables. You can insert all columns in order, name specific columns to trigger defaults or nulls, pass explicit nulls, use ampersand prompts for multiple rows, or use INSERT ALL. Always remember to run COMMIT to save your rows from RAM to hard disk.',
     concepts: [
       {
-        heading: '4 Insert Ways + Parent-First Order',
+        heading: '4 Ways to Insert Data + INSERT ALL',
         items: [
-          '**1. Positional:** `INSERT INTO dept VALUES (10, \'HR\', \'HYD\', 400000);` *(exact column order)*.',
-          '**2. Column List (`DEFAULT` / `NULL`):** Skip optional fields so Oracle fills `DEFAULT` (`budget = 500000`) or `NULL`.',
-          '**3. Explicit `NULL` / `\'\'`:** Leaves nullable fields empty (`NULL` is **never** `0` or space!).',
-          "**4. `&var` Loop (`SQL*Plus`):** `INSERT INTO dept VALUES (&dno, '&dname', ...);` — run **`/`** to load row #2 cleanly.",
-          '**5. `INSERT ALL`:** Adds multiple rows in one server call ending with `SELECT 1 FROM DUAL;`.',
-          '**Order Matters:** Always insert **Parents first** (`DEPT`, `PROJECTS`, Manager `100 KING` before staff) or Oracle rejects the child FK with `ORA-02291`!'
+          '**1. Positional Insert:** Pass a value for every column in the exact order of `DESC tabname`: `INSERT INTO dept VALUES (10, \'HR\', \'HYD\', 400000);`.',
+          '**2. Column-List Insert:** Name only the columns you want to fill. Any skipped column automatically receives its `DEFAULT` value *(or `NULL` if no default exists)*.',
+          '**3. Inserting `NULL`s Explicitly:** A `NULL` means completely blank or empty — it is **not** equal to `0` or a space. Pass `NULL` or `\'\'` for nullable fields like `bonus`.',
+          '**4. Interactive `&var` Loop (`SQL*Plus`):** Prefix variables with `&` (`&dno`, `\'&dname\'`) so Oracle prompts you for values, then type `/` to re-run for the next row.',
+          '**5. `INSERT ALL`:** Inserts multiple rows (even across different tables) in a single round-trip, ending with `SELECT 1 FROM DUAL;`.',
+          '**Parent-Before-Child Order & `COMMIT`:** Always insert Parents (`DEPT`, `PROJECTS`, and Manager `100 KING`) before Child rows referencing them. `INSERT` writes to **Instance (RAM)** first — run **`COMMIT;`** to permanently save to **DB (Hard Disk)**!'
         ]
       }
     ],
-    magicWidget: { type: 'insertFlow' },
     labs: [
       {
-        title: 'Load All 4 Tables + Safe INSERT ALL Multi-Row Test',
-        note: 'Notice managers 100, 101, 102 insert before subordinates 103..109; INSERT ALL is wrapped in SAVEPOINT so baseline rows stay clean.',
-        sql: `-- Parents first:
+        title: 'Load All 4 Tables + Safe INSERT ALL Example',
+        note: 'Loads DEPT, PROJECTS, EMP (managers before staff), and PROJECT_BILLING, then runs COMMIT.',
+        sql: `-- 1. Parents first: DEPT & PROJECTS
 INSERT INTO dept VALUES (10, 'HR', 'HYD', 400000);
 INSERT INTO dept VALUES (20, 'IT', 'BLR', 850000);
-INSERT INTO dept (deptno, dname, loc) VALUES (30, 'SALES', 'MUM'); -- DEFAULT 500000 budget
-INSERT INTO dept VALUES (40, 'OPERATIONS', 'DEL', 300000);
+INSERT INTO dept (deptno, dname, loc) VALUES (30, 'SALES', 'MUM'); -- budget defaults to 500000
+INSERT INTO dept VALUES (40, 'OPERATIONS', 'DEL', 300000);         -- 0 staff for outer join tests
 
-INSERT INTO projects VALUES (100, 'HR Attrition BI', 'RetailCorp', TO_DATE('2025-01-10','YYYY-MM-DD'), TO_DATE('2026-06-30','YYYY-MM-DD'), 350000);
-INSERT INTO projects (projid, pname, client) VALUES (103, 'Cloud Migration', 'HealthPlus'); -- DEFAULT start_dt & cap
+INSERT INTO projects VALUES (100, 'HR Attrition BI',   'RetailCorp', TO_DATE('2025-01-10','YYYY-MM-DD'), TO_DATE('2026-06-30','YYYY-MM-DD'), 350000);
+INSERT INTO projects VALUES (101, 'Voter Pulse ETL',   'CivicGroup', TO_DATE('2025-05-01','YYYY-MM-DD'), TO_DATE('2026-12-31','YYYY-MM-DD'), 500000);
+INSERT INTO projects VALUES (102, 'Sales Forecast ML', 'FinBank',    TO_DATE('2026-01-01','YYYY-MM-DD'), NULL, 750000);
+INSERT INTO projects (projid, pname, client) VALUES (103, 'Cloud Migration', 'HealthPlus'); -- Uses DEFAULT
 
--- Child EMP (109 KAVYA skips dept/proj/mgr -> NULL):
-INSERT INTO emp VALUES (100, 'KING', 'M', 'PRESIDENT', NULL, 120000, NULL, TO_DATE('2020-02-29','YYYY-MM-DD'), 10, 100, 'king@corp.com');
+-- 2. Child EMP (Managers 100, 101, 102 inserted before staff pointing to them!)
+INSERT INTO emp VALUES (100, 'KING',   'M', 'PRESIDENT',  NULL, 120000, NULL, TO_DATE('2020-02-29','YYYY-MM-DD'), 10, 100, 'king@corp.com');
+INSERT INTO emp VALUES (101, 'CHETAN', 'M', 'MANAGER',    100,   75000, 5000, TO_DATE('2021-06-15','YYYY-MM-DD'), 20, 101, 'chetan@corp.com');
+INSERT INTO emp VALUES (102, 'PRIYA',  'F', 'MANAGER',    100,   68000, 4000, TO_DATE('2022-04-10','YYYY-MM-DD'), 30, 102, 'priya@corp.com');
+INSERT INTO emp VALUES (103, 'ROHIT',  'M', 'DATA ANA',   101,   55000, 3000, TO_DATE('2023-01-22','YYYY-MM-DD'), 20, 101, 'rohit@corp.com');
+INSERT INTO emp VALUES (104, 'MEENA',  'F', 'DATA ANA',   101,   45000, NULL, TO_DATE('2024-03-17','YYYY-MM-DD'), 20, 100, 'meena@corp.com');
+INSERT INTO emp VALUES (105, 'VIJAY',  'M', 'DEVELOPER',  101,   82000, 6000, TO_DATE('2022-11-05','YYYY-MM-DD'), 20, 102, 'vijay@corp.com');
+INSERT INTO emp VALUES (106, 'SATISH', 'M', 'SALESMAN',   102,   45000, 2500, TO_DATE('2024-07-08','YYYY-MM-DD'), 30, 102, 'satish@corp.com');
+INSERT INTO emp VALUES (107, 'ANANYA', 'F', 'CLERK',      100,   24000, NULL, TO_DATE('2025-05-12','YYYY-MM-DD'), 10, 100, 'ananya@corp.com');
+INSERT INTO emp VALUES (108, 'RAHUL',  'M', 'SALESMAN',   102,   32000, 1500, TO_DATE('2025-09-20','YYYY-MM-DD'), 30, NULL,'rahul@corp.com');
 INSERT INTO emp (empid, ename, gender, job, sal, hiredate, emailid)
-  VALUES (109, 'KAVYA', 'F', 'CONSULTANT', 30000, TO_DATE('2026-01-11','YYYY-MM-DD'), 'kavya@corp.com');
+  VALUES (109, 'KAVYA', 'F', 'CONSULTANT', 30000, TO_DATE('2026-01-11','YYYY-MM-DD'), 'kavya@corp.com'); -- NULL dept/proj/mgr/bonus
 
--- Save RAM changes to Disk permanently:
+-- 3. Load Composite PK PROJECT_BILLING + Save Permanently
+INSERT INTO project_billing VALUES (100, 104, TO_DATE('2026-01-01','YYYY-MM-DD'), 120, 18000, 'BILLED');
+INSERT INTO project_billing VALUES (101, 103, TO_DATE('2026-01-01','YYYY-MM-DD'), 140, 24000, 'BILLED');
+INSERT INTO project_billing VALUES (101, 103, TO_DATE('2026-02-01','YYYY-MM-DD'), 155, 29000, 'BILLED');
+INSERT INTO project_billing VALUES (102, 105, TO_DATE('2026-02-01','YYYY-MM-DD'),  90, 11000, 'CANCELLED');
+INSERT INTO project_billing VALUES (102, 106, TO_DATE('2026-03-01','YYYY-MM-DD'), 160, 35000, 'BILLED');
+INSERT INTO project_billing VALUES (100, 107, TO_DATE('2026-04-01','YYYY-MM-DD'), 110, 26000, 'BILLED');
+INSERT INTO project_billing VALUES (102, 105, TO_DATE('2026-04-01','YYYY-MM-DD'), 100, 15000, 'PENDING');
+INSERT INTO project_billing VALUES (101, 101, TO_DATE('2026-05-01','YYYY-MM-DD'), 175, 44000, 'BILLED');
 COMMIT;
 
--- Multi-row INSERT ALL in 1 round-trip:
+-- 4. INSERT ALL demo (multi-row insert inside a SAVEPOINT so seed rows stay clean)
 SAVEPOINT sp_insert_all;
 INSERT ALL
   INTO dept (deptno, dname, loc, budget) VALUES (50, 'LEGAL', 'PUNE', 250000)
   INTO dept (deptno, dname, loc, budget) VALUES (60, 'R&D',   'BLR',  600000)
 SELECT 1 FROM DUAL;
-ROLLBACK TO sp_insert_all;`,
-        resultTitle: 'Loaded Row Counts After Seed + Rollback of Demo',
-        columns: ['TABLE', 'ROWS LOADED', 'SPECIAL DEFAULT / NULL ROW VERIFIED'],
-        rows: [
-          ['DEPT', 4, "30 SALES got DEFAULT budget 500000"],
-          ['PROJECTS', 4, '103 Cloud Migration got SYSDATE & 300000 cap'],
-          ['EMP', 10, '109 KAVYA has NULL deptno, projid, mgr, bonus'],
-          ['PROJECT_BILLING', 8, 'Composite PK enforced across projid+empid+bill_month']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'You try INSERT INTO emp VALUES (105, \'VIJAY\', ..., mgr=101, ...) BEFORE inserting 101 CHETAN. What happens?',
-        options: ['Succeeds with NULL mgr', 'ORA-02291 Parent key not found (because Self-FK mgr checks empid 101)', 'Auto-inserts CHETAN'],
-        answerIdx: 1,
-        why: 'With a Self-FK (mgr REFERENCES emp(empid)), parent managers must exist before staff referencing them.'
+ROLLBACK TO sp_insert_all;
+
+-- Interactive SQL*Plus loop (&var + /): INSERT INTO dept VALUES (&dno, '&dname', '&loc', &budget);`
       }
     ]
   },
@@ -435,70 +414,52 @@ ROLLBACK TO sp_insert_all;`,
     seal: '選',
     shortTitle: 'Filter, Sort & FETCH',
     fullTitle: '4. Searching, Sorting & Top-N Slices (WHERE, ORDER BY, FETCH)',
-    tagline: 'IN vs LIKE trap, BETWEEN, IS NULL, HRA/DA/TAX Aliases, NULLS LAST & OFFSET/FETCH',
+    tagline: 'Filtering rows with IN, BETWEEN, LIKE, IS NULL, Aliases, DISTINCT, ORDER BY NULLS LAST & FETCH',
     accent: '#4F775A',
     voiceSummary:
-      'Chapter four focuses on reading and filtering data cleanly using IN, BETWEEN, LIKE wildcards percent and underscore, IS NULL checks, arithmetic column aliases, ORDER BY with NULLS LAST because Oracle sorts nulls highest, and FETCH FIRST with OFFSET pagination.',
+      'Chapter four covers reading and filtering data. Use WHERE with IN, BETWEEN, LIKE wildcards percent and underscore, and IS NULL. Always remember Oracle sorts NULL values as the highest, so add NULLS LAST on descending sorts. Use FETCH FIRST and OFFSET to slice top rows.',
     concepts: [
       {
-        heading: 'Operators, Wildcard Trap & Sorting Rules',
+        heading: 'Operators & Filtering (`WHERE`)',
         items: [
-          '**Arithmetic & NULL:** `+ - * /` — remember any math with `NULL` returns `NULL` unless guarded with `NVL`.',
-          '**Relational & Case Sensitivity:** `= > >= < <= <> (!=)` — strings are case-sensitive (`\'KING\' ≠ \'king\'`).',
-          '**Special Operators:** `IN (v1, v2)` *(exact list — never put `%` wildcards inside `IN`!)* · `BETWEEN small AND big` *(inclusive)* · `LIKE` (`%` = 0+ chars, `_` = 1 exact char) · **`IS NULL` / `IS NOT NULL`** *(never `= NULL`)*.',
-          '**Column Aliases & `DISTINCT`:** Rename formulas (`sal * 0.2 AS hra`); `DISTINCT` cuts duplicate rows.',
-          '**`ORDER BY NULLS LAST`:** Oracle treats `NULL` as the *highest* value, so on `DESC` sorts NULLs jump to the top unless you write `ORDER BY bonus DESC NULLS LAST`!',
-          '**Row Limiting (`12c+`):** `FETCH FIRST 3 ROWS ONLY`, `FETCH FIRST 50 PERCENT ROWS ONLY`, or `OFFSET 3 ROWS FETCH NEXT 1 ROW ONLY`.'
+          '**Arithmetic (`+ - * /`):** Used to compute formulas like `sal * 12`. Any math with `NULL` gives `NULL` unless wrapped in `NVL`.',
+          '**Relational (`> >= < <= = <> / !=`):** Used inside `WHERE` conditions. In Oracle, string comparisons are **case-sensitive** (`\'KING\'` is NOT equal to `\'king\'`).',
+          '**Logical (`AND`, `OR`, `NOT`):** Combine multiple conditions (`AND` requires all true; `OR` requires at least one true; `NOT` flips true/false).',
+          '**`IN` vs `BETWEEN`:** Use **`IN (v1, v2)`** to match a list of exact values *(never put `%` wildcards inside `IN`, because `IN (\'MAN%\')` searches for the literal `%` character!)*. Use **`BETWEEN small AND big`** for an inclusive range.',
+          '**`LIKE` Patterns:** Uses wildcard **`%`** *(0 or many characters)* and **`_`** *(exactly 1 character)* — e.g., `\'_A%\'` matches names where `A` is the 2nd letter.',
+          '**`IS NULL` / `IS NOT NULL`:** Always use `IS NULL` to check for blanks (never `= NULL`).'
+        ]
+      },
+      {
+        heading: 'Aliases, DISTINCT, Sorting & Row Limiting',
+        items: [
+          '**Column Aliases:** Rename a column or formula heading in output (`sal * 0.20 AS hra` or `"Annual Pay"`).',
+          '**`DISTINCT`:** Removes duplicate rows from your `SELECT` result (`SELECT DISTINCT sal FROM emp;`).',
+          '**`ORDER BY` & `NULLS LAST`:** Sorts rows `ASC` *(default)* or `DESC`, even across multiple columns (`ORDER BY deptno ASC, sal DESC`). **Trap:** Oracle treats `NULL` as the *highest* value, so on `DESC` sorts `NULL`s appear at the top unless you write **`NULLS LAST`**.',
+          '**`FETCH` & `OFFSET` (`12c+`):** Grab top rows cleanly with `FETCH FIRST 3 ROWS ONLY` or `FETCH FIRST 50 PERCENT ROWS ONLY`. Skip rows for pagination using `OFFSET 3 ROWS FETCH NEXT 1 ROW ONLY`.'
         ]
       }
     ],
     labs: [
       {
-        title: 'Computed Salary Package (HRA/DA/TAX), LIKE Patterns & Top-N Slice',
-        note: 'Try all filtering operators and Oracle 12c+ Top-N pagination on our 10 EMP rows.',
-        sql: `-- 1. Salary package breakdown with Arithmetic Aliases + IN/BETWEEN/IS NOT NULL
+        title: 'Computed Salary Package (HRA/DA/TAX), LIKE, NULLS LAST & FETCH',
+        note: 'Applies arithmetic aliases, IN/BETWEEN/IS NOT NULL filtering, LIKE patterns, multi-column sorting, and Top-N slicing.',
+        sql: `-- 1. Salary package breakdown with Arithmetic Aliases + IN / BETWEEN / IS NOT NULL
 SELECT empid, ename, job, sal,
        sal * 0.20 AS hra, sal * 0.30 AS da, sal * 0.10 AS tax,
-       sal + (sal*0.20) + (sal*0.30) - (sal*0.10) AS net_package
+       sal + (sal * 0.20) + (sal * 0.30) - (sal * 0.10) AS net_package
 FROM emp
 WHERE job IN ('DATA ANA', 'DEVELOPER', 'MANAGER')
   AND sal BETWEEN 45000 AND 85000
-  AND bonus IS NOT NULL;`,
-        resultTitle: 'Query #1 Output (4 Matching Employees)',
-        columns: ['EMPID', 'ENAME', 'SAL', 'HRA', 'DA', 'TAX', 'NET_PACKAGE'],
-        rows: [
-          [101, 'CHETAN', 75000, 15000, 22500, 7500, 105000],
-          [102, 'PRIYA', 68000, 13600, 20400, 6800, 95200],
-          [103, 'ROHIT', 55000, 11000, 16500, 5500, 77000],
-          [105, 'VIJAY', 82000, 16400, 24600, 8200, 114800]
-        ]
-      },
-      {
-        title: 'LIKE Pattern (`_A%`), NULLS LAST & 4th Highest Row (OFFSET)',
-        note: 'Shows 2nd character = A matches and pushes NULL bonuses below numeric ones.',
-        sql: `SELECT empid, ename, deptno, bonus
-FROM emp
-WHERE ename LIKE '_A%'
-ORDER BY bonus DESC NULLS LAST;
+  AND bonus IS NOT NULL;
 
-SELECT empid, ename, sal FROM emp
-ORDER BY sal DESC OFFSET 3 ROWS FETCH NEXT 1 ROW ONLY;`,
-        resultTitle: 'Query #2 & #3 Combined Insights',
-        columns: ['EMPID', 'ENAME', 'BONUS / NOTE'],
-        rows: [
-          [106, 'SATISH', '2500 (2nd letter A, sorted first)'],
-          [108, 'RAHUL', '1500 (2nd letter A)'],
-          [109, 'KAVYA', 'NULL (pushed bottom by NULLS LAST)'],
-          [102, 'PRIYA (OFFSET 3)', '68000 (4th highest salary row!)']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'In Oracle, SELECT ename, bonus FROM emp ORDER BY bonus DESC puts KAVYA (bonus = NULL) where?',
-        options: ['At the bottom automatically', 'At the very top! (unless you add NULLS LAST)', 'Excluded from results'],
-        answerIdx: 1,
-        why: 'Oracle treats NULL as the largest value in sorting, so DESC puts NULLs first unless you write NULLS LAST.'
+-- 2. LIKE patterns (2nd letter 'A', exact 5 chars, 3rd from end 'A')
+SELECT empid, ename FROM emp WHERE ename LIKE '_A%' OR ename LIKE '_____';
+
+-- 3. Multi-column sort with NULLS LAST, DISTINCT & FETCH pagination
+SELECT empid, ename, deptno, bonus FROM emp ORDER BY deptno ASC NULLS LAST, bonus DESC NULLS LAST;
+SELECT DISTINCT sal FROM emp ORDER BY sal DESC FETCH FIRST 3 ROWS ONLY;
+SELECT empid, ename, sal FROM emp ORDER BY sal DESC OFFSET 3 ROWS FETCH NEXT 1 ROW ONLY;`
       }
     ]
   },
@@ -508,18 +469,19 @@ ORDER BY sal DESC OFFSET 3 ROWS FETCH NEXT 1 ROW ONLY;`,
     seal: '変',
     shortTitle: 'DML vs DDL & Dictionary',
     fullTitle: '5. Modifying Data & Structure (DELETE vs TRUNCATE vs DROP)',
-    tagline: 'UPDATE CASE, ALTER shrink rules, FLASHBACK Recycle Bin, PURGE & Data Dictionary Views',
+    tagline: 'Updating with CASE, ALTER shrink rules, FLASHBACK Rescue, PURGE & Data Dictionary Views',
     accent: '#C84B31',
     voiceSummary:
-      'Chapter five compares DML DELETE against DDL TRUNCATE and DROP. Remember DELETE can be rolled back and accepts WHERE, TRUNCATE wipes all rows instantly and frees memory, while DROP removes the structure into the Recycle Bin where FLASHBACK can rescue it unless purged.',
+      'Chapter five compares DML DELETE with DDL TRUNCATE and DROP. DELETE removes specific rows and can be rolled back. TRUNCATE deletes all rows at once, frees memory, and cannot be rolled back. DROP removes both structure and data into the Recycle Bin, where FLASHBACK can restore it.',
     concepts: [
       {
-        heading: 'UPDATE, ALTER, FLASHBACK & Dictionary Views',
+        heading: 'Changing Rows (`UPDATE` / `DELETE`) vs Changing Structure (`ALTER`)',
         items: [
-          '**`UPDATE ... CASE`:** Modify different rows conditionally in one statement *(always test risky updates after a `SAVEPOINT`!)*.',
-          '**`ALTER TABLE` Golden Rule:** Use `ADD`, `DROP COLUMN`, `RENAME COLUMN`, `MODIFY`. **Column must be empty (`NULL`) to shrink a `NUMBER` precision/scale OR switch datatype!**',
-          '**`FLASHBACK` & `PURGE` (`10g+`):** `DROP TABLE` moves tables to Recycle Bin (`SHOW RECYCLEBIN`). Recover with **`FLASHBACK TABLE emp TO BEFORE DROP;`**, or erase permanently via `PURGE TABLE` / `DROP TABLE ... PURGE;`.',
-          '**Data Dictionary:** Query `USER_TABLES`, `ALL_USERS`, and `USER_CONSTRAINTS` to inspect metadata.'
+          '**`UPDATE`:** Modifies existing row values (`SET col = val WHERE cond`, or `SET bonus = NULL`). You can pair `UPDATE` with `CASE` for conditional raises across departments.',
+          '**`DELETE` *(DML)*:** Removes selected rows with `WHERE` (or all rows if `WHERE` is omitted) row-by-row, and can be undone with `ROLLBACK`.',
+          '**`ALTER TABLE`:** Modifies table structure using `ADD`, `DROP COLUMN`, `RENAME COLUMN`, or `MODIFY`. **Important Rule:** A numeric column must be empty (`NULL`) to decrease its precision/scale, and any column must be empty (`NULL`) to change its datatype.',
+          '**`DROP`, `FLASHBACK` & `PURGE` (`10g+`):** `DROP TABLE` deletes both data and structure, moving the table into the **Recycle Bin** (`SHOW RECYCLEBIN`). Recover an accidentally dropped table using **`FLASHBACK TABLE tab TO BEFORE DROP;`**. Permanently erase it with `PURGE TABLE` or `DROP TABLE ... PURGE;`.',
+          '**`RENAME` & Data Dictionary:** Rename tables with `RENAME old_name TO new_name;`. Check your tables and users via **`USER_TABLES`**, **`ALL_USERS`**, and **`USER_CONSTRAINTS`**.'
         ]
       }
     ],
@@ -527,47 +489,36 @@ ORDER BY sal DESC OFFSET 3 ROWS FETCH NEXT 1 ROW ONLY;`,
       title: 'DELETE vs TRUNCATE vs DROP',
       headers: ['Feature', 'DELETE (DML)', 'TRUNCATE (DDL)', 'DROP (DDL)'],
       rows: [
-        ['What gets removed?', 'Selected rows (WHERE) or all rows', 'All rows only (WHERE forbidden)', 'Entire table structure + all rows'],
-        ['Can ROLLBACK?', 'Yes (until COMMIT)', 'No (DDL auto-commits)', 'No (moves to Recycle Bin)'],
-        ['Memory & Recovery', 'Keeps allocated blocks', 'Frees memory blocks', 'Recover via FLASHBACK TABLE ... TO BEFORE DROP']
+        ['What gets removed?', 'Selected rows (WHERE) or all rows', 'All rows only (WHERE not allowed)', 'Entire table structure + all rows'],
+        ['Can you ROLLBACK?', 'Yes (until COMMIT)', 'No (DDL auto-commits)', 'No (moves to Recycle Bin)'],
+        ['Memory & Recovery', 'Keeps allocated memory blocks', 'Frees memory blocks immediately', 'Recover via FLASHBACK TABLE ... TO BEFORE DROP']
       ]
     },
     labs: [
       {
-        title: 'UPDATE with CASE, Safe ALTER Lifecycle & System Dictionary',
-        note: 'Applies a temporary department raise, tests date-based DELETE inside SAVEPOINT, then verifies schema columns.',
-        sql: `SAVEPOINT before_raise;
+        title: 'UPDATE with CASE, Date-Based DELETE, ALTER & Data Dictionary',
+        note: 'Tests conditional raises inside SAVEPOINT, safely adds/renames/drops a column on EMP, and queries USER_TABLES & ALL_USERS.',
+        sql: `-- 1. Department-based salary hike using UPDATE + CASE & date math DELETE (inside SAVEPOINT)
+SAVEPOINT before_raise;
 UPDATE emp
 SET sal = CASE deptno
             WHEN 10 THEN sal + 2000
             WHEN 20 THEN sal + 5000
             ELSE sal + 1000
           END;
-SELECT deptno, ename, sal FROM emp WHERE deptno IN (10, 20) ORDER BY empid;
+DELETE FROM emp WHERE TRUNC(SYSDATE - hiredate) > 2000;
 ROLLBACK TO before_raise;
 
--- Safe DDL lifecycle on EMP
+-- 2. Safe DDL: Add, widen, rename & drop a column cleanly
 ALTER TABLE emp ADD (phone VARCHAR2(15));
+ALTER TABLE emp MODIFY (phone VARCHAR2(20));
 ALTER TABLE emp RENAME COLUMN phone TO mobile;
 ALTER TABLE emp DROP COLUMN mobile;
 
-SELECT table_name FROM user_tables WHERE table_name IN ('DEPT','PROJECTS','EMP','PROJECT_BILLING');`,
-        resultTitle: 'UPDATE CASE Preview (Inside SAVEPOINT before Rollback)',
-        columns: ['DEPTNO', 'ENAME', 'OLD SAL', 'NEW SAL (+CASE)'],
-        rows: [
-          [10, 'KING', 120000, '122000 (+2000 HR)'],
-          [20, 'CHETAN', 75000, '80000 (+5000 IT)'],
-          [20, 'VIJAY', 82000, '87000 (+5000 IT)'],
-          [10, 'ANANYA', 24000, '26000 (+2000 HR)']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'You accidentally ran TRUNCATE TABLE emp; instead of DELETE. Can ROLLBACK restore the 10 employees?',
-        options: ['Yes if COMMIT was not run yet', 'No — TRUNCATE is DDL, auto-commits immediately, and releases blocks', 'Yes using FLASHBACK TABLE'],
-        answerIdx: 1,
-        why: 'TRUNCATE is DDL (not DML): it auto-commits immediately and cannot be rolled back (and isn’t stored in Recycle Bin like DROP).'
+-- 3. Check your tables & schemas (plus Recycle Bin workflow reference)
+SELECT table_name FROM user_tables;
+SELECT username FROM all_users WHERE ROWNUM <= 10;
+-- Recycle Bin flow: DROP TABLE project_billing; -> SHOW RECYCLEBIN; -> FLASHBACK TABLE project_billing TO BEFORE DROP; -> PURGE TABLE project_billing;`
       }
     ]
   },
@@ -577,88 +528,70 @@ SELECT table_name FROM user_tables WHERE table_name IN ('DEPT','PROJECTS','EMP',
     seal: '関',
     shortTitle: 'Functions, Format & CASE',
     fullTitle: '6. Built-In Functions, Conversions & CASE (DUAL Scratchpad)',
-    tagline: '13 String, 8 Numeric, 5 Date, TO_CHAR/TO_DATE/TO_NUMBER, NVL/COALESCE/NULLIF & Simple/Searched CASE',
+    tagline: 'All 13 String, 8 Numeric, 5 Date, TO_CHAR/TO_DATE/TO_NUMBER, NULL helpers & Simple/Searched CASE',
     accent: '#B45309',
     voiceSummary:
-      'Chapter six covers Oracle built-in functions using DUAL as a quick one-row scratchpad. Master string tools like SUBSTR, INSTR, LPAD, REPLACE, and TRANSLATE, numeric rounding functions, date math with ADD_MONTHS and LAST_DAY, conversions, NULLIF to stop divide by zero errors, and CASE logic.',
+      'Chapter six covers Oracle built-in functions using DUAL as a quick one-row scratchpad. Master string functions like SUBSTR, INSTR, LPAD, REPLACE, and TRANSLATE, numeric rounding, date math with ADD_MONTHS and LAST_DAY, conversions, NULLIF to prevent divide-by-zero errors, and Simple versus Searched CASE.',
     concepts: [
       {
-        heading: 'String (13), Numeric (8) & Date (5) Functions',
+        heading: 'What Is DUAL? + String (13) & Numeric (8) Functions',
         items: [
-          '**`DUAL`:** Built-in 1-row dummy table to test quick formulas (`SELECT 10*5, SYSDATE FROM DUAL;`).',
-          '**String:** `UPPER`, `LOWER`, `INITCAP`, `LENGTH`, `SUBSTR(s, start, len)` *(neg counts from end)*, `INSTR`, `LPAD`/`RPAD`, `LTRIM`/`RTRIM`/`TRIM`, **`REPLACE`** *(word swap)* vs **`TRANSLATE`** *(char-for-char)*, and `||`.',
-          '**Numeric:** `ABS`, `POWER`, `SQRT`, `MOD`, `ROUND(n, d)` *(`-2` hundreds)*, `TRUNC`, `CEIL` *(up)*, `FLOOR` *(down)*.',
-          '**Date:** `SYSDATE +/- n`, `ADD_MONTHS`, `MONTHS_BETWEEN`, `LAST_DAY` *(`+1` = next month 1st)*, `NEXT_DAY(d, \'SUNDAY\')`.'
+          '**`DUAL` Table:** A built-in 1-row, 1-column dummy table used to test formulas or dates (`SELECT 10*5, SYSDATE FROM DUAL;`).',
+          '**13 String Functions:** `UPPER`, `LOWER`, `INITCAP`, `LENGTH`, `SUBSTR(str, start, len)` *(negative start counts from end)*, `INSTR(str, ch, occ)`, `LPAD` / `RPAD` *(pad characters)*, `LTRIM` / `RTRIM` / `TRIM` *(remove spaces/chars)*, **`REPLACE`** *(swaps a whole substring)* vs **`TRANSLATE`** *(swaps character-by-character, useful for masking or stripping symbols)*, and `||` *(joins text)*.',
+          '**8 Numeric Functions:** `ABS(-10)` (`10`), `POWER(3,2)` (`9`), `SQRT(25)` (`5`), `MOD(10,3)` *(remainder `1`)*, `ROUND(n, d)` *(rounds using midpoint; `-1` rounds to tens, `-2` to hundreds)*, `TRUNC(n, d)` *(cuts extra digits without rounding up)*, `CEIL(3.1)` *(rounds up to `4`)*, and `FLOOR(3.9)` *(rounds down to `3`)*.',
+          '**5 Date Functions:** `SYSDATE +/- n` *(adds/subtracts days)*, `ADD_MONTHS(d, n)`, `MONTHS_BETWEEN(d1, d2)`, `LAST_DAY(d)` *(`+ 1` gives 1st day of next month)*, and `NEXT_DAY(d, \'SUNDAY\')`.'
         ]
       },
       {
-        heading: 'Conversions, NULL Helpers & Both CASE Forms',
+        heading: 'Type Conversions, NULL Helpers & Both CASE Forms',
         items: [
-          "**Implicit vs Explicit:** `TO_CHAR` *(dates `YYYY, MON, Q, DY`; numbers `L` local / `C` ISO `'C99G999'`, change region with `NLS_TERRITORY = 'INDIA'`)*, `TO_DATE`, `TO_NUMBER` *(use explicit `'$9,999'` for US dollars across regions!)*.",
-          "**NULL & Special:** `NVL(a,b)` *(matching datatypes!)* · `NVL2` · `COALESCE(a,b,c)` · **`NULLIF(a,b)`** *(returns `NULL` if equal — prevents `/ 0` crashes!)* · `ASCII('A') = 65` & `CHR(65) = 'A'`.",
-          '**`CASE`:** **Simple `CASE col WHEN v1 ...`** (`=`) vs **Searched `CASE WHEN cond ...`** (`>=`, `BETWEEN`, `AND`).'
+          '**Implicit vs Explicit Conversion:** Oracle converts safe types automatically (`1000 + \'3000\' = 4000`). Use **`TO_CHAR`** *(date codes `YYYY, MM, MON, DY, Q`; number formats `L99G999D99` or ISO `C99G999` — change currency with `ALTER SESSION SET NLS_TERRITORY = \'INDIA\';`)*, **`TO_DATE`**, and **`TO_NUMBER`** *(use `\'$9,999\'` for literal `$` across regions)* for explicit control.',
+          '**NULL & Special Functions:** **`NVL(a, b)`** replaces `NULL` *(both args must match datatype!)*. **`NVL2(a, if_not_null, if_null)`** picks between two results. **`COALESCE(a, b, c)`** returns first non-NULL. **`NULLIF(a, b)`** returns `NULL` if `a = b` *(prevents divide-by-zero!)*. **`ASCII(\'A\')`** returns `65` and **`CHR(65)`** returns `\'A\'` (`CHR(10)` adds a newline).',
+          '**`CASE` Conditions:** Use **Simple `CASE col WHEN v1 ...`** when checking exact `=` matches. Use **Searched `CASE WHEN cond ...`** when checking ranges (`>=`, `BETWEEN`, `AND`).'
         ]
       }
     ],
     labs: [
       {
         title: 'String Masking, TRANSLATE Strip, Numeric & Date Functions',
-        note: 'Applies LPAD salary masking, INSTR/SUBSTR username parsing, ROUND/MOD/CEIL, and ADD_MONTHS on EMP + DUAL.',
-        sql: `SELECT empid, INITCAP(ename) AS clean_name,
-       SUBSTR(emailid, 1, INSTR(emailid, '@') - 1) AS user_part,
+        note: 'Exercises LPAD salary masking, INSTR/SUBSTR email parsing, ROUND/MOD/CEIL, and ADD_MONTHS on EMP and DUAL.',
+        sql: `-- 1. String Functions on EMP & DUAL
+SELECT empid, UPPER(ename) AS up, LOWER(ename) AS lo, INITCAP(ename) AS cap, LENGTH(ename) AS chars,
+       SUBSTR(emailid, 1, INSTR(emailid, '@') - 1) AS email_user,
        LPAD(SUBSTR(TO_CHAR(sal), -2), LENGTH(TO_CHAR(sal)), '*') AS masked_sal,
-       ADD_MONTHS(hiredate, 12) AS one_yr_later,
-       LAST_DAY(hiredate) + 1 AS next_month_1st
-FROM emp WHERE empid IN (100, 103, 109);
+       RPAD(ename, 8, '.') AS padded_r, TRIM('  hi  ') AS trimmed
+FROM emp WHERE SUBSTR(ename, 1, 1) IN ('K', 'S', 'R');
 
-SELECT POWER(3,2) AS pwr, MOD(10,3) AS rem, ROUND(386,-2) AS rnd100,
-       TRUNC(38.67,1) AS trn, CEIL(3.1) AS cl, FLOOR(3.9) AS fl,
-       REPLACE(TRANSLATE('@*he%$ll^#o!*', '@*%$^#!', '@@@@@@@'), '@', '') AS clean_txt
-FROM DUAL;`,
-        resultTitle: 'Function Sample Output (Selected Columns)',
-        columns: ['EMPID', 'CLEAN_NAME', 'USER_PART', 'MASKED_SAL', '1_YR_LATER'],
-        rows: [
-          [100, 'King', 'king', '****00', '2021-02-28'],
-          [103, 'Rohit', 'rohit', '***00', '2024-01-22'],
-          [109, 'Kavya', 'kavya', '***00', '2027-01-11'],
-          ['DUAL', 'pwr=9 | rem=1', 'rnd100=400 | trn=38.6', 'cl=4 | fl=3', "clean_txt='hello'"]
-        ]
+SELECT REPLACE('@@he@@ll@@o@@', '@', '') AS rep_clean,
+       REPLACE(TRANSLATE('@*he%$ll^#o!*', '@*%$^#!', '@@@@@@@'), '@', '') AS strip_special
+FROM DUAL;
+
+-- 2. Numeric & Date Mastery on EMP & DUAL
+SELECT ABS(-10) AS abs_v, POWER(3,2) AS pwr, SQRT(25) AS sq, MOD(10,3) AS rem,
+       ROUND(386,-2) AS rnd_100, TRUNC(38.6789,2) AS trn, CEIL(3.1) AS cl, FLOOR(3.9) AS fl
+FROM DUAL WHERE MOD(100, 10) = 0;
+
+SELECT ename, hiredate, ADD_MONTHS(hiredate, 12) AS yr_later, NEXT_DAY(hiredate, 'SUNDAY') AS next_sun,
+       FLOOR(MONTHS_BETWEEN(SYSDATE, hiredate)/12) AS yrs, MOD(FLOOR(MONTHS_BETWEEN(SYSDATE, hiredate)),12) AS mos,
+       LAST_DAY(hiredate) + 1 AS next_month_1st
+FROM emp;`
       },
       {
-        title: 'Conversions (TO_DATE/TO_CHAR/TO_NUMBER), NULLIF & CASE',
-        note: 'Demonstrates safe TO_NUMBER currency parsing, zero-safe NULLIF ratio, and Simple vs Searched CASE.',
-        sql: `SELECT ename,
+        title: 'Conversions (TO_CHAR/TO_DATE/TO_NUMBER), NULLIF & Both CASE Forms',
+        note: 'Shows safe TO_NUMBER parsing, zero-safe NULLIF ratio, and Simple vs Searched CASE.',
+        sql: `SELECT ename, TO_CHAR(hiredate, 'YYYY-Q DY') AS qtr_day,
+       TO_CHAR(sal, 'L999G999D00') AS local_cur, TO_CHAR(sal, 'C999G999') AS iso_cur,
        COALESCE(TO_CHAR(bonus), 'NO BONUS') AS bonus_txt,
        NVL2(bonus, sal + bonus, sal) AS comp_nvl2,
-       ROUND(sal / NULLIF(bonus, 0), 2) AS sal_bonus_ratio,
-       CASE job WHEN 'PRESIDENT' THEN 'Exec' WHEN 'MANAGER' THEN 'Lead' ELSE 'Staff' END AS simple_role,
-       CASE WHEN sal >= 80000 THEN 'High' WHEN sal >= 45000 THEN 'Mid' ELSE 'Entry' END AS searched_band
-FROM emp WHERE empid IN (100, 101, 105, 108);
+       ROUND(sal / NULLIF(bonus, 0), 2) AS sal_to_bonus_ratio,
+       CASE job WHEN 'PRESIDENT' THEN 'Exec' WHEN 'MANAGER' THEN 'Lead' ELSE 'Staff' END AS role_simple,
+       CASE WHEN sal >= 80000 THEN 'High' WHEN sal >= 45000 THEN 'Mid' ELSE 'Entry' END AS sal_searched
+FROM emp;
 
-SELECT TO_DATE('02/22/23','MM/DD/YY') + 20 AS date_plus_20,
-       ASCII('A') AS a_code, CHR(65) AS a_char,
-       TO_NUMBER('$1,200','$9,999') + 800 AS usd_sum
-FROM DUAL;`,
-        resultTitle: 'EMP + DUAL Conversion & CASE Output',
-        columns: ['ENAME', 'BONUS_TXT', 'COMP_NVL2', 'RATIO', 'SIMPLE_ROLE', 'BAND'],
-        rows: [
-          [100 + ' KING', 'NO BONUS', 120000, 'NULL', 'Exec', 'High'],
-          ['101 CHETAN', '5000', 80000, '15', 'Lead', 'Mid'],
-          ['105 VIJAY', '6000', 88000, '13.67', 'Staff', 'High'],
-          ['108 RAHUL', '1500', 33500, '21.33', 'Staff', 'Entry']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'Why is ROUND(sal / NULLIF(bonus, 0), 2) safer than ROUND(sal / bonus, 2)?',
-        options: [
-          'NULLIF rounds bonus automatically',
-          'If bonus = 0, NULLIF(0,0) returns NULL instead of crashing with ORA-01476 Divisor is equal to zero',
-          'NULLIF converts string to number'
-        ],
-        answerIdx: 1,
-        why: 'Dividing by 0 crashes SQL; dividing by NULL simply evaluates safely to NULL.'
+SELECT TO_DATE('02/22/23', 'MM/DD/YY') + 20 AS plus_20_days,
+       ASCII('A') AS a_code, CHR(65) AS code_char,
+       TO_NUMBER('$1,200', '$9,999') + 800 AS parsed_usd
+FROM DUAL;`
       }
     ]
   },
@@ -668,17 +601,17 @@ FROM DUAL;`,
     seal: '群',
     shortTitle: 'GROUP BY, HAVING & ROLLUP',
     fullTitle: '7. Grouping, Filtering Groups & Subtotals (GROUP BY, HAVING, ROLLUP, CUBE)',
-    tagline: 'SQL Execution Order, COUNT(col) vs COUNT(*), WHERE vs HAVING & Hierarchical Subtotals',
+    tagline: 'SQL Execution Order, Aggregate functions, WHERE vs HAVING, and ROLLUP/CUBE subtotals',
     accent: '#355070',
     voiceSummary:
-      'Chapter seven covers query execution order and group summaries. Always remember WHERE filters raw rows before grouping and can never hold aggregates like MAX or COUNT, whereas HAVING filters groups after GROUP BY. Use ROLLUP for step-by-step subtotals and CUBE for all combinations.',
+      'Chapter seven explains grouping and subtotals. Oracle runs FROM, then WHERE, then GROUP BY, then HAVING, then SELECT, and finally ORDER BY. Always filter raw rows with WHERE before grouping, and filter grouped totals with HAVING after grouping.',
     concepts: [
       {
-        heading: 'Execution Order & 5 Aggregates',
+        heading: 'Execution Order, Aggregate Functions & Subtotals',
         items: [
-          '**Execution Order:** `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` *(why `WHERE` cannot see `MAX()` or `SELECT` aliases!)*.',
-          '**`COUNT(col)` vs `COUNT(*)`:** `COUNT(bonus)` counts only **5** employees *(skips NULLs)*, whereas `COUNT(*)` counts all **10** rows!',
-          '**`ROLLUP` vs `CUBE`:** `ROLLUP(deptno, job)` gives progressive subtotals + Grand Total. `CUBE(deptno, job)` gives *every* cross-combination + Grand Total. (In `SQL*Plus`, `BREAK ON dname SKIP 1` formats grouped reports.)'
+          '**Query Execution Order:** `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY`. Because `WHERE` runs before `GROUP BY` and `SELECT`, you can never put `MAX()`, `COUNT()`, or `SELECT` aliases inside `WHERE`.',
+          '**5 Aggregate Functions:** `MAX`, `MIN`, `SUM`, `AVG` *(numeric only)*, and `COUNT`. Remember **`COUNT(col)`** ignores `NULL` values (`COUNT(bonus) = 5`), whereas **`COUNT(*)`** counts every row including `NULL`s (`10`).',
+          '**`ROLLUP` vs `CUBE`:** Both generate subtotals and a grand total. **`ROLLUP(deptno, job)`** gives step-by-step department subtotals + Grand Total. **`CUBE(deptno, job)`** gives subtotals for *every combination* (dept totals, job totals across all depts, and Grand Total). In `SQL*Plus`, `BREAK ON dname SKIP 1` adds blank spacer lines between departments.'
         ]
       }
     ],
@@ -687,41 +620,29 @@ FROM DUAL;`,
       headers: ['Rule', 'WHERE', 'HAVING'],
       rows: [
         ['When does it run?', 'Before GROUP BY', 'After GROUP BY'],
-        ['What does it filter?', 'Individual rows', 'Summary groups / buckets'],
-        ['Can it hold MAX(), SUM(), COUNT()?', 'No! (ORA-00934 error)', 'Yes!']
+        ['What does it filter?', 'Individual table rows', 'Summary / grouped buckets'],
+        ['Can it use MAX(), SUM(), COUNT()?', 'No! (ORA-00934 error)', 'Yes']
       ]
     },
-    magicWidget: { type: 'execPipeline' },
     labs: [
       {
-        title: 'Department Headcount Summary, HAVING >= 2 & ROLLUP Totals',
-        note: 'Notice COUNT(e.empid) returns 0 for Dept 40 OPERATIONS cleanly when LEFT JOIN is used.',
-        sql: `-- 1. Dept headcount, non-null bonus count, & total salary with HAVING
-SELECT d.dname, COUNT(e.empid) AS headcount, COUNT(e.bonus) AS bonus_cnt,
+        title: 'Department Summaries, HAVING >= 2, ROLLUP & CUBE',
+        note: 'Counts staff and non-null bonuses per department, then builds hierarchical subtotals with ROLLUP and CUBE.',
+        sql: `-- 1. Dept headcount, non-null bonus count, total pay & HAVING filter
+SELECT d.dname, COUNT(e.empid) AS headcount, COUNT(e.bonus) AS bonus_receivers,
        NVL(SUM(e.sal), 0) AS dept_sal, ROUND(AVG(e.sal), 0) AS avg_sal
 FROM dept d LEFT JOIN emp e ON d.deptno = e.deptno
 GROUP BY d.dname
 HAVING COUNT(e.empid) >= 2;
 
--- 2. ROLLUP subtotals per dept + Grand Total (try CUBE for job totals too!)
+-- 2. Subtotals + Grand Total across Dept & Job
 SELECT deptno, job, SUM(sal) AS total_sal
 FROM emp WHERE deptno IS NOT NULL
-GROUP BY ROLLUP(deptno, job);`,
-        resultTitle: 'Query #1 Output (HAVING COUNT >= 2)',
-        columns: ['DNAME', 'HEADCOUNT', 'BONUS_CNT', 'DEPT_SAL', 'AVG_SAL'],
-        rows: [
-          ['IT', 4, 3, 257000, 64250],
-          ['SALES', 3, 3, 145000, 48333],
-          ['HR', 2, 0, 144000, 72000]
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'In our 10-row EMP table (where 5 staff have NULL bonus), what does COUNT(bonus) vs COUNT(*) return?',
-        options: ['Both return 10', 'COUNT(bonus) = 5, COUNT(*) = 10', 'Both return 5'],
-        answerIdx: 1,
-        why: 'COUNT(col) ignores NULL values (5 non-null bonuses), whereas COUNT(*) counts every row in the table (10).'
+GROUP BY ROLLUP(deptno, job);
+
+SELECT deptno, job, SUM(sal) AS total_sal
+FROM emp WHERE deptno IS NOT NULL
+GROUP BY CUBE(deptno, job);`
       }
     ]
   },
@@ -731,59 +652,52 @@ GROUP BY ROLLUP(deptno, job);`,
     seal: '結',
     shortTitle: 'All Joins (Horizontal)',
     fullTitle: '8. Combining Columns Horizontally — All 5 Join Types',
-    tagline: 'N-1 join rule, INNER 4-Table, LEFT/RIGHT/FULL OUTER, Non-Equi, Self Join (VIJAY > CHETAN) & Cross Join',
+    tagline: 'Connecting related tables side-by-side: Inner, Left/Right/Full Outer, Non-Equi, Self & Cross Joins',
     accent: '#4F775A',
     voiceSummary:
-      'Chapter eight covers joining multiple tables horizontally. Put join keys in ON and filters in WHERE, and remember joining N tables needs N minus one join conditions. Use LEFT, RIGHT, and FULL OUTER JOINs to keep unmatched rows like Kavya and empty Department forty Operations.',
+      'Chapter eight covers joining tables horizontally. Always put table connection keys in ON and row filters in WHERE, and remember joining N tables takes N minus one join conditions. Use LEFT, RIGHT, and FULL OUTER JOINs when you want to keep unmatched records like Kavya and empty Department forty.',
     concepts: [
       {
-        heading: 'All Join Types & Golden Rules',
+        heading: 'How Joins Work + All 5 Join Types',
         items: [
-          '**Rule:** Connect tables in **`ON`**; filter rows in **`WHERE`**. To join **`N` tables**, write **`N - 1`** join conditions. Prefix with short table aliases (`e.ename, d.dname`).',
-          '**`INNER JOIN`:** Only matching rows from both tables *(excludes `109 KAVYA` and `40 OPERATIONS`)*.',
-          '**`LEFT` / `RIGHT` / `FULL OUTER JOIN`:** Keeps unmatched rows from Left (`KAVYA`), Right (`40 OPERATIONS`), or both. Add `WHERE right.pk IS NULL` to isolate unmatched rows only.',
-          '**`NON-EQUI JOIN`:** Matches using ranges (`BETWEEN`, `<`, `>`) instead of `=`.',
-          '**`SELF JOIN`:** Joins `EMP` to itself (`EMP e` vs `EMP m`) to match managers, higher pay (`e.sal > m.sal`), or earlier hire dates.',
-          '**`CROSS JOIN`:** Cartesian product (`10 EMP × 4 DEPT = 40 pairs`).'
+          '**Golden Rule:** Put how tables match inside **`ON`**, and put extra filters inside **`WHERE`**. To join **`N` tables**, you need **`N - 1`** join conditions. Always use short table aliases (`e.ename`, `d.dname`) to avoid ambiguity and help speed.',
+          '**1. `INNER JOIN` (Equi Join):** Returns only rows that match in both tables *(excludes `109 KAVYA` and empty `40 OPERATIONS`)*.',
+          '**2. `LEFT` / `RIGHT` / `FULL OUTER JOIN`:** `LEFT` keeps all rows from the Left table (`EMP`) + matches (`109 KAVYA` appears with `NULL` dept). `RIGHT` keeps all rows from the Right table (`40 OPERATIONS` appears). `FULL OUTER` keeps unmatched rows from **both** sides. Add `WHERE other.pk IS NULL` to isolate unmatched rows only.',
+          '**3. `NON-EQUI JOIN`:** Joins tables using a range (`BETWEEN`, `<`, `>`) when there is no exact `=` key.',
+          '**4. `SELF JOIN`:** Joins a table to itself using two aliases (`EMP e` for worker, `EMP m` for manager) so you can show manager names or compare salaries (`e.sal > m.sal`).',
+          '**5. `CROSS JOIN`:** Multiplies every row of Table A × every row of Table B with no `ON` condition (`10 × 4 = 40` rows).'
         ]
       }
     ],
-    magicWidget: { type: 'joinMatch' },
     labs: [
       {
-        title: '4-Way INNER Join + FULL OUTER + NON-EQUI + SELF Join',
-        note: 'Self-join proves VIJAY (82,000) earns more than his manager CHETAN (75,000)!',
-        sql: `-- 1. 4-Table INNER JOIN (N=4 tables -> 3 ON conditions)
-SELECT e.ename, d.dname, p.pname, b.bill_amount
+        title: 'All Join Types Applied on Our 4 Tables',
+        note: 'Includes a 4-table INNER JOIN, RIGHT/FULL OUTER with unmatched trick, NON-EQUI budget check, SELF JOIN (VIJAY > CHETAN), and CROSS JOIN.',
+        sql: `-- 1. Multi-Table 4-Way INNER JOIN (4 tables = 3 ON conditions)
+SELECT e.ename, d.dname, p.pname, b.bill_month, b.bill_amount
 FROM project_billing b
 JOIN emp e      ON b.empid  = e.empid
 JOIN dept d     ON e.deptno = d.deptno
 JOIN projects p ON b.projid = p.projid
 WHERE b.status = 'BILLED';
 
--- 2. FULL OUTER JOIN (Unassigned KAVYA + Empty Dept 40 OPERATIONS)
-SELECT e.ename, d.dname FROM emp e FULL OUTER JOIN dept d ON e.deptno = d.deptno;
+-- 2. RIGHT OUTER (empty Dept 40), FULL OUTER (KAVYA + Dept 40) & Unmatched-Only trick
+SELECT e.ename, d.dname FROM emp e RIGHT OUTER JOIN dept d ON e.deptno = d.deptno;
+SELECT e.ename, d.dname FROM emp e FULL  OUTER JOIN dept d ON e.deptno = d.deptno;
+SELECT d.dname AS empty_dept FROM emp e RIGHT JOIN dept d ON e.deptno = d.deptno WHERE e.empid IS NULL;
 
--- 3. SELF JOIN: Who earns MORE than their own manager?
+-- 3. NON-EQUI JOIN (Compare annual salary against 1x to 2x project budget cap)
+SELECT e.ename, (e.sal * 12) AS annual_sal, p.pname, p.proj_cap
+FROM emp e JOIN projects p ON (e.sal * 12) BETWEEN p.proj_cap AND (p.proj_cap * 2);
+
+-- 4. SELF JOIN (All staff + managers, plus who earns more OR joined earlier than their manager)
+SELECT e.ename AS employee, m.ename AS manager FROM emp e LEFT JOIN emp m ON e.mgr = m.empid;
 SELECT e.ename AS employee, e.sal, m.ename AS manager, m.sal AS mgr_sal
 FROM emp e INNER JOIN emp m ON e.mgr = m.empid
-WHERE e.sal > m.sal;`,
-        resultTitle: 'Query #2 (Edge Rows) & Query #3 Output',
-        columns: ['QUERY', 'EMP_NAME / PERSON', 'DETAIL / MANAGER'],
-        rows: [
-          ['4-Way INNER (sample)', 'ROHIT · IT · Voter Pulse ETL', 'Jan: 24,000 | Feb: 29,000'],
-          ['FULL OUTER unmatched', 'KAVYA (Left only)', 'dept = NULL'],
-          ['FULL OUTER unmatched', 'emp = NULL (Right only)', 'OPERATIONS (Dept 40)'],
-          ['SELF JOIN (sal > mgr)', 'VIJAY (82,000)', 'Manager CHETAN (75,000)']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'You write SELECT * FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno WHERE d.loc = \'BLR\'. Does 109 KAVYA (deptno=NULL) still appear?',
-        options: ['Yes because it is LEFT JOIN', 'No! WHERE d.loc = \'BLR\' removes NULL d.loc rows, turning it into an INNER JOIN', 'Shows error'],
-        answerIdx: 1,
-        why: 'Filters on the nullable right table inside WHERE discard unmatched NULL rows; keep right-table conditions inside ON if you want to preserve Left rows.'
+WHERE e.sal > m.sal OR e.hiredate < m.hiredate;
+
+-- 5. CROSS JOIN (All employee x department combinations)
+SELECT e.ename, d.dname FROM emp e CROSS JOIN dept d;`
       }
     ]
   },
@@ -793,19 +707,19 @@ WHERE e.sal > m.sal;`,
     seal: '和',
     shortTitle: 'Set Operators (Vertical)',
     fullTitle: '9. Combining Rows Vertically — Set Operators (UNION vs JOIN)',
-    tagline: 'UNION, UNION ALL, INTERSECT & MINUS + Strict Column Count/Datatype Rules',
+    tagline: 'Stacking query results with UNION, UNION ALL, INTERSECT & MINUS',
     accent: '#C84B31',
     voiceSummary:
-      'Chapter nine explains combining query results vertically using set operators. Both SELECT statements must have identical column count and matching datatypes, with ORDER BY placed only at the bottom. Use UNION ALL when speed matters and duplicates are okay, INTERSECT for overlap, and MINUS to find missing records.',
+      'Chapter nine covers set operators that stack query rows vertically. Both SELECT queries must return the exact same number of columns with matching datatypes, and ORDER BY goes only at the very end. Use UNION ALL when duplicates are okay because it skips sorting and runs faster.',
     concepts: [
       {
-        heading: 'Set Rules & All 4 Operators',
+        heading: 'Rules & All 4 Set Operators',
         items: [
-          '**3 Rules:** Both queries must select the **same number of columns**, in **matching datatypes**, and **`ORDER BY`** goes only once at the very end *(headings come from the 1st query)*.',
-          '**`UNION`:** Stacks rows, removes duplicates & sorts.',
-          '**`UNION ALL`:** Keeps duplicates, **faster** *(no sorting cost)*.',
-          '**`INTERSECT`:** Only rows appearing in **both** query outputs.',
-          '**`MINUS`:** Rows in 1st query that are **missing** in 2nd query *(great for spotting unbilled Project `103`!)*.',
+          '**3 Strict Rules:** (1) Both `SELECT` queries must return the **exact same number of columns**, (2) Corresponding columns must have **matching datatypes**, and (3) `ORDER BY` is allowed only once at the very end *(column names always come from the 1st query)*.',
+          '**`UNION`:** Combines rows from both queries, removes duplicates, and sorts the output.',
+          '**`UNION ALL`:** Combines rows and keeps duplicates without sorting — **faster** than `UNION`.',
+          '**`INTERSECT`:** Returns only rows that appear in **both** query outputs.',
+          '**`MINUS`:** Returns rows present in the 1st query that are **missing** from the 2nd query *(perfect for finding Project `103` which has no billing records)*.',
         ]
       }
     ],
@@ -814,42 +728,31 @@ WHERE e.sal > m.sal;`,
       headers: ['Feature', 'JOIN', 'UNION / Set Operators'],
       rows: [
         ['Merge direction', 'Horizontally (adds columns side-by-side)', 'Vertically (stacks rows top-to-bottom)'],
-        ['Requirement', 'Links tables via related key condition (ON)', 'Same column count & matching datatypes']
+        ['Requirement', 'Connects via related key (ON)', 'Same column count & matching datatypes']
       ]
     },
     labs: [
       {
-        title: 'UNION Jobs, INTERSECT Active Managers & MINUS Unbilled Projects',
-        note: 'MINUS cleanly surfaces Project 103 (Cloud Migration) which has no PROJECT_BILLING records.',
-        sql: `-- 1. Unique job titles across Dept 20 (IT) & Dept 30 (SALES)
+        title: 'UNION, UNION ALL, INTERSECT & MINUS on Our 4 Tables',
+        note: 'Compares job lists, finds managers who also billed a project, and spots unbilled Project 103.',
+        sql: `-- 1. UNION (removes duplicates & sorts) vs UNION ALL (keeps duplicates, faster)
 SELECT job FROM emp WHERE deptno = 20
 UNION
 SELECT job FROM emp WHERE deptno = 30;
 
--- 2. INTERSECT: Employees who manage staff AND also billed a project
+SELECT 'DEPT: ' || dname AS entity_name FROM dept
+UNION ALL
+SELECT 'PROJ: ' || pname FROM projects ORDER BY entity_name;
+
+-- 2. INTERSECT (Employees who BOTH manage someone AND appear in project_billing)
 SELECT mgr FROM emp WHERE mgr IS NOT NULL
 INTERSECT
 SELECT empid FROM project_billing;
 
--- 3. MINUS: Projects with ZERO project_billing entries
+-- 3. MINUS (Projects with NO active project_billing entries -> reveals 103 Cloud Migration)
 SELECT projid FROM projects
 MINUS
-SELECT projid FROM project_billing;`,
-        resultTitle: 'Real Output Across Set Queries #1, #2 & #3',
-        columns: ['SET QUERY', 'RETURNED RESULT ROWS', 'MEANING'],
-        rows: [
-          ['Query #1 (UNION Jobs)', 'DATA ANA, DEVELOPER, MANAGER, SALESMAN', 'Sorted & deduplicated'],
-          ['Query #2 (INTERSECT)', '101 (CHETAN)', 'Only manager with direct billing row'],
-          ['Query #3 (MINUS)', '103', 'Project 103 Cloud Migration has 0 billing rows']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'Which is faster when you already know two tables (like EMP_US and EMP_IND) have no duplicate rows?',
-        options: ['UNION', 'UNION ALL', 'INTERSECT'],
-        answerIdx: 1,
-        why: 'UNION ALL skips the expensive duplicate-removal sort step that UNION performs automatically.'
+SELECT projid FROM project_billing;`
       }
     ]
   },
@@ -859,85 +762,69 @@ SELECT projid FROM project_billing;`,
     seal: '副',
     shortTitle: 'Subqueries & ROWID/ROWNUM',
     fullTitle: '10. Subqueries, NOT EXISTS, Inline Views, Scalar & ROWID / ROWNUM',
-    tagline: '> ANY vs > ALL, Correlated Nth Max, NOT IN NULL Trap, Inline View Slice & ROWID Dedup',
+    tagline: 'Nested queries, > ANY vs > ALL, Nth max salary, NOT IN NULL trap, Inline Views & Duplicate cleanup',
     accent: '#355070',
     voiceSummary:
-      'Chapter ten is huge for SQL interviews. Learn the critical NOT IN trap where one NULL row like Kavya causes zero results unless you use NOT EXISTS. Also learn correlated Nth max salary, wrapping ROWNUM or DENSE_RANK inside an Inline View, scalar subqueries, and deleting duplicates with ROWID.',
+      'Chapter ten covers subqueries, inline views, scalar subqueries, and pseudo columns ROWID and ROWNUM. Always watch out for the NOT IN trap: if a subquery returns even one NULL like Kavya, NOT IN gives zero rows, so prefer NOT EXISTS. Wrap ROWNUM or rank filters inside an Inline View before filtering in WHERE.',
     concepts: [
       {
-        heading: 'Subqueries & The NOT IN Null Trap',
+        heading: 'Subquery Types & The NOT IN Null Trap',
         items: [
-          '**Single-Row (`=`, `>`, `<`):** Inner query returns 1 value (e.g., 2nd highest salary).',
-          '**Multi-Row (`IN`, `ANY`, `ALL`):** **`> ANY`** = above *smallest*; **`> ALL`** = above *largest*.',
-          '**Correlated:** Inner query refers to outer row alias (`e.deptno`) and runs once per outer row *(above dept avg & Nth max salary `(N-1) = COUNT(DISTINCT ...)` )*.',
-          '**CRITICAL `NOT IN` Trap:** If the subquery returns **even one `NULL`** *(like `109 KAVYA`)*, **`NOT IN` evaluates to UNKNOWN and returns 0 rows!** Always use **`NOT EXISTS`**!'
+          '**What Is a Subquery?** A query nested inside another query (`WHERE` condition based on an unknown value). Oracle runs the inner query first and passes its output to the outer query.',
+          '**Single-Row (`=`, `>`, `<`):** Inner query returns 1 single value *(e.g., `MAX(sal)` for 2nd highest salary)*.',
+          '**Multi-Row (`IN`, `ANY`, `ALL`):** Inner query returns multiple values. **`> ANY`** means greater than the *smallest* value; **`> ALL`** means greater than the *largest* value.',
+          '**Correlated Subquery:** Inner query refers to a column from the outer table (`e.deptno`), so it runs once for each outer row *(e.g., above dept avg or Nth max salary `(N-1) = COUNT(DISTINCT ...)` )*.',
+          '**CRITICAL `NOT IN` Trap:** If the inner subquery returns **even one `NULL`** *(like `109 KAVYA` having `deptno = NULL`)*, **`NOT IN` returns 0 rows!** Always use **`NOT EXISTS`** to safely find missing parents like Dept `40 OPERATIONS`.'
         ]
       },
       {
         heading: 'Inline Views, Scalar Subqueries, ROWID & ROWNUM',
         items: [
-          '**Inline View (`FROM (...)`):** Fixes `WHERE rnk <= 3` or `WHERE ROWNUM = 5` *(remember `WHERE` runs before `SELECT` aliases, and `ROWNUM = 5` never matches without an inline alias `rn`)*.',
-          '**Scalar Subquery (`SELECT (...)`):** Embeds a 1-value total *(like company payroll)* inside each row to compute `% share`.',
-          '**`ROWID` vs `ROWNUM`:** **`ROWID`** = permanent disk address *(deletes duplicates via `MIN(ROWID)`)*. **`ROWNUM`** = dynamic query counter `1, 2, 3...` *(changes when rows or ORDER BY change)*.'
+          '**Inline View (`FROM (...)`):** Treats a `SELECT` query as a temporary table. Needed because `WHERE` executes before `SELECT`, so you cannot filter `WHERE rnk <= 3` or `WHERE ROWNUM = 5` directly without wrapping the query first.',
+          '**Scalar Subquery (`SELECT (...)`):** Places a 1-value query inside `SELECT` to display an extra summary column beside each row (like company payroll `% share`).',
+          '**`ROWID` vs `ROWNUM`:** **`ROWID`** is the permanent physical disk address of every row *(used to delete duplicate rows cleanly via `MIN(ROWID)`)*. **`ROWNUM`** is a dynamic `1, 2, 3...` counter assigned while returning results *(direct `WHERE ROWNUM = 5` never works — use an Inline View alias `rn` instead)*.'
         ]
       }
     ],
     labs: [
       {
-        title: 'NOT IN Trap vs Safe NOT EXISTS + Correlated 3rd Max Salary',
-        note: 'Proves Dept 40 OPERATIONS is missed by NOT IN (due to KAVYA’s NULL deptno) but caught cleanly by NOT EXISTS!',
-        sql: `-- Compare NOT IN (returns 0 rows!) vs NOT EXISTS (finds 40 OPERATIONS):
-SELECT d.deptno, d.dname FROM dept d WHERE d.deptno NOT IN (SELECT e.deptno FROM emp e);
-SELECT d.deptno, d.dname FROM dept d WHERE NOT EXISTS (SELECT 1 FROM emp e WHERE e.deptno = d.deptno);
+        title: 'Single/Multi-Row, Correlated 3rd Max & Safe NOT EXISTS',
+        note: 'Shows 2nd highest, > ANY vs > ALL, above dept avg, 3rd highest correlated query, and why NOT EXISTS beats NOT IN.',
+        sql: `-- 1. Single-Row (2nd highest salary) & Multi-Row (> ANY vs > ALL)
+SELECT MAX(sal) AS second_max_sal FROM emp WHERE sal < (SELECT MAX(sal) FROM emp);
+SELECT ename, sal FROM emp WHERE sal > ANY (SELECT sal FROM emp WHERE deptno = 30);
+SELECT ename, sal FROM emp WHERE sal > ALL (SELECT sal FROM emp WHERE deptno = 30);
 
--- Correlated: Employees earning above their own dept average + 3rd highest salary:
-SELECT e.ename, e.deptno, e.sal FROM emp e
-WHERE e.sal > (SELECT AVG(sal) FROM emp WHERE deptno = e.deptno);
+-- 2. Correlated: Earn above own dept avg + Classic Nth Highest Salary (N = 3)
+SELECT e.ename, e.deptno, e.sal
+FROM emp e WHERE e.sal > (SELECT AVG(sal) FROM emp WHERE deptno = e.deptno);
 
 SELECT DISTINCT a.sal AS third_highest_sal
-FROM emp a WHERE (3 - 1) = (SELECT COUNT(DISTINCT b.sal) FROM emp b WHERE a.sal < b.sal);`,
-        resultTitle: 'Verified Output on Our 10 EMP & 4 DEPT Rows',
-        columns: ['QUERY', 'RETURNED ROWS', 'WHY'],
-        rows: [
-          ['NOT IN (SELECT deptno...)', '0 rows selected!', 'Trapped by 109 KAVYA having deptno = NULL'],
-          ['NOT EXISTS (...)', '40 | OPERATIONS', 'Safe against NULLs cleanly'],
-          ['> Dept AVG (Correlated)', 'KING (120k), CHETAN (75k), VIJAY (82k), PRIYA (68k)', 'Only staff beating their dept average'],
-          ['3rd Highest Salary', '75000 (CHETAN)', '2 distinct salaries (120k, 82k) are higher']
-        ]
+FROM emp a WHERE (3 - 1) = (SELECT COUNT(DISTINCT b.sal) FROM emp b WHERE a.sal < b.sal);
+
+-- 3. NOT IN Trap (returns 0 rows due to KAVYA) vs Safe NOT EXISTS (finds Dept 40 OPERATIONS):
+SELECT d.deptno, d.dname FROM dept d WHERE d.deptno NOT IN (SELECT e.deptno FROM emp e);
+SELECT d.deptno, d.dname FROM dept d WHERE NOT EXISTS (SELECT 1 FROM emp e WHERE e.deptno = d.deptno);`
       },
       {
-        title: 'ROWID Dedup, Inline View (Rows 3–5 / Even Rows) & Scalar % Share',
-        note: 'Wraps ROWNUM pagination & computes exact payroll % share against total 576,000.',
-        sql: `-- 1. Inline View Row Slicing (Rows 3 to 5 by salary) & Even Rows
-SELECT * FROM (
-  SELECT ROWNUM AS rn, t.* FROM (SELECT empid, ename, sal FROM emp ORDER BY sal DESC) t
-) WHERE rn BETWEEN 3 AND 5;
+        title: 'ROWID Duplicate Cleanup, Inline Views (ROWNUM) & Scalar % Share',
+        note: 'Cleans duplicates safely inside SAVEPOINT, slices rows 3–5 & even rows, and computes payroll percentage share.',
+        sql: `-- 1. ROWID Duplicate Row Cleanup (safe demo inside SAVEPOINT)
+SAVEPOINT sp_rowid;
+INSERT INTO emp VALUES (998, 'DUP', 'M', 'CLERK', 100, 20000, NULL, SYSDATE, 10, NULL, 'd1@corp.com');
+INSERT INTO emp VALUES (999, 'DUP', 'M', 'CLERK', 100, 20000, NULL, SYSDATE, 10, NULL, 'd2@corp.com');
+DELETE FROM emp a WHERE ROWID <> (SELECT MIN(ROWID) FROM emp b WHERE b.ename = a.ename AND b.sal = a.sal);
+ROLLBACK TO sp_rowid;
 
--- 2. Scalar Subquery (% of 576,000 total company payroll by dept)
-SELECT NVL(TO_CHAR(deptno), 'UNASSIGNED') AS deptno, SUM(sal) AS dept_sal,
-       (SELECT SUM(sal) FROM emp) AS total_sal,
-       ROUND(SUM(sal) * 100 / (SELECT SUM(sal) FROM emp), 1) AS pct_share
-FROM emp GROUP BY deptno ORDER BY dept_sal DESC;`,
-        resultTitle: 'Scalar Payroll % Share Output (Total = 576,000)',
-        columns: ['DEPTNO', 'DEPT_SAL', 'TOTAL_SAL', 'PCT_SHARE'],
-        rows: [
-          ['20 (IT)', 257000, 576000, '44.6%'],
-          ['30 (SALES)', 145000, 576000, '25.2%'],
-          ['10 (HR)', 144000, 576000, '25.0%'],
-          ['UNASSIGNED (KAVYA)', 30000, 576000, '5.2%']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'Why does SELECT empid, ename FROM emp WHERE ROWNUM = 5 always return 0 rows?',
-        options: [
-          'EMP only has 4 rows',
-          'Row #1 gets ROWNUM=1, fails "=5", is discarded, so next row also becomes #1 forever — wrap in Inline View first!',
-          'ROWNUM only works with ORDER BY'
-        ],
-        answerIdx: 1,
-        why: 'Oracle assigns ROWNUM incrementally as rows pass WHERE; without a prior Inline View (SELECT ROWNUM rn...), = 5 can never pass row 1.'
+-- 2. Inline Views (Top-3 Rank filter, Rows 3..5, and Even-numbered rows)
+SELECT * FROM (SELECT ename, sal, DENSE_RANK() OVER (ORDER BY sal DESC) AS rnk FROM emp) WHERE rnk <= 3;
+SELECT * FROM (SELECT ROWNUM AS rn, t.* FROM (SELECT empid, ename, sal FROM emp ORDER BY sal DESC) t)
+WHERE rn BETWEEN 3 AND 5;
+SELECT * FROM (SELECT ROWNUM AS rn, empid, ename FROM emp) WHERE MOD(rn, 2) = 0;
+
+-- 3. Scalar Subqueries (Summary counts on DUAL + % share of company payroll)
+SELECT (SELECT COUNT(*) FROM emp) AS emp_cnt, (SELECT COUNT(*) FROM dept) AS dept_cnt FROM DUAL;
+SELECT ename, sal, ROUND(sal * 100 / (SELECT SUM(sal) FROM emp), 1) AS pct_of_payroll FROM emp;`
       }
     ]
   },
@@ -947,46 +834,57 @@ FROM emp GROUP BY deptno ORDER BY dept_sal DESC;`,
     seal: '位',
     shortTitle: 'Ranks, CTE, LAG & MERGE',
     fullTitle: '11. Window Ranks, CTE (WITH), LAG/LEAD, Running SUM & MERGE',
-    tagline: 'RANK vs DENSE_RANK on 45,000 Ties, PARTITION BY Dept, MoM Revenue Growth & Upsert MERGE',
+    tagline: 'Ranking ties cleanly, PARTITION BY groups, readable CTEs, Month-over-Month growth & Upsert MERGE',
     accent: '#4F775A',
     voiceSummary:
-      'Chapter eleven unlocks modern analytical SQL used heavily in analytics interviews. See how RANK skips numbers after ties while DENSE_RANK never leaves gaps, build clean step-by-step queries with WITH CTEs, compute Month-over-Month revenue growth using LAG and Running SUM, and perform single-query upserts with MERGE.',
+      'Chapter eleven covers modern analytical SQL. See how RANK skips numbers after ties while DENSE_RANK keeps ranks continuous, use PARTITION BY to rank inside each department, write cleaner queries with WITH CTEs, track Month-over-Month revenue with LAG and Running SUM, and perform upserts with MERGE.',
     concepts: [
       {
-        heading: 'Window Functions, CTE & Upsert MERGE',
+        heading: 'Window Functions, CTE (`WITH`) & Upsert (`MERGE`)',
         items: [
-          '**`PARTITION BY`:** Splits ranking inside each department (`PARTITION BY deptno ORDER BY sal DESC`) without collapsing rows.',
-          '**`WITH` (CTE):** Names an intermediate subquery block cleanly at the top — replaces messy nested inline views.',
-          '**`LAG` / `LEAD` & Running `SUM`:** Peek at previous/next months (`MoM %`) and build cumulative totals (`SUM(rev) OVER (ORDER BY bill_month)`).',
-          '**`MERGE` (Upsert):** Updates matched rows AND inserts missing ones in **1 atomic SQL statement**.'
+          '**`RANK` vs `DENSE_RANK` vs `ROW_NUMBER`:** Always require `OVER (ORDER BY ...)`. When two rows tie (like `MEENA` & `SATISH` at `45,000`), **`RANK()`** skips the next number (`1, 2, 2, 4`), **`DENSE_RANK()`** keeps sequence continuous (`1, 2, 2, 3`), and **`ROW_NUMBER()`** gives every row a unique number (`1, 2, 3, 4`).',
+          '**`PARTITION BY`:** Divides the table into groups *(e.g. `PARTITION BY deptno`)* so ranking resets cleanly inside each department without collapsing rows.',
+          '**`WITH` (CTE — Common Table Expression):** Lets you name an intermediate query at the very top so you avoid deeply nested subqueries.',
+          '**`LAG`, `LEAD` & Running `SUM`:** `LAG()` grabs the previous row and `LEAD()` grabs the next row *(great for Month-over-Month `%` revenue growth)*. `SUM(rev) OVER (ORDER BY bill_month)` builds a cumulative running total.',
+          '**`MERGE` (Upsert):** Checks if a row exists — if matched it runs `UPDATE`, and if missing it runs `INSERT`, all in **1 atomic statement**.'
         ]
       }
     ],
     comparisonTable: {
-      title: 'RANK vs DENSE_RANK vs ROW_NUMBER (Emp Salaries with 45k Tie)',
+      title: 'RANK vs DENSE_RANK vs ROW_NUMBER (With 45k Tie)',
       headers: ['Salary (Desc)', 'RANK()', 'DENSE_RANK()', 'ROW_NUMBER()'],
       rows: [
         ['55,000 (ROHIT)', '1', '1', '1'],
         ['45,000 (MEENA & SATISH — Tie!)', '2, 2', '2, 2', '2, 3'],
-        ['32,000 (RAHUL — Next row)', '4 (Skips 3!)', '3 (No gap!)', '4 (Unique ID)']
+        ['32,000 (RAHUL — Next row)', '4 (skips gap!)', '3 (no gap!)', '4 (unique ID)']
       ]
     },
-    magicWidget: { type: 'rankCompare' },
     labs: [
       {
-        title: 'CTE + LAG/LEAD Monthly Revenue Growth & MERGE Upsert',
-        note: 'Exact Jan–May 2026 BILLED revenue computed from PROJECT_BILLING.',
-        sql: `WITH monthly_rev AS (
+        title: 'CTE + Per-Dept Top Earners, MoM Revenue Growth & MERGE Upsert',
+        note: 'Finds top 2 salary tiers per department, tracks Jan–May 2026 billing growth, and tests MERGE inside SAVEPOINT.',
+        sql: `-- 1. CTE + DENSE_RANK PARTITION BY deptno (Top 2 unique salary tiers per dept)
+WITH ranked_emp AS (
+  SELECT ename, deptno, sal,
+         DENSE_RANK() OVER (PARTITION BY deptno ORDER BY sal DESC) AS dept_rnk
+  FROM emp WHERE deptno IS NOT NULL
+)
+SELECT * FROM ranked_emp WHERE dept_rnk <= 2;
+
+-- 2. Monthly Billed Revenue, Previous Month (LAG), Next Month (LEAD) & Running Total
+WITH monthly_rev AS (
   SELECT bill_month, SUM(bill_amount) AS rev
   FROM project_billing WHERE status = 'BILLED' GROUP BY bill_month
 )
 SELECT TO_CHAR(bill_month, 'YYYY-MM') AS ym, rev,
-       LAG(rev) OVER (ORDER BY bill_month) AS prev_rev,
+       LAG(rev)  OVER (ORDER BY bill_month) AS prev_month_rev,
+       LEAD(rev) OVER (ORDER BY bill_month) AS next_month_rev,
        ROUND((rev - LAG(rev) OVER (ORDER BY bill_month)) * 100
-             / NULLIF(LAG(rev) OVER (ORDER BY bill_month), 0), 1) AS mom_pct,
+             / NULLIF(LAG(rev) OVER (ORDER BY bill_month), 0), 1) AS mom_pct_growth,
        SUM(rev) OVER (ORDER BY bill_month) AS running_total
-FROM monthly_rev ORDER BY bill_month;
+FROM monthly_rev;
 
+-- 3. MERGE Upsert into PROJECT_BILLING (tested inside SAVEPOINT)
 SAVEPOINT before_merge;
 MERGE INTO project_billing b
 USING (SELECT 102 AS projid, 106 AS empid, TO_DATE('2026-03-01','YYYY-MM-DD') AS bill_month,
@@ -995,24 +893,7 @@ ON (b.projid = src.projid AND b.empid = src.empid AND b.bill_month = src.bill_mo
 WHEN MATCHED     THEN UPDATE SET b.hours_worked = src.hrs, b.bill_amount = src.amt
 WHEN NOT MATCHED THEN INSERT (projid, empid, bill_month, hours_worked, bill_amount, status)
                       VALUES (src.projid, src.empid, src.bill_month, src.hrs, src.amt, 'BILLED');
-ROLLBACK TO before_merge;`,
-        resultTitle: 'Monthly Billed Revenue, MoM % & Running Total (2026)',
-        columns: ['YM', 'REV (BILLED)', 'PREV_REV (LAG)', 'MOM_PCT', 'RUNNING_TOTAL'],
-        rows: [
-          ['2026-01', 42000, 'NULL', 'NULL', 42000],
-          ['2026-02', 29000, 42000, '-31.0%', 71000],
-          ['2026-03', 35000, 29000, '+20.7%', 106000],
-          ['2026-04', 26000, 35000, '-25.7%', 132000],
-          ['2026-05', 44000, 26000, '+69.2%', 176000]
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'If MEENA and SATISH tie for 2nd highest salary (45,000), which function gives RAHUL (32,000) rank #3 with NO skipped number?',
-        options: ['RANK()', 'DENSE_RANK()', 'ROW_NUMBER()'],
-        answerIdx: 1,
-        why: 'DENSE_RANK() never leaves gaps after ties (1, 2, 2, 3), unlike RANK() which jumps to 4.'
+ROLLBACK TO before_merge;`
       }
     ]
   },
@@ -1022,24 +903,27 @@ ROLLBACK TO before_merge;`,
     seal: '鍵',
     shortTitle: 'Transactions, DCL & Objects',
     fullTitle: '12. Transactions (ACID), Security (DCL), Views, Synonyms, Sequences & Indexes',
-    tagline: 'Atomicity, SAVEPOINT, GRANT/REVOKE, Row-Level Views, Synonym vs Alias, Sequence & B-Tree EXPLAIN PLAN',
+    tagline: 'Saving/undoing work safely, granting permissions, and speeding up Oracle with DB objects',
     accent: '#C84B31',
     voiceSummary:
-      'Chapter twelve completes the SQL curriculum with ACID transactions, COMMIT, ROLLBACK, and SAVEPOINT, DCL security using GRANT and REVOKE, Simple versus Complex Views, permanent Synonyms versus temporary Aliases, Sequences with NEXTVAL, and B-Tree Indexes checked with EXPLAIN PLAN.',
+      'Chapter twelve completes the SQL course with ACID transactions, COMMIT, ROLLBACK, and SAVEPOINT, DCL security with GRANT and REVOKE, Simple versus Complex Views, permanent Synonyms, Sequences with NEXTVAL, and B-Tree Indexes verified with EXPLAIN PLAN.',
     concepts: [
       {
-        heading: 'ACID Transactions & DCL Security',
+        heading: 'Database Transactions (`ACID`) & Security (`DCL`)',
         items: [
-          '**`ACID`:** **A**tomicity *(all-or-nothing transfer)* · **C**onsistency *(constraints intact)* · **I**solation *(hidden until commit)* · **D**urability *(permanent after `COMMIT`)*.',
-          '**Boundaries:** Starts implicitly on DML; ends on `COMMIT` *(successful)*, `ROLLBACK` *(aborted)*, `SAVEPOINT` partial undo, or any **DDL** *(auto-commits)*.',
-          '**`GRANT` / `REVOKE`:** Other users access `schema.table` (`SELECT * FROM c##batch10.emp;`) and see updates only after `COMMIT`.'
+          '**What Is a Transaction?** A single logical unit of work (like transferring money between two accounts) where either **all** steps succeed together or **none** apply.',
+          '**`ACID` Properties:** **A**tomicity *(all-or-nothing)* · **C**onsistency *(all rules valid before and after)* · **I**solation *(unfinished work hidden from other users)* · **D**urability *(saved permanently once committed)*.',
+          '**Begin & End:** A transaction starts automatically on your first DML (`INSERT`/`UPDATE`/`DELETE`) and ends on `COMMIT` *(successful)*, `ROLLBACK` *(aborted)*, or any **DDL** *(auto-commits)*. Use **`SAVEPOINT sp1;`** + **`ROLLBACK TO sp1;`** to cancel only part of a transaction.',
+          '**`DCL` (`GRANT` / `REVOKE`):** Share (`GRANT SELECT, UPDATE ON emp TO c##user2;`) or remove (`REVOKE ALL ...`) access. Another user accesses your table as `schema.table` (`c##batch10.emp`), and their changes appear to you only after **`COMMIT`**.'
         ]
       },
       {
-        heading: 'DB Objects (Views, Synonyms, Sequences & B-Tree Indexes)',
+        heading: 'Views, Synonyms, Sequences & B-Tree Indexes',
         items: [
-          '**View (Virtual Table):** Stores **only the query** *(0 data, 0 storage)* for **security** & **simplicity**.',
-          '**Sequence:** Generates PK IDs (`seq_emp_id.NEXTVAL` / `.CURRVAL`, stops at `MAXVALUE`). Drop unused objects with `DROP VIEW / SYNONYM / SEQUENCE / INDEX`.'
+          '**Views (Virtual Tables):** A view is a saved query that takes **zero table storage** and is created for **security** *(hide sensitive columns/rows)* and **simplicity** *(save complex joins)*. Dropping the base table breaks view queries.',
+          '**Synonyms:** A permanent short alias for a table or view stored in the DB (`CREATE SYNONYM e FOR emp;`).',
+          '**Sequences:** Auto-increment generators for Primary Keys (`CREATE SEQUENCE seq_emp_id START WITH 111 INCREMENT BY 1 MAXVALUE 9999;`). Use `.NEXTVAL` *(stops at `MAXVALUE`)* and `.CURRVAL`.',
+          '**Indexes (`B-Tree`):** Like a textbook index, a B-Tree index lets Oracle jump directly to matching rows on frequent `WHERE` and `JOIN` columns. **Tip:** Avoid wrapping indexed columns inside functions in `WHERE` (like `UPPER(ename) = \'KING\'`), or Oracle falls back to a slow Table Scan! Clean up objects with `DROP VIEW / SYNONYM / SEQUENCE / INDEX`.'
         ]
       }
     ],
@@ -1047,54 +931,43 @@ ROLLBACK TO before_merge;`,
       title: 'Views, Synonyms & Index Scans Comparison',
       headers: ['Topic', 'Option A', 'Option B'],
       rows: [
-        ['Simple vs Complex View', 'Simple: 1 table, updatable on listed cols, Row-Level Security (WHERE deptno=20)', 'Complex: Joins/GROUP BY/DISTINCT/Aggregates/Set Ops/Subqueries — read-only!'],
-        ['Synonym vs Alias', 'Synonym (CREATE SYNONYM e FOR emp): Permanent, stored in DB across queries', 'Alias: Temporary nickname valid in 1 query only'],
-        ['Index Scan vs Table Scan', 'Index Scan: Uses sorted B-Tree on indexed WHERE/JOIN cols (=, >=, <=)', 'Table Scan: Reads entire table (or when wrapping col in UPPER(ename)!)']
+        ['Simple vs Complex View', 'Simple: 1 base table; allows DML on listed columns & Row-Level Security (WHERE deptno=20)', 'Complex: Multiple tables / GROUP BY / DISTINCT / Aggregates / Set Ops / Subqueries — read-only!'],
+        ['Synonym vs Alias', 'Synonym (CREATE SYNONYM e FOR emp): Permanent, stored in DB across all queries', 'Alias: Temporary nickname valid in 1 single query only'],
+        ['Index Scan vs Table Scan', 'Index Scan: Uses sorted B-Tree on indexed WHERE/JOIN cols (=, >=, <=)', 'Table Scan: Reads entire table (e.g., SELECT * FROM emp or unindexed/function-wrapped cols)']
       ]
     },
-    magicWidget: { type: 'acidBtree' },
     labs: [
       {
-        title: 'Live FK Delete Rules + Sequence, Views, Synonym & B-Tree Index Plan',
-        note: 'Tests ON DELETE SET NULL vs CASCADE safely inside SAVEPOINT, builds all DB objects, and checks Index Scan plan.',
-        sql: `-- 1. Test ON DELETE SET NULL (EMP) vs ON DELETE CASCADE (PROJECT_BILLING)
+        title: 'FK Delete Rules Test, Sequence, Views, Synonym & B-Tree EXPLAIN PLAN',
+        note: 'Tests ON DELETE SET NULL vs CASCADE inside SAVEPOINT, creates DB objects, inserts via NEXTVAL, and verifies Index Scan.',
+        sql: `-- 1. Live Test of ON DELETE SET NULL (EMP) vs ON DELETE CASCADE (PROJECT_BILLING)
 SAVEPOINT before_del_test;
 DELETE FROM projects WHERE projid = 100;
-SELECT empid, ename, projid FROM emp WHERE empid IN (100, 104, 107); -- projid -> NULL!
-SELECT * FROM project_billing WHERE projid = 100;                   -- rows deleted!
+SELECT empid, ename, projid FROM emp WHERE empid IN (100, 104, 107); -- Set to NULL!
+SELECT * FROM project_billing WHERE projid = 100;                   -- Auto-deleted!
 ROLLBACK TO before_del_test;
 
--- 2. Create Sequence, Synonym, Views & B-Tree Index
+-- 2. Create Sequence, Synonym, Simple (Row-Level Security) View & Complex View
 CREATE SEQUENCE seq_emp_id START WITH 111 INCREMENT BY 1 MAXVALUE 9999;
 CREATE SYNONYM e FOR emp;
+
 CREATE VIEW v_it_emp AS SELECT empid, ename, job, sal FROM e WHERE deptno = 20;
 CREATE VIEW v_dept_summary AS
   SELECT d.dname, COUNT(e.empid) AS cnt, NVL(SUM(e.sal), 0) AS totsal
   FROM dept d LEFT JOIN e ON d.deptno = e.deptno GROUP BY d.dname;
 
+-- 3. Insert using Sequence NEXTVAL (+ CURRVAL email pattern) inside SAVEPOINT
+SAVEPOINT before_seq;
+INSERT INTO emp (empid, ename, gender, job, sal, deptno, emailid)
+  VALUES (seq_emp_id.NEXTVAL, 'POOJA', 'F', 'DATA ANA', 49000, 20, 'pooja' || seq_emp_id.CURRVAL || '@corp.com');
+ROLLBACK TO before_seq;
+
+-- 4. Composite B-Tree Index & Execution Plan Check + DCL & Cleanup Reference
 CREATE INDEX idx_emp_dept_sal ON emp (deptno, sal);
 EXPLAIN PLAN FOR SELECT * FROM emp WHERE deptno = 20 AND sal >= 50000;
-SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);`,
-        resultTitle: 'Observed Execution & Delete Rule Behavior',
-        columns: ['ACTION / QUERY', 'OBSERVED BEHAVIOR', 'RESTORED BY'],
-        rows: [
-          ['DELETE projects 100 → EMP', 'KING (100), MEENA (104), ANANYA (107) stay with projid = NULL', 'ROLLBACK TO before_del_test'],
-          ['DELETE projects 100 → BILLING', '2 billing rows (projid=100) auto-deleted by CASCADE', 'ROLLBACK TO before_del_test'],
-          ['CREATE VIEW v_it_emp', 'Row-Level Security view exposes only Dept 20 IT rows', 'DROP VIEW v_it_emp'],
-          ['EXPLAIN PLAN (idx_emp_dept_sal)', 'INDEX RANGE SCAN on IDX_EMP_DEPT_SAL instead of Full Table Scan', 'DROP INDEX idx_emp_dept_sal']
-        ]
-      }
-    ],
-    quiz: [
-      {
-        q: 'You created CREATE INDEX idx_emp_dept_sal ON emp(deptno, sal). Why does WHERE UPPER(ename) = \'KING\' still trigger a Full Table Scan?',
-        options: [
-          'Indexes only work on numbers',
-          'ename isn’t in the index — AND wrapping any indexed column inside UPPER() skips standard B-Tree indexes!',
-          'KING is row #1'
-        ],
-        answerIdx: 1,
-        why: 'Normal B-Tree indexes store raw column values; functions like UPPER(col) in WHERE bypass normal indexes unless you build a Function-Based Index.'
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+-- GRANT SELECT ON v_it_emp TO c##user2;  |  REVOKE SELECT ON v_it_emp FROM c##user2;
+-- DROP VIEW v_it_emp; DROP VIEW v_dept_summary; DROP SYNONYM e; DROP SEQUENCE seq_emp_id; DROP INDEX idx_emp_dept_sal;`
       }
     ]
   }

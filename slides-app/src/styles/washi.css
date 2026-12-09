@@ -2206,8 +2206,8 @@ html, body, #root {
 
 .sql-concepts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
   min-width: 0;
 }
 
@@ -2226,22 +2226,22 @@ html, body, #root {
 }
 
 .sql-concept-heading {
-  margin: 0 0 8px;
-  font-size: 13.5px;
+  margin: 0 0 9px;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--indigo);
   border-bottom: 1px solid #ebe4d5;
-  padding-bottom: 5px;
+  padding-bottom: 6px;
 }
 
 .sql-concept-list {
   margin: 0;
-  padding-left: 17px;
+  padding-left: 19px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 13.2px;
-  line-height: 1.48;
+  gap: 8px;
+  font-size: 13.8px;
+  line-height: 1.58;
 }
 
 .sql-cmp-title {
