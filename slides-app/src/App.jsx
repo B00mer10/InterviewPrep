@@ -5,8 +5,12 @@ import { TopicModal } from './components/TopicModal.jsx';
 import { PodcastBar } from './components/PodcastBar.jsx';
 import { LoadingScreen } from './components/LoadingScreen.jsx';
 import { HrUnlockModal } from './components/HrUnlockModal.jsx';
-import { OracleSqlStudio } from './components/OracleSqlStudio.jsx';
+import { ChapterStudio } from './components/ChapterStudio.jsx';
+import { SqlSchemaExplorer } from './components/SqlSchemaExplorer.jsx';
+import { PythonLibraryExplorer } from './components/PythonLibraryExplorer.jsx';
 import { SQL_CHAPTERS } from './data/sqlChaptersData.js';
+import { PYTHON_CHAPTERS } from './data/pythonChaptersData.js';
+import { renderSqlLine, renderPythonLine } from './utils/codeHighlighter.jsx';
 import { unlockHrPayload } from './utils/hrVault.js';
 import {
   getBestNaturalVoice,
@@ -18,10 +22,11 @@ import {
 
 const HR_SESSION_KEY = 'washi_hr_vault_session';
 const SQL_PROGRESS_KEY = 'washi_sql_mastered_chapters_v1';
+const PYTHON_PROGRESS_KEY = 'washi_python_mastered_chapters_v1';
 
-function loadSqlMastered() {
+function loadMasteredList(storageKey) {
   try {
-    const raw = window.localStorage.getItem(SQL_PROGRESS_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -45,8 +50,9 @@ function restoreHrFromSession(hrVault) {
 export default function App() {
   const { topics: publicTopics, questions: publicQuestions, hrVault } = deckData;
   const initParams = new URLSearchParams(window.location.search);
-  const initMode = initParams.get('mode') === 'sql' ? 'sql' : 'interview';
-  const initChapter = initParams.get('chapter') || '00';
+  const rawMode = initParams.get('mode');
+  const initMode = rawMode === 'sql' ? 'sql' : rawMode === 'python' ? 'python' : 'interview';
+  const initChapter = initParams.get('chapter') || '';
   const initTopic = initParams.get('topic') || 'all';
   const initQ = Number(initParams.get('q') || 0);
 
@@ -54,8 +60,13 @@ export default function App() {
   const [selectedSqlChapter, setSelectedSqlChapter] = useState(() =>
     SQL_CHAPTERS.some((c) => c.id === initChapter) ? initChapter : '00'
   );
+  const [selectedPythonChapter, setSelectedPythonChapter] = useState(() =>
+    PYTHON_CHAPTERS.some((c) => c.id === initChapter) ? initChapter : '01'
+  );
   const [sqlSchemaOpen, setSqlSchemaOpen] = useState(false);
-  const [sqlMasteredIds, setSqlMasteredIds] = useState(loadSqlMastered);
+  const [pythonLibsOpen, setPythonLibsOpen] = useState(false);
+  const [sqlMasteredIds, setSqlMasteredIds] = useState(() => loadMasteredList(SQL_PROGRESS_KEY));
+  const [pythonMasteredIds, setPythonMasteredIds] = useState(() => loadMasteredList(PYTHON_PROGRESS_KEY));
   const [hrQuestions, setHrQuestions] = useState(() => restoreHrFromSession(hrVault));
   const [hrUnlockOpen, setHrUnlockOpen] = useState(
     () => initMode === 'interview' && initTopic === '01' && !restoreHrFromSession(hrVault)
@@ -517,31 +528,89 @@ export default function App() {
     setSleepMinutesLeft(mins > 0 ? mins : null);
   }, []);
 
-  const sqlChapterIdx = Math.max(
-    0,
-    SQL_CHAPTERS.findIndex((c) => c.id === selectedSqlChapter)
+  const isStudioMode = activeMode === 'sql' || activeMode === 'python';
+
+  const studio = useMemo(() => {
+    if (activeMode === 'python') {
+      const idx = Math.max(
+        0,
+        PYTHON_CHAPTERS.findIndex((c) => c.id === selectedPythonChapter)
+      );
+      return {
+        mode: 'python',
+        seal: '蛇',
+        subLabel: 'Python & 4 Data Libraries (11 Chapters · 01–11)',
+        chapters: PYTHON_CHAPTERS,
+        chapterIdx: idx,
+        activeChapter: PYTHON_CHAPTERS[idx] || PYTHON_CHAPTERS[0],
+        selectedChapterId: selectedPythonChapter,
+        setSelectedChapter: setSelectedPythonChapter,
+        masteredIds: pythonMasteredIds,
+        setMasteredIds: setPythonMasteredIds,
+        storageKey: PYTHON_PROGRESS_KEY,
+        drawerOpen: pythonLibsOpen,
+        toggleDrawer: () => setPythonLibsOpen((v) => !v),
+        closeDrawer: () => setPythonLibsOpen(false),
+        drawerOpenLabel: 'Hide Libraries',
+        drawerClosedLabel: '📦 4 Libraries',
+        badgeSuffix: 'Python & 4 Libraries',
+        labHeadingPrefix: '🐍 Runnable Python',
+        terminalFilename: 'analytics_python.py',
+        renderCodeLine: renderPythonLine,
+        ariaNav: 'Select Python Chapter'
+      };
+    }
+    const idx = Math.max(
+      0,
+      SQL_CHAPTERS.findIndex((c) => c.id === selectedSqlChapter)
+    );
+    return {
+      mode: 'sql',
+      seal: '鍵',
+      subLabel: 'Oracle SQL 4-Table Lab (12 Chapters · 00–12)',
+      chapters: SQL_CHAPTERS,
+      chapterIdx: idx,
+      activeChapter: SQL_CHAPTERS[idx] || SQL_CHAPTERS[0],
+      selectedChapterId: selectedSqlChapter,
+      setSelectedChapter: setSelectedSqlChapter,
+      masteredIds: sqlMasteredIds,
+      setMasteredIds: setSqlMasteredIds,
+      storageKey: SQL_PROGRESS_KEY,
+      drawerOpen: sqlSchemaOpen,
+      toggleDrawer: () => setSqlSchemaOpen((v) => !v),
+      closeDrawer: () => setSqlSchemaOpen(false),
+      drawerOpenLabel: 'Hide Schema',
+      drawerClosedLabel: '🗄️ 4-Table Schema',
+      badgeSuffix: '4-Table Company Schema',
+      labHeadingPrefix: '🧪 Practical Query',
+      terminalFilename: 'oracle_4_tables.sql',
+      renderCodeLine: renderSqlLine,
+      ariaNav: 'Select SQL Chapter'
+    };
+  }, [activeMode, selectedPythonChapter, pythonMasteredIds, pythonLibsOpen, selectedSqlChapter, sqlMasteredIds, sqlSchemaOpen]);
+
+  const handleToggleStudioMastered = useCallback(
+    (id) => {
+      studio.setMasteredIds((prev) => {
+        const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+        try {
+          window.localStorage.setItem(studio.storageKey, JSON.stringify(next));
+        } catch {
+          // Ignore storage restrictions
+        }
+        return next;
+      });
+    },
+    [studio]
   );
-  const activeSqlChapter = SQL_CHAPTERS[sqlChapterIdx] || SQL_CHAPTERS[0];
 
-  const handleToggleSqlMastered = useCallback((id) => {
-    setSqlMasteredIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      try {
-        window.localStorage.setItem(SQL_PROGRESS_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage restrictions
-      }
-      return next;
-    });
-  }, []);
+  const goPrevStudioChapter = useCallback(() => {
+    studio.setSelectedChapter(studio.chapters[Math.max(0, studio.chapterIdx - 1)].id);
+  }, [studio]);
 
-  const goPrevSqlChapter = useCallback(() => {
-    setSelectedSqlChapter(SQL_CHAPTERS[Math.max(0, sqlChapterIdx - 1)].id);
-  }, [sqlChapterIdx]);
-
-  const goNextSqlChapter = useCallback(() => {
-    setSelectedSqlChapter(SQL_CHAPTERS[Math.min(SQL_CHAPTERS.length - 1, sqlChapterIdx + 1)].id);
-  }, [sqlChapterIdx]);
+  const goNextStudioChapter = useCallback(() => {
+    studio.setSelectedChapter(studio.chapters[Math.min(studio.chapters.length - 1, studio.chapterIdx + 1)].id);
+  }, [studio]);
 
   const handleToggleFullscreenOrSwitch = useCallback(
     (nextMode) => {
@@ -571,13 +640,13 @@ export default function App() {
     if (activePill && typeof activePill.scrollIntoView === 'function') {
       activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
     }
-  }, [selectedTopic]);
+  }, [selectedTopic, selectedSqlChapter, selectedPythonChapter, activeMode]);
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     p.set('mode', activeMode);
-    if (activeMode === 'sql') {
-      p.set('chapter', selectedSqlChapter);
+    if (isStudioMode) {
+      p.set('chapter', studio.selectedChapterId);
       p.delete('topic');
       p.delete('q');
     } else if (currentQuestion) {
@@ -586,7 +655,7 @@ export default function App() {
       p.delete('chapter');
     }
     window.history.replaceState(null, '', `?${p.toString()}`);
-  }, [activeMode, selectedSqlChapter, selectedTopic, currentQuestion]);
+  }, [activeMode, isStudioMode, studio.selectedChapterId, selectedTopic, currentQuestion]);
 
   useEffect(() => {
     function onKey(e) {
@@ -596,13 +665,13 @@ export default function App() {
         return;
       }
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-      if (activeMode === 'sql') {
+      if (isStudioMode) {
         if (e.key === 'ArrowRight' || e.key === 'PageDown') {
           e.preventDefault();
-          goNextSqlChapter();
+          goNextStudioChapter();
         } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
           e.preventDefault();
-          goPrevSqlChapter();
+          goPrevStudioChapter();
         }
         return;
       }
@@ -621,7 +690,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeMode, goNext, goPrev, goNextSqlChapter, goPrevSqlChapter, replay, modalOpen, hrUnlockOpen]);
+  }, [isStudioMode, goNext, goPrev, goNextStudioChapter, goPrevStudioChapter, replay, modalOpen, hrUnlockOpen]);
 
   const handleTouchStart = useCallback((e) => {
     if (e.target.closest('.sumi-term-code, .topic-strip')) {
@@ -659,14 +728,14 @@ export default function App() {
       <header className="top-bar">
         <div className="brand-wrap">
           <div className="brand-seal" title="Washi Deck">
-            {activeMode === 'sql' ? '鍵' : '問'}
+            {isStudioMode ? studio.seal : '問'}
           </div>
           <div className="brand-text">
             <div className="brand-title">Data Analytics Interview · Washi Slide Deck</div>
             <div className="brand-sub">
               <strong>Made by Girish Sabale</strong> ·{' '}
-              {activeMode === 'sql'
-                ? 'Oracle SQL 4-Table Lab (12 Chapters · 00–12)'
+              {isStudioMode
+                ? studio.subLabel
                 : selectedTopic === 'all'
                   ? `All Topics (${questions.length} Questions)`
                   : `${topicInfo?.id} ${topicInfo?.fullTitle} (${visibleSlides.length} Questions)`}
@@ -674,7 +743,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* One Button for Technical Interview (11 Sections) + Dedicated 12-Chapter SQL Lab Button */}
+        {/* Mode Switcher: Technical Interview (11) | SQL · 12 Chapters | Python · 4 Libs */}
         <div className="studio-mode-switch" role="tablist" aria-label="Study Mode">
           <button
             type="button"
@@ -683,7 +752,9 @@ export default function App() {
             className={`mode-switch-btn ${activeMode === 'interview' ? 'active' : ''}`}
             onClick={() => handleToggleFullscreenOrSwitch('interview')}
           >
-            <span>📚 Technical Interview</span>
+            <span>
+              📚 Technical<span className="hide-xs"> Interview</span>
+            </span>
             <span className="mode-pill-tag">{topics.length + (!hrQuestions && hrVault?.topic ? 1 : 0)}</span>
           </button>
 
@@ -694,8 +765,23 @@ export default function App() {
             className={`mode-switch-btn is-sql ${activeMode === 'sql' ? 'active' : ''}`}
             onClick={() => handleToggleFullscreenOrSwitch('sql')}
           >
-            <span>🗄️ SQL · 12 Chapters</span>
+            <span>
+              🗄️ SQL<span className="hide-xs"> · 12 Ch</span>
+            </span>
             <span className="mode-pill-tag">Lab</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'python'}
+            className={`mode-switch-btn is-python ${activeMode === 'python' ? 'active' : ''}`}
+            onClick={() => handleToggleFullscreenOrSwitch('python')}
+          >
+            <span>
+              🐍 Python<span className="hide-xs"> · 4 Libs</span>
+            </span>
+            <span className="mode-pill-tag">11 Ch</span>
           </button>
         </div>
 
@@ -739,10 +825,10 @@ export default function App() {
             <>
               <button
                 type="button"
-                className={`w-btn ${sqlSchemaOpen ? 'w-btn-primary' : ''}`}
-                onClick={() => setSqlSchemaOpen((v) => !v)}
+                className={`w-btn ${studio.drawerOpen ? 'w-btn-primary' : ''}`}
+                onClick={studio.toggleDrawer}
               >
-                🗄️ {sqlSchemaOpen ? 'Hide Schema' : '4-Table Schema'}
+                {studio.drawerOpen ? `✕ ${studio.drawerOpenLabel}` : studio.drawerClosedLabel}
               </button>
               <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
                 ⛶ Fullscreen
@@ -752,18 +838,18 @@ export default function App() {
         </div>
       </header>
 
-      {activeMode === 'sql' ? (
+      {isStudioMode ? (
         <>
-          {/* Desktop Unified Chapter Pill Ribbon (Matches Technical Interview Ribbon!) */}
-          <nav ref={topicStripRef} className="topic-strip" aria-label="Select SQL Chapter">
-            {SQL_CHAPTERS.map((ch) => {
-              const isMastered = sqlMasteredIds.includes(ch.id);
+          {/* Desktop Unified Chapter Pill Ribbon (Consistent across Technical, SQL & Python!) */}
+          <nav ref={topicStripRef} className="topic-strip" aria-label={studio.ariaNav}>
+            {studio.chapters.map((ch) => {
+              const isMastered = studio.masteredIds.includes(ch.id);
               return (
                 <button
                   key={ch.id}
                   type="button"
-                  className={`topic-pill ${selectedSqlChapter === ch.id ? 'active' : ''}`}
-                  onClick={() => setSelectedSqlChapter(ch.id)}
+                  className={`topic-pill ${studio.selectedChapterId === ch.id ? 'active' : ''}`}
+                  onClick={() => studio.setSelectedChapter(ch.id)}
                 >
                   <span className="topic-kanji">{ch.seal}</span>
                   <span>
@@ -778,29 +864,39 @@ export default function App() {
           {/* Mobile Unified Chapter Dropdown */}
           <div className="mobile-topic-bar">
             <span className="topic-kanji" style={{ fontSize: 12, padding: '4px 7px' }}>
-              {activeSqlChapter.seal}
+              {studio.activeChapter.seal}
             </span>
             <select
-              aria-label="Select SQL Chapter"
+              aria-label={studio.ariaNav}
               className="mobile-topic-select"
-              value={selectedSqlChapter}
-              onChange={(e) => setSelectedSqlChapter(e.target.value)}
+              value={studio.selectedChapterId}
+              onChange={(e) => studio.setSelectedChapter(e.target.value)}
             >
-              {SQL_CHAPTERS.map((ch) => (
+              {studio.chapters.map((ch) => (
                 <option key={ch.id} value={ch.id}>
-                  {sqlMasteredIds.includes(ch.id) ? '✓ ' : ''}
+                  {studio.masteredIds.includes(ch.id) ? '✓ ' : ''}
                   {ch.numLabel} · {ch.shortTitle}
                 </option>
               ))}
             </select>
           </div>
 
-          <OracleSqlStudio
-            chapterId={selectedSqlChapter}
-            schemaOpen={sqlSchemaOpen}
-            onCloseSchema={() => setSqlSchemaOpen(false)}
-            masteredIds={sqlMasteredIds}
-            onToggleMastered={handleToggleSqlMastered}
+          <ChapterStudio
+            chapters={studio.chapters}
+            chapterId={studio.selectedChapterId}
+            badgeSuffix={studio.badgeSuffix}
+            labHeadingPrefix={studio.labHeadingPrefix}
+            terminalFilename={studio.terminalFilename}
+            renderCodeLine={studio.renderCodeLine}
+            drawer={
+              studio.mode === 'python' ? (
+                <PythonLibraryExplorer open={studio.drawerOpen} onClose={studio.closeDrawer} />
+              ) : (
+                <SqlSchemaExplorer open={studio.drawerOpen} onClose={studio.closeDrawer} />
+              )
+            }
+            masteredIds={studio.masteredIds}
+            onToggleMastered={handleToggleStudioMastered}
             voices={voices}
             selectedVoice={selectedVoice}
             playbackRate={playbackRate}
@@ -814,16 +910,16 @@ export default function App() {
                 <button
                   type="button"
                   className="w-btn"
-                  onClick={goPrevSqlChapter}
-                  disabled={sqlChapterIdx === 0}
+                  onClick={goPrevStudioChapter}
+                  disabled={studio.chapterIdx === 0}
                 >
                   ← Back
                 </button>
                 <button
                   type="button"
                   className="w-btn w-btn-primary"
-                  onClick={goNextSqlChapter}
-                  disabled={sqlChapterIdx >= SQL_CHAPTERS.length - 1}
+                  onClick={goNextStudioChapter}
+                  disabled={studio.chapterIdx >= studio.chapters.length - 1}
                 >
                   Forward →
                 </button>
@@ -833,12 +929,14 @@ export default function App() {
                 <div className="progress-bar-bg">
                   <div
                     className="progress-bar-fill"
-                    style={{ width: `${((sqlChapterIdx + 1) / SQL_CHAPTERS.length) * 100}%` }}
+                    style={{ width: `${((studio.chapterIdx + 1) / studio.chapters.length) * 100}%` }}
                   />
                 </div>
                 <span style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', color: '#355070' }}>
-                  {sqlChapterIdx + 1} / {SQL_CHAPTERS.length} ({activeSqlChapter.numLabel} ·{' '}
-                  {sqlMasteredIds.length} Mastered)
+                  {studio.chapterIdx + 1} / {studio.chapters.length}{' '}
+                  <span className="hide-xs">
+                    ({studio.activeChapter.numLabel} · {studio.masteredIds.length} Mastered)
+                  </span>
                 </span>
               </div>
             </footer>

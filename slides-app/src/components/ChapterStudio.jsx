@@ -1,76 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { SQL_CHAPTERS } from '../data/sqlChaptersData.js';
 import { RichText } from '../utils/formatRichText.jsx';
-import { SqlSchemaExplorer } from './SqlSchemaExplorer.jsx';
 import { formatVoiceLabel, isSpeechSupported, speakQuestionSlide, stopSpeaking } from '../utils/naturalVoice.js';
 
-const SQL_KW_RE =
-  /\b(CREATE|USER|IDENTIFIED|TABLESPACE|QUOTA|UNLIMITED|ALTER|SESSION|CONTAINER|GRANT|CONNECT|RESOURCE|TABLE|CONSTRAINT|PRIMARY|KEY|FOREIGN|REFERENCES|UNIQUE|NOT|NULL|CHECK|DEFAULT|ON|DELETE|SET|CASCADE|SELECT|FROM|WHERE|AND|OR|IN|BETWEEN|LIKE|IS|ORDER|BY|ASC|DESC|NULLS|LAST|FIRST|DISTINCT|FETCH|NEXT|ROWS|ONLY|OFFSET|PERCENT|INSERT|INTO|VALUES|UPDATE|TRUNCATE|DROP|ADD|MODIFY|RENAME|COLUMN|TO|FLASHBACK|BEFORE|PURGE|GROUP|HAVING|ROLLUP|CUBE|INNER|LEFT|RIGHT|FULL|OUTER|JOIN|CROSS|UNION|ALL|INTERSECT|MINUS|EXISTS|ANY|WITH|AS|OVER|PARTITION|CASE|WHEN|THEN|ELSE|END|MERGE|USING|MATCHED|COMMIT|ROLLBACK|SAVEPOINT|REVOKE|VIEW|SYNONYM|SEQUENCE|START|INCREMENT|MAXVALUE|INDEX|EXPLAIN|PLAN|FOR|DESC|SHOW|RECYCLEBIN|NOVALIDATE|DISABLE|ENABLE)\b/g;
-
-function renderSqlLine(line, lineKey) {
-  if (!line) return ' ';
-  const commentIdx = line.indexOf('--');
-  const main = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
-  const comment = commentIdx >= 0 ? line.slice(commentIdx) : '';
-
-  const strTokens = [];
-  const withPlaceholders = main.replace(/'([^']*)'/g, (m) => {
-    const idx = strTokens.push(m) - 1;
-    return `\u0000S${idx}\u0000`;
-  });
-
-  const parts = [];
-  const tokenRe = /(\u0000S\d+\u0000)/g;
-  let last = 0;
-  let match;
-  let k = 0;
-
-  const pushHighlightedKeywords = (chunk) => {
-    let kLast = 0;
-    let km;
-    SQL_KW_RE.lastIndex = 0;
-    while ((km = SQL_KW_RE.exec(chunk)) !== null) {
-      if (km.index > kLast) parts.push(chunk.slice(kLast, km.index));
-      parts.push(
-        <span key={`${lineKey}-kw-${k++}`} className="sql-hl-kw">
-          {km[0]}
-        </span>
-      );
-      kLast = SQL_KW_RE.lastIndex;
-    }
-    if (kLast < chunk.length) parts.push(chunk.slice(kLast));
-  };
-
-  while ((match = tokenRe.exec(withPlaceholders)) !== null) {
-    if (match.index > last) {
-      pushHighlightedKeywords(withPlaceholders.slice(last, match.index));
-    }
-    const idx = Number(match[0].slice(2, -1));
-    parts.push(
-      <span key={`${lineKey}-str-${k++}`} className="sql-hl-str">
-        {strTokens[idx]}
-      </span>
-    );
-    last = tokenRe.lastIndex;
-  }
-  if (last < withPlaceholders.length) {
-    pushHighlightedKeywords(withPlaceholders.slice(last));
-  }
-
-  if (comment) {
-    parts.push(
-      <span key={`${lineKey}-cmt`} className="sql-hl-cmt">
-        {comment}
-      </span>
-    );
-  }
-  return parts;
-}
-
-export function OracleSqlStudio({
+export function ChapterStudio({
+  chapters,
   chapterId,
-  schemaOpen,
-  onCloseSchema,
+  badgeSuffix,
+  labHeadingPrefix,
+  terminalFilename,
+  renderCodeLine,
+  drawer,
   masteredIds = [],
   onToggleMastered,
   voices = [],
@@ -85,9 +24,9 @@ export function OracleSqlStudio({
 
   const chapterIdx = Math.max(
     0,
-    SQL_CHAPTERS.findIndex((c) => c.id === chapterId)
+    chapters.findIndex((c) => c.id === chapterId)
   );
-  const chapter = SQL_CHAPTERS[chapterIdx] || SQL_CHAPTERS[0];
+  const chapter = chapters[chapterIdx] || chapters[0];
 
   useEffect(() => {
     setIsSpeakingChapter(false);
@@ -118,9 +57,9 @@ export function OracleSqlStudio({
     if (started) setIsSpeakingChapter(true);
   };
 
-  const handleCopySql = (idx, sql) => {
+  const handleCopyCode = (idx, codeText) => {
     if (navigator?.clipboard) {
-      navigator.clipboard.writeText(sql).catch(() => {});
+      navigator.clipboard.writeText(codeText).catch(() => {});
       setCopiedLab(idx);
       setTimeout(() => setCopiedLab(null), 1500);
     }
@@ -130,7 +69,7 @@ export function OracleSqlStudio({
 
   return (
     <div className="sql-studio-shell">
-      <SqlSchemaExplorer open={schemaOpen} onClose={onCloseSchema} />
+      {drawer}
 
       <main className="sql-chapter-main" key={chapter.id}>
         <div className="sql-ch-hero" style={{ '--ch-accent': chapter.accent }}>
@@ -139,7 +78,7 @@ export function OracleSqlStudio({
           </div>
           <div className="sql-ch-hero-top">
             <span className="cat-pill" style={{ background: chapter.accent }}>
-              {chapter.numLabel} · 4-Table Company Schema
+              {chapter.numLabel} · {badgeSuffix}
             </span>
 
             <div className="sql-ch-hero-actions">
@@ -165,7 +104,7 @@ export function OracleSqlStudio({
                   {voiceMenuOpen && voices.length > 0 && (
                     <div className="listen-options-pill">
                       <select
-                        aria-label="Select SQL chapter voice"
+                        aria-label="Select chapter voice"
                         className="slide-voice-select"
                         value={selectedVoice}
                         onChange={(e) => onSelectVoice?.(e.target.value)}
@@ -252,11 +191,14 @@ export function OracleSqlStudio({
 
         <div className="sql-labs-stack">
           {chapter.labs.map((lab, labIdx) => {
-            const codeLines = lab.sql.split('\n');
+            const rawCode = lab.sql ?? lab.code ?? '';
+            const codeLines = rawCode.split('\n');
             return (
               <section key={labIdx} className="sql-lab-card">
                 <div className="sql-lab-head">
-                  <div className="sql-lab-title">🧪 Practical Query — {lab.title}</div>
+                  <div className="sql-lab-title">
+                    {labHeadingPrefix} — {lab.title}
+                  </div>
                   <div className="sql-lab-note">{lab.note}</div>
                 </div>
 
@@ -267,13 +209,13 @@ export function OracleSqlStudio({
                       <span className="term-dot" style={{ background: '#D4A338' }} />
                       <span className="term-dot" style={{ background: '#4F775A' }} />
                       <span style={{ marginLeft: 8, color: '#94a3b8', fontWeight: 700 }}>
-                        oracle_4_tables.sql
+                        {terminalFilename}
                       </span>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => handleCopySql(labIdx, lab.sql)}
+                      onClick={() => handleCopyCode(labIdx, rawCode)}
                       className="sql-copy-btn"
                     >
                       {copiedLab === labIdx ? 'Copied ✓' : 'Copy'}
@@ -286,7 +228,7 @@ export function OracleSqlStudio({
                         <span style={{ color: '#475569', marginRight: 12, userSelect: 'none' }}>
                           {String(lineIdx + 1).padStart(2, ' ')}
                         </span>
-                        <span>{renderSqlLine(line, `l-${labIdx}-${lineIdx}`)}</span>
+                        <span>{renderCodeLine(line, `l-${labIdx}-${lineIdx}`)}</span>
                       </div>
                     ))}
                   </div>
