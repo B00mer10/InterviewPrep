@@ -17,6 +17,17 @@ import {
 } from './utils/naturalVoice.js';
 
 const HR_SESSION_KEY = 'washi_hr_vault_session';
+const SQL_PROGRESS_KEY = 'washi_sql_mastered_chapters_v1';
+
+function loadSqlMastered() {
+  try {
+    const raw = window.localStorage.getItem(SQL_PROGRESS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function restoreHrFromSession(hrVault) {
   if (!hrVault?.authHash) return null;
@@ -43,6 +54,8 @@ export default function App() {
   const [selectedSqlChapter, setSelectedSqlChapter] = useState(() =>
     SQL_CHAPTERS.some((c) => c.id === initChapter) ? initChapter : '00'
   );
+  const [sqlSchemaOpen, setSqlSchemaOpen] = useState(false);
+  const [sqlMasteredIds, setSqlMasteredIds] = useState(loadSqlMastered);
   const [hrQuestions, setHrQuestions] = useState(() => restoreHrFromSession(hrVault));
   const [hrUnlockOpen, setHrUnlockOpen] = useState(
     () => initMode === 'interview' && initTopic === '01' && !restoreHrFromSession(hrVault)
@@ -504,6 +517,32 @@ export default function App() {
     setSleepMinutesLeft(mins > 0 ? mins : null);
   }, []);
 
+  const sqlChapterIdx = Math.max(
+    0,
+    SQL_CHAPTERS.findIndex((c) => c.id === selectedSqlChapter)
+  );
+  const activeSqlChapter = SQL_CHAPTERS[sqlChapterIdx] || SQL_CHAPTERS[0];
+
+  const handleToggleSqlMastered = useCallback((id) => {
+    setSqlMasteredIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        window.localStorage.setItem(SQL_PROGRESS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage restrictions
+      }
+      return next;
+    });
+  }, []);
+
+  const goPrevSqlChapter = useCallback(() => {
+    setSelectedSqlChapter(SQL_CHAPTERS[Math.max(0, sqlChapterIdx - 1)].id);
+  }, [sqlChapterIdx]);
+
+  const goNextSqlChapter = useCallback(() => {
+    setSelectedSqlChapter(SQL_CHAPTERS[Math.min(SQL_CHAPTERS.length - 1, sqlChapterIdx + 1)].id);
+  }, [sqlChapterIdx]);
+
   const handleToggleFullscreenOrSwitch = useCallback(
     (nextMode) => {
       if (nextMode === activeMode) return;
@@ -551,13 +590,22 @@ export default function App() {
 
   useEffect(() => {
     function onKey(e) {
-      if (activeMode !== 'interview') return;
       if (hrUnlockOpen) return;
       if (modalOpen) {
         if (e.key === 'Escape') setModalOpen(false);
         return;
       }
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (activeMode === 'sql') {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goNextSqlChapter();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goPrevSqlChapter();
+        }
+        return;
+      }
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault();
         goNext();
@@ -573,7 +621,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeMode, goNext, goPrev, replay, modalOpen, hrUnlockOpen]);
+  }, [activeMode, goNext, goPrev, goNextSqlChapter, goPrevSqlChapter, replay, modalOpen, hrUnlockOpen]);
 
   const handleTouchStart = useCallback((e) => {
     if (e.target.closest('.sumi-term-code, .topic-strip')) {
@@ -626,7 +674,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* One Button for All 11 Sections + Dedicated 12-Chapter SQL Lab Button */}
+        {/* One Button for Technical Interview (11 Sections) + Dedicated 12-Chapter SQL Lab Button */}
         <div className="studio-mode-switch" role="tablist" aria-label="Study Mode">
           <button
             type="button"
@@ -635,7 +683,7 @@ export default function App() {
             className={`mode-switch-btn ${activeMode === 'interview' ? 'active' : ''}`}
             onClick={() => handleToggleFullscreenOrSwitch('interview')}
           >
-            <span>📚 11 Sections</span>
+            <span>📚 Technical Interview</span>
             <span className="mode-pill-tag">{topics.length + (!hrQuestions && hrVault?.topic ? 1 : 0)}</span>
           </button>
 
@@ -688,23 +736,114 @@ export default function App() {
               </button>
             </>
           ) : (
-            <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
-              ⛶ Fullscreen
-            </button>
+            <>
+              <button
+                type="button"
+                className={`w-btn ${sqlSchemaOpen ? 'w-btn-primary' : ''}`}
+                onClick={() => setSqlSchemaOpen((v) => !v)}
+              >
+                🗄️ {sqlSchemaOpen ? 'Hide Schema' : '4-Table Schema'}
+              </button>
+              <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
+                ⛶ Fullscreen
+              </button>
+            </>
           )}
         </div>
       </header>
 
       {activeMode === 'sql' ? (
-        <OracleSqlStudio
-          chapterId={selectedSqlChapter}
-          onSelectChapter={setSelectedSqlChapter}
-          voices={voices}
-          selectedVoice={selectedVoice}
-          playbackRate={playbackRate}
-          onSelectVoice={handleSelectVoice}
-          onChangeRate={handleChangeRate}
-        />
+        <>
+          {/* Desktop Unified Chapter Pill Ribbon (Matches Technical Interview Ribbon!) */}
+          <nav ref={topicStripRef} className="topic-strip" aria-label="Select SQL Chapter">
+            {SQL_CHAPTERS.map((ch) => {
+              const isMastered = sqlMasteredIds.includes(ch.id);
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  className={`topic-pill ${selectedSqlChapter === ch.id ? 'active' : ''}`}
+                  onClick={() => setSelectedSqlChapter(ch.id)}
+                >
+                  <span className="topic-kanji">{ch.seal}</span>
+                  <span>
+                    {ch.numLabel} {ch.shortTitle}
+                  </span>
+                  {isMastered && <span className="topic-count">✓</span>}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Mobile Unified Chapter Dropdown */}
+          <div className="mobile-topic-bar">
+            <span className="topic-kanji" style={{ fontSize: 12, padding: '4px 7px' }}>
+              {activeSqlChapter.seal}
+            </span>
+            <select
+              aria-label="Select SQL Chapter"
+              className="mobile-topic-select"
+              value={selectedSqlChapter}
+              onChange={(e) => setSelectedSqlChapter(e.target.value)}
+            >
+              {SQL_CHAPTERS.map((ch) => (
+                <option key={ch.id} value={ch.id}>
+                  {sqlMasteredIds.includes(ch.id) ? '✓ ' : ''}
+                  {ch.numLabel} · {ch.shortTitle}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <OracleSqlStudio
+            chapterId={selectedSqlChapter}
+            schemaOpen={sqlSchemaOpen}
+            onCloseSchema={() => setSqlSchemaOpen(false)}
+            masteredIds={sqlMasteredIds}
+            onToggleMastered={handleToggleSqlMastered}
+            voices={voices}
+            selectedVoice={selectedVoice}
+            playbackRate={playbackRate}
+            onSelectVoice={handleSelectVoice}
+            onChangeRate={handleChangeRate}
+          />
+
+          <div className="bottom-dock">
+            <footer className="bottom-bar">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <button
+                  type="button"
+                  className="w-btn"
+                  onClick={goPrevSqlChapter}
+                  disabled={sqlChapterIdx === 0}
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="w-btn w-btn-primary"
+                  onClick={goNextSqlChapter}
+                  disabled={sqlChapterIdx >= SQL_CHAPTERS.length - 1}
+                >
+                  Forward →
+                </button>
+              </div>
+
+              <div className="progress-track-wrap">
+                <div className="progress-bar-bg">
+                  <div
+                    className="progress-bar-fill"
+                    style={{ width: `${((sqlChapterIdx + 1) / SQL_CHAPTERS.length) * 100}%` }}
+                  />
+                </div>
+                <span style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', color: '#355070' }}>
+                  {sqlChapterIdx + 1} / {SQL_CHAPTERS.length} ({activeSqlChapter.numLabel} ·{' '}
+                  {sqlMasteredIds.length} Mastered)
+                </span>
+              </div>
+            </footer>
+          </div>
+        </>
       ) : (
         <>
           {/* Desktop Topic Selector Ribbon (Exact Same 11-Section UI) */}
