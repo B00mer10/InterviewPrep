@@ -614,14 +614,16 @@ print(top_items)`
 # --- READING FILES SAFELY ---
 df = pd.read_csv(
     "data.csv",
-    sep=",",
-    skiprows=0,
+    sep=",",                           # Or sep=";" for semicolon CSVs
+    skiprows=0,                        # Or skiprows=2 to skip messy header notes
     usecols=["name", "price", "quantity"],
     na_values=["NA", "missing", "-"],
     dtype={"price": float, "quantity": int}
 )
 df.head()
 df.info()
+
+# Custom delimiter CSV export: df.to_csv("semi.csv", sep=";", index=False)
 
 # Streaming huge CSVs in safe chunks
 for chunk in pd.read_csv("data.csv", chunksize=10000):
@@ -696,29 +698,43 @@ import numpy as np
 
 plt.style.use("ggplot")
 
-# 1. Real Analytics Example: Weekly Sales Trend + Save PNG Safely
-days  = np.arange(1, 8)
-sales = [120, 150, 170, 160, 180, 200, 220]
+# 1. Multiple Lines + Axis Limits, Ticks, Grid, Legend & Safe PNG Export
+days   = np.arange(1, 8)
+sales  = [120, 150, 170, 160, 180, 200, 220]
+sales2 = [100, 130, 145, 155, 170, 185, 210]
 
 plt.figure(figsize=(6, 4), dpi=100)
-plt.plot(days, sales, color="red", linewidth=2, linestyle="--", marker="o", label="Sales")
+plt.plot(days, sales,  color="red", linewidth=2, linestyle="--", marker="o", label="Product A")
+plt.plot(days, sales2, marker="s", label="Product B")
 plt.title("Weekly Sales Trend")
 plt.xlabel("Day")
 plt.ylabel("Revenue")
+plt.xlim(1, 7)
+plt.ylim(80, 240)
 plt.xticks([1, 2, 3, 4, 5, 6, 7])
+plt.yticks([100, 150, 200])
 plt.grid(True)
 plt.legend()
 plt.savefig("weekly_sales.png", bbox_inches="tight")  # MUST come BEFORE plt.show()!
 plt.show()
 
-# 2. Side-by-Side Subplots (Line + Bar + Histogram/Boxplot)
+# 2. Side-by-Side Subplots + Scatter, Horizontal Bar, Histogram, Boxplot & Pie
 categories = ["A", "B", "C"]
 values     = [20, 35, 30]
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-axes[0].plot(days, sales, marker="o")
-axes[0].set_title("Trend")
-axes[1].bar(categories, values)
-axes[1].set_title("Category Share")
+axes[0].scatter([1, 2, 3, 4], [10, 20, 15, 25], s=100, c="green", alpha=0.7)
+axes[0].set_title("Scatter Plot")
+axes[1].barh(categories, values)
+axes[1].set_title("Horizontal Bar")
+plt.show()
+
+# 3. Distribution (Histogram), Outliers (Boxplot) & Pie Chart
+dist_data = np.random.randn(1000)
+plt.hist(dist_data, bins=30, edgecolor="black")
+plt.show()
+plt.boxplot(dist_data)
+plt.show()
+plt.pie([40, 35, 25], labels=["A", "B", "C"], autopct="%1.1f%%")
 plt.show()`
       }
     ]
@@ -849,6 +865,7 @@ import seaborn as sns
 
 # 1. Load & Initial Inspection
 df = pd.read_csv("gurgaon_real_estate.csv")
+print(df.head())
 print("Shape:", df.shape)
 df.info()
 
