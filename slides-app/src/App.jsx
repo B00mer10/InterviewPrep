@@ -5,6 +5,8 @@ import { TopicModal } from './components/TopicModal.jsx';
 import { PodcastBar } from './components/PodcastBar.jsx';
 import { LoadingScreen } from './components/LoadingScreen.jsx';
 import { HrUnlockModal } from './components/HrUnlockModal.jsx';
+import { OracleSqlStudio } from './components/OracleSqlStudio.jsx';
+import { SQL_CHAPTERS } from './data/sqlChaptersData.js';
 import { unlockHrPayload } from './utils/hrVault.js';
 import {
   getBestNaturalVoice,
@@ -32,12 +34,18 @@ function restoreHrFromSession(hrVault) {
 export default function App() {
   const { topics: publicTopics, questions: publicQuestions, hrVault } = deckData;
   const initParams = new URLSearchParams(window.location.search);
+  const initMode = initParams.get('mode') === 'sql' ? 'sql' : 'interview';
+  const initChapter = initParams.get('chapter') || '00';
   const initTopic = initParams.get('topic') || 'all';
   const initQ = Number(initParams.get('q') || 0);
 
+  const [activeMode, setActiveMode] = useState(initMode);
+  const [selectedSqlChapter, setSelectedSqlChapter] = useState(() =>
+    SQL_CHAPTERS.some((c) => c.id === initChapter) ? initChapter : '00'
+  );
   const [hrQuestions, setHrQuestions] = useState(() => restoreHrFromSession(hrVault));
   const [hrUnlockOpen, setHrUnlockOpen] = useState(
-    () => initTopic === '01' && !restoreHrFromSession(hrVault)
+    () => initMode === 'interview' && initTopic === '01' && !restoreHrFromSession(hrVault)
   );
 
   const topics = useMemo(
@@ -496,6 +504,19 @@ export default function App() {
     setSleepMinutesLeft(mins > 0 ? mins : null);
   }, []);
 
+  const handleToggleFullscreenOrSwitch = useCallback(
+    (nextMode) => {
+      if (nextMode === activeMode) return;
+      clearSpeechTimers();
+      resumeSentenceIdxRef.current = 0;
+      setIsSpeaking(false);
+      setSpeakingPart(null);
+      if (podcastActive) setPodcastPaused(true);
+      setActiveMode(nextMode);
+    },
+    [activeMode, clearSpeechTimers, podcastActive]
+  );
+
   const toggleFullscreen = useCallback(() => {
     const el = stageShellRef.current;
     if (!el) return;
@@ -514,15 +535,23 @@ export default function App() {
   }, [selectedTopic]);
 
   useEffect(() => {
-    if (!currentQuestion) return;
     const p = new URLSearchParams(window.location.search);
-    p.set('topic', selectedTopic);
-    p.set('q', String(currentQuestion.num));
+    p.set('mode', activeMode);
+    if (activeMode === 'sql') {
+      p.set('chapter', selectedSqlChapter);
+      p.delete('topic');
+      p.delete('q');
+    } else if (currentQuestion) {
+      p.set('topic', selectedTopic);
+      p.set('q', String(currentQuestion.num));
+      p.delete('chapter');
+    }
     window.history.replaceState(null, '', `?${p.toString()}`);
-  }, [selectedTopic, currentQuestion]);
+  }, [activeMode, selectedSqlChapter, selectedTopic, currentQuestion]);
 
   useEffect(() => {
     function onKey(e) {
+      if (activeMode !== 'interview') return;
       if (hrUnlockOpen) return;
       if (modalOpen) {
         if (e.key === 'Escape') setModalOpen(false);
@@ -544,7 +573,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goNext, goPrev, replay, modalOpen, hrUnlockOpen]);
+  }, [activeMode, goNext, goPrev, replay, modalOpen, hrUnlockOpen]);
 
   const handleTouchStart = useCallback((e) => {
     if (e.target.closest('.sumi-term-code, .topic-strip')) {
@@ -581,56 +610,105 @@ export default function App() {
       {/* Top Studio Ribbon */}
       <header className="top-bar">
         <div className="brand-wrap">
-          <div className="brand-seal" title="Washi Deck">問</div>
+          <div className="brand-seal" title="Washi Deck">
+            {activeMode === 'sql' ? '鍵' : '問'}
+          </div>
           <div className="brand-text">
             <div className="brand-title">Data Analytics Interview · Washi Slide Deck</div>
             <div className="brand-sub">
               <strong>Made by Girish Sabale</strong> ·{' '}
-              {selectedTopic === 'all'
-                ? `All Topics (${questions.length} Questions)`
-                : `${topicInfo?.id} ${topicInfo?.fullTitle} (${visibleSlides.length} Questions)`}
+              {activeMode === 'sql'
+                ? 'Oracle SQL 4-Table Lab (12 Chapters · 00–12)'
+                : selectedTopic === 'all'
+                  ? `All Topics (${questions.length} Questions)`
+                  : `${topicInfo?.id} ${topicInfo?.fullTitle} (${visibleSlides.length} Questions)`}
             </div>
           </div>
         </div>
 
+        {/* One Button for All 11 Sections + Dedicated 12-Chapter SQL Lab Button */}
+        <div className="studio-mode-switch" role="tablist" aria-label="Study Mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'interview'}
+            className={`mode-switch-btn ${activeMode === 'interview' ? 'active' : ''}`}
+            onClick={() => handleToggleFullscreenOrSwitch('interview')}
+          >
+            <span>📚 11 Sections</span>
+            <span className="mode-pill-tag">{topics.length + (!hrQuestions && hrVault?.topic ? 1 : 0)}</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'sql'}
+            className={`mode-switch-btn is-sql ${activeMode === 'sql' ? 'active' : ''}`}
+            onClick={() => handleToggleFullscreenOrSwitch('sql')}
+          >
+            <span>🗄️ SQL · 12 Chapters</span>
+            <span className="mode-pill-tag">Lab</span>
+          </button>
+        </div>
+
         <div className="header-actions">
-          <button type="button" className="w-btn" onClick={() => setModalOpen(true)}>
-            ☰ Browse <span className="hide-xs">/ Search</span> ({questions.length})
-          </button>
+          {activeMode === 'interview' ? (
+            <>
+              <button type="button" className="w-btn" onClick={() => setModalOpen(true)}>
+                ☰ Browse <span className="hide-xs">/ Search</span> ({questions.length})
+              </button>
 
-          {hrQuestions && (
-            <button
-              type="button"
-              className="w-btn"
-              onClick={handleLockHr}
-              title="Re-lock private HR Round answers"
-            >
-              🔒 Lock HR
+              {hrQuestions && (
+                <button
+                  type="button"
+                  className="w-btn"
+                  onClick={handleLockHr}
+                  title="Re-lock private HR Round answers"
+                >
+                  🔒 Lock HR
+                </button>
+              )}
+
+              {isSpeechSupported() && (
+                <button
+                  type="button"
+                  className={`w-btn podcast-toggle-btn ${podcastActive ? 'active' : ''}`}
+                  onClick={togglePodcastMode}
+                  title="Read all questions in this section sequentially like a soothing podcast"
+                >
+                  🎙 {podcastActive ? 'Podcast On' : 'Podcast'}
+                </button>
+              )}
+
+              <button type="button" className="w-btn w-btn-vermilion" onClick={replay} title="Shortcut: R">
+                ↻ Replay
+              </button>
+              <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
+                ⛶ Fullscreen
+              </button>
+            </>
+          ) : (
+            <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
+              ⛶ Fullscreen
             </button>
           )}
-
-          {isSpeechSupported() && (
-            <button
-              type="button"
-              className={`w-btn podcast-toggle-btn ${podcastActive ? 'active' : ''}`}
-              onClick={togglePodcastMode}
-              title="Read all questions in this section sequentially like a soothing podcast"
-            >
-              🎙 {podcastActive ? 'Podcast On' : 'Podcast'}
-            </button>
-          )}
-
-          <button type="button" className="w-btn w-btn-vermilion" onClick={replay} title="Shortcut: R">
-            ↻ Replay
-          </button>
-          <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
-            ⛶ Fullscreen
-          </button>
         </div>
       </header>
 
-      {/* Desktop Topic Selector Ribbon */}
-      <nav ref={topicStripRef} className="topic-strip" aria-label="Select Topic">
+      {activeMode === 'sql' ? (
+        <OracleSqlStudio
+          chapterId={selectedSqlChapter}
+          onSelectChapter={setSelectedSqlChapter}
+          voices={voices}
+          selectedVoice={selectedVoice}
+          playbackRate={playbackRate}
+          onSelectVoice={handleSelectVoice}
+          onChangeRate={handleChangeRate}
+        />
+      ) : (
+        <>
+          {/* Desktop Topic Selector Ribbon (Exact Same 11-Section UI) */}
+          <nav ref={topicStripRef} className="topic-strip" aria-label="Select Topic">
         <button
           type="button"
           className={`topic-pill ${selectedTopic === 'all' ? 'active' : ''}`}
@@ -823,6 +901,8 @@ export default function App() {
         onClose={() => setHrUnlockOpen(false)}
         onAttemptUnlock={handleAttemptUnlockHr}
       />
+        </>
+      )}
       </div>
     </>
   );
