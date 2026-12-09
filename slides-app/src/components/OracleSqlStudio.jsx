@@ -6,6 +6,69 @@ import { formatVoiceLabel, isSpeechSupported, speakQuestionSlide, stopSpeaking }
 
 const SQL_PROGRESS_KEY = 'washi_sql_mastered_chapters_v1';
 
+const SQL_KW_RE =
+  /\b(CREATE|USER|IDENTIFIED|TABLESPACE|QUOTA|UNLIMITED|ALTER|SESSION|CONTAINER|GRANT|CONNECT|RESOURCE|TABLE|CONSTRAINT|PRIMARY|KEY|FOREIGN|REFERENCES|UNIQUE|NOT|NULL|CHECK|DEFAULT|ON|DELETE|SET|CASCADE|SELECT|FROM|WHERE|AND|OR|IN|BETWEEN|LIKE|IS|ORDER|BY|ASC|DESC|NULLS|LAST|FIRST|DISTINCT|FETCH|NEXT|ROWS|ONLY|OFFSET|PERCENT|INSERT|INTO|VALUES|UPDATE|TRUNCATE|DROP|ADD|MODIFY|RENAME|COLUMN|TO|FLASHBACK|BEFORE|PURGE|GROUP|HAVING|ROLLUP|CUBE|INNER|LEFT|RIGHT|FULL|OUTER|JOIN|CROSS|UNION|ALL|INTERSECT|MINUS|EXISTS|ANY|WITH|AS|OVER|PARTITION|CASE|WHEN|THEN|ELSE|END|MERGE|USING|MATCHED|COMMIT|ROLLBACK|SAVEPOINT|REVOKE|VIEW|SYNONYM|SEQUENCE|START|INCREMENT|MAXVALUE|INDEX|EXPLAIN|PLAN|FOR|DESC|SHOW|RECYCLEBIN|NOVALIDATE|DISABLE|ENABLE)\b/g;
+
+function renderSqlLine(line, lineKey) {
+  if (!line) return ' ';
+  const commentIdx = line.indexOf('--');
+  const main = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
+  const comment = commentIdx >= 0 ? line.slice(commentIdx) : '';
+
+  const strTokens = [];
+  const withPlaceholders = main.replace(/'([^']*)'/g, (m) => {
+    const idx = strTokens.push(m) - 1;
+    return `\u0000S${idx}\u0000`;
+  });
+
+  const parts = [];
+  const tokenRe = /(\u0000S\d+\u0000)/g;
+  let last = 0;
+  let match;
+  let k = 0;
+
+  const pushHighlightedKeywords = (chunk) => {
+    let kLast = 0;
+    let km;
+    SQL_KW_RE.lastIndex = 0;
+    while ((km = SQL_KW_RE.exec(chunk)) !== null) {
+      if (km.index > kLast) parts.push(chunk.slice(kLast, km.index));
+      parts.push(
+        <span key={`${lineKey}-kw-${k++}`} className="sql-hl-kw">
+          {km[0]}
+        </span>
+      );
+      kLast = SQL_KW_RE.lastIndex;
+    }
+    if (kLast < chunk.length) parts.push(chunk.slice(kLast));
+  };
+
+  while ((match = tokenRe.exec(withPlaceholders)) !== null) {
+    if (match.index > last) {
+      pushHighlightedKeywords(withPlaceholders.slice(last, match.index));
+    }
+    const idx = Number(match[0].slice(2, -1));
+    parts.push(
+      <span key={`${lineKey}-str-${k++}`} className="sql-hl-str">
+        {strTokens[idx]}
+      </span>
+    );
+    last = tokenRe.lastIndex;
+  }
+  if (last < withPlaceholders.length) {
+    pushHighlightedKeywords(withPlaceholders.slice(last));
+  }
+
+  if (comment) {
+    parts.push(
+      <span key={`${lineKey}-cmt`} className="sql-hl-cmt">
+        {comment}
+      </span>
+    );
+  }
+  return parts;
+}
+
 function loadMastered() {
   try {
     const raw = window.localStorage.getItem(SQL_PROGRESS_KEY);
@@ -166,10 +229,13 @@ export function OracleSqlStudio({
 
         {/* Main Active Chapter Workspace: Theory Concepts + Proper Queries */}
         <main className="sql-chapter-main" key={chapter.id}>
-          <div className="sql-ch-hero" style={{ borderLeftColor: chapter.accent }}>
+          <div className="sql-ch-hero" style={{ '--ch-accent': chapter.accent }}>
+            <div className="sql-ch-watermark" aria-hidden="true">
+              {chapter.seal}
+            </div>
             <div className="sql-ch-hero-top">
               <span className="cat-pill" style={{ background: chapter.accent }}>
-                {chapter.numLabel} · 4-Table Schema
+                {chapter.numLabel} · 4-Table Company Schema
               </span>
 
               <div className="sql-ch-hero-actions">
@@ -236,9 +302,14 @@ export function OracleSqlStudio({
 
           {/* Clear, Roomy Theory & Concept Cards */}
           <div className="sql-concepts-grid">
-            {chapter.concepts.map((group) => (
+            {chapter.concepts.map((group, gIdx) => (
               <section key={group.heading} className="sql-concept-card">
-                <h2 className="sql-concept-heading">{group.heading}</h2>
+                <div className="sql-concept-header-bar">
+                  <span className="sql-concept-idx" style={{ background: chapter.accent }}>
+                    {String(gIdx + 1).padStart(2, '0')}
+                  </span>
+                  <h2 className="sql-concept-heading">{group.heading}</h2>
+                </div>
                 <ul className="sql-concept-list">
                   {group.items.map((item, idx) => (
                     <li key={idx}>
@@ -310,13 +381,13 @@ export function OracleSqlStudio({
                       </button>
                     </div>
 
-                    <div className="sumi-term-code" style={{ padding: '10px 12px', fontSize: 12.5, lineHeight: 1.48 }}>
+                    <div className="sumi-term-code" style={{ padding: '12px 14px', fontSize: 12.6, lineHeight: 1.52 }}>
                       {codeLines.map((line, lineIdx) => (
                         <div key={lineIdx} className="code-line">
-                          <span style={{ color: '#64748b', marginRight: 10, userSelect: 'none' }}>
-                            {lineIdx + 1}
+                          <span style={{ color: '#475569', marginRight: 12, userSelect: 'none' }}>
+                            {String(lineIdx + 1).padStart(2, ' ')}
                           </span>
-                          <span>{line || ' '}</span>
+                          <span>{renderSqlLine(line, `l-${labIdx}-${lineIdx}`)}</span>
                         </div>
                       ))}
                     </div>

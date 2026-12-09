@@ -5,6 +5,11 @@ export function SqlSchemaExplorer({ open, onToggle }) {
   const [activeTab, setActiveTab] = useState('EMP');
   const table = SCHEMA_TABLES.find((t) => t.name === activeTab) || SCHEMA_TABLES[0];
 
+  const handleQuickPick = (tblName) => {
+    setActiveTab(tblName);
+    if (!open) onToggle();
+  };
+
   return (
     <div className="sql-schema-shell">
       <div className="sql-schema-bar">
@@ -13,32 +18,30 @@ export function SqlSchemaExplorer({ open, onToggle }) {
           className={`w-btn sql-schema-toggle-btn ${open ? 'w-btn-primary' : ''}`}
           onClick={onToggle}
         >
-          {open ? '▾ Hide 4-Table Schema' : '▸ 4-Table Schema Data'}
+          {open ? '▾ Hide 4-Table Schema' : '▸ 4-Table Schema Reference'}
         </button>
-        <span className="sql-schema-hint">
-          DEPT · PROJECTS · EMP · PROJECT_BILLING
-        </span>
+
+        <div className="sql-schema-quick-pills">
+          {SCHEMA_TABLES.map((t) => (
+            <button
+              key={t.name}
+              type="button"
+              className={`sql-mini-tbl-pill ${open && activeTab === t.name ? 'active' : ''}`}
+              style={{ '--tbl-accent': t.accent }}
+              onClick={() => handleQuickPick(t.name)}
+              title={`Inspect ${t.name} (${t.rows.length} rows)`}
+            >
+              <span>{t.name}</span>
+              <span className="sql-mini-count">{t.rows.length}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {open && (
         <div className="sql-schema-drawer">
-          <div className="sql-schema-tabs">
-            {SCHEMA_TABLES.map((t) => (
-              <button
-                key={t.name}
-                type="button"
-                className={`sql-schema-tab ${activeTab === t.name ? 'active' : ''}`}
-                style={{ '--tbl-accent': t.accent }}
-                onClick={() => setActiveTab(t.name)}
-              >
-                <span>{t.name}</span>
-                <span className="sql-schema-badge">{t.rows.length} rows</span>
-              </button>
-            ))}
-          </div>
-
           <div className="sql-schema-meta">
-            <strong style={{ color: table.accent }}>{table.role}:</strong> {table.note}
+            <strong style={{ color: table.accent }}>{table.name} · {table.role}:</strong> {table.note}
           </div>
 
           <div className="sql-schema-cols">
