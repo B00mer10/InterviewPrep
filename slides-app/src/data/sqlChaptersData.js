@@ -53,20 +53,22 @@ export const SCHEMA_TABLES = [
       { name: 'MGR', type: 'NUMBER(4)', badge: 'Self-FK → EMP' },
       { name: 'SAL', type: 'NUMBER(8,2)', badge: 'CHK >=10000' },
       { name: 'BONUS', type: 'NUMBER(7,2)', badge: 'NULLABLE' },
+      { name: 'HIREDATE', type: 'DATE', badge: 'DEF SYSDATE · NOT NULL' },
       { name: 'DEPTNO', type: 'NUMBER(2)', badge: 'FK → DEPT (SET NULL)' },
-      { name: 'PROJID', type: 'NUMBER(4)', badge: 'FK → PROJ (SET NULL)' }
+      { name: 'PROJID', type: 'NUMBER(4)', badge: 'FK → PROJ (SET NULL)' },
+      { name: 'EMAILID', type: 'VARCHAR2(45)', badge: 'UQ · CHK @' }
     ],
     rows: [
-      [100, 'KING', 'M', 'PRESIDENT', 'NULL', 120000, 'NULL', 10, 100],
-      [101, 'CHETAN', 'M', 'MANAGER', 100, 75000, 5000, 20, 101],
-      [102, 'PRIYA', 'F', 'MANAGER', 100, 68000, 4000, 30, 102],
-      [103, 'ROHIT', 'M', 'DATA ANA', 101, 55000, 3000, 20, 101],
-      [104, 'MEENA', 'F', 'DATA ANA', 101, 45000, 'NULL', 20, 100],
-      [105, 'VIJAY', 'M', 'DEVELOPER', 101, 82000, 6000, 20, 102],
-      [106, 'SATISH', 'M', 'SALESMAN', 102, 45000, 2500, 30, 102],
-      [107, 'ANANYA', 'F', 'CLERK', 100, 24000, 'NULL', 10, 100],
-      [108, 'RAHUL', 'M', 'SALESMAN', 102, 32000, 1500, 30, 'NULL'],
-      [109, 'KAVYA', 'F', 'CONSULTANT', 'NULL', 30000, 'NULL', 'NULL', 'NULL']
+      [100, 'KING', 'M', 'PRESIDENT', 'NULL', 120000, 'NULL', '2020-02-29', 10, 100, 'king@corp.com'],
+      [101, 'CHETAN', 'M', 'MANAGER', 100, 75000, 5000, '2021-06-15', 20, 101, 'chetan@corp.com'],
+      [102, 'PRIYA', 'F', 'MANAGER', 100, 68000, 4000, '2022-04-10', 30, 102, 'priya@corp.com'],
+      [103, 'ROHIT', 'M', 'DATA ANA', 101, 55000, 3000, '2023-01-22', 20, 101, 'rohit@corp.com'],
+      [104, 'MEENA', 'F', 'DATA ANA', 101, 45000, 'NULL', '2024-03-17', 20, 100, 'meena@corp.com'],
+      [105, 'VIJAY', 'M', 'DEVELOPER', 101, 82000, 6000, '2022-11-05', 20, 102, 'vijay@corp.com'],
+      [106, 'SATISH', 'M', 'SALESMAN', 102, 45000, 2500, '2024-07-08', 30, 102, 'satish@corp.com'],
+      [107, 'ANANYA', 'F', 'CLERK', 100, 24000, 'NULL', '2025-05-12', 10, 100, 'ananya@corp.com'],
+      [108, 'RAHUL', 'M', 'SALESMAN', 102, 32000, 1500, '2025-09-20', 30, 'NULL', 'rahul@corp.com'],
+      [109, 'KAVYA', 'F', 'CONSULTANT', 'NULL', 30000, 'NULL', '2026-01-11', 'NULL', 'NULL', 'kavya@corp.com']
     ]
   },
   {
