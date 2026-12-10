@@ -1,5 +1,5 @@
-// Complete 12-Chapter Excel Mastery & Visual Charts Guide (Ch 01–12)
-// Covers all 6 PDF Cheat-Sheet Pages + Interactive Washi Chart Slides for Every Excel Graph Type
+// Complete 3-Chapter All-In-One Excel Mastery & Visual Charts Guide (Ch 01–03)
+// Ch 01: All Formulas (Complete 6-Page PDF) | Ch 02: All Shortcuts | Ch 03: All Graphs + 19 Washi Visual Slides
 
 export const EXCEL_FAMILIES = [
   {
@@ -98,914 +98,421 @@ export const EXCEL_CHAPTERS = [
   {
     id: '01',
     numLabel: 'Ch 01',
-    seal: '基',
-    shortTitle: 'Formulas, Refs & Info',
-    fullTitle: '1. Formula Foundations, Cell Locking (F4) & Info Checks',
-    tagline: 'Relative vs absolute references ($A$1), info functions (CELL/TYPE/ISFORMULA) & locale commas',
+    seal: '式',
+    shortTitle: 'All Formulas (PDF)',
+    fullTitle: '1. Complete Excel Formulas, Patterns & Error Index (All 6 PDF Pages)',
+    tagline: 'Every formula family, reference rule ($A$1 / F4), lookup, dynamic array, math/stats, dates/finance & 12 patterns in one chapter',
     accent: '#355070',
     voiceSummary:
-      'Every Excel formula begins with an equals sign. Pressing F4 cycles cell references through four modes: relative A1, locked row and column dollar-A dollar-1, locked column only dollar-A 1, and locked row only A dollar-1. When auditing unfamiliar sheets, CELL, TYPE, and ISFORMULA tell you what is inside a cell before you edit.',
+      'This single master chapter packs every formula from your 6-page Excel Cheat Sheet. Start formulas with equals and press F4 to lock dollar-A dollar-1. Clean text with TRIM, CLEAN, and TEXTBEFORE. Guard lookups with IFNA instead of hiding bugs with IFERROR. Default to XLOOKUP or two-way INDEX MATCH. Filter live with SORT around FILTER. Use SUMIFS with sum range first, SUBTOTAL 109 on filtered tables, NETWORKDAYS for workdays, and watch the 6 error codes.',
     concepts: [
       {
-        heading: 'Formula Basics & The F4 Reference Lock Rule',
+        heading: '1. Foundations, F4 Locking, Text (23) & Logic / Errors (16 + 6)',
         items: [
-          '**Always Start with `=`:** Every calculation begins with `=` (e.g., `=SUM(A2:A20)`).',
-          '**Relative (`A1`):** Moves both row and column when copied/dragged across cells.',
-          '**Absolute (`$A$1`):** Locks **both** column and row—essential for tax rates, lookup tables & targets.',
-          '**Mixed (`$A1` vs `A$1`):** `$A1` locks only column A while rows move; `A$1` locks only row 1 while columns move. **Press `F4` repeatedly** to cycle all 4!',
-          '**Regional Locale Trap:** US/India Excel uses `,` (`=SUM(A1,A2)`); many European locales use `;` (`=SUM(A1;A2)`).'
+          '**Formula & Reference Basics:** Start with `=`. Press **`F4`** to cycle `A1` (Relative) → `$A$1` (Absolute) → `A$1` (Row Lock) → `$A1` (Col Lock). Locale note: `,` vs `;` (`SUM(A1;A2)`). Criteria operators use `&` (`">"&E2`) and wildcards (`*`, `?`, `~`). Audit cells with `CELL`, `TYPE`, `ISFORMULA`.',
+          '**All 23 Text Cleaners:** `LEFT`, `RIGHT`, `MID`, `LEN`, `FIND` (case-sensitive) vs `SEARCH` (case-insensitive), `TRIM`, `CLEAN`, `UPPER`/`LOWER`/`PROPER`, `CONCAT`/`CONCATENATE`/`&`, `TEXTJOIN(", ", TRUE, ...)`, `TEXT` vs `VALUE`, `SUBSTITUTE` vs `REPLACE`, `EXACT`, `CHAR`, `UNICHAR`, `REPT`, `TEXTBEFORE`, `TEXTAFTER`, `TEXTSPLIT`.',
+          '**All 16 Logic & 6 Error Codes:** `IF`, `IFS(..., TRUE, "Other")`, `SWITCH`, `AND`/`OR`/`NOT`/`XOR`, `IFERROR` vs `IFNA`, `ISBLANK`, `ISNUMBER`, `ISTEXT`, `ISERROR`, `ISERR` (skips `#N/A`), `NA()`, `ERROR.TYPE`. Fix **`#N/A`** (missing), **`#VALUE!`** (type), **`#REF!`** (deleted ref), **`#DIV/0!`** (/0), **`#NAME?`** (typo/version), **`#SPILL!`** (blocked array).'
         ]
       },
       {
-        heading: 'Cell Auditing & Criteria Formatting Rules',
+        heading: '2. All 13 Lookups & All 24 Dynamic Arrays (PDF Page 2)',
         items: [
-          '**`CELL("address", A2)` & `TYPE(A2)`:** Inspect exact cell location/format info or numeric type code (`1`=number, `2`=text, `16`=error).',
-          '**`ISFORMULA(A2)`:** Returns `TRUE` if `A2` holds a live formula vs a hardcoded value—crucial when auditing broken workbooks.',
-          '**Joining Criteria & Operators:** Always quote text (`"East"`) and join comparison operators + cells with `&` (`">"&E2`).'
+          '**Modern & Classic Lookups:** **`XLOOKUP(E2, A:A, C:C, "Not found")`** (exact default, left/right + fallback) & **`XMATCH`**. **`VLOOKUP(E2, A:D, 3, FALSE)`** exact vs `TRUE` **only on sorted ascending tiers**! `HLOOKUP`, legacy `LOOKUP`, **`INDEX/MATCH`** (left lookup & 2-way grid intersection), `CHOOSE`, `ADDRESS`, `ROW`/`COLUMN`/`ROWS`/`COLUMNS`, volatile `INDIRECT`/`OFFSET`, and `GETPIVOTDATA`.',
+          '**Dynamic Array Reporting:** `FILTER`, `SORT`, `SORTBY`, `UNIQUE`, `SEQUENCE`, `RANDARRAY`, `TAKE`, `DROP`, `CHOOSECOLS`, `CHOOSEROWS`, `VSTACK`, `HSTACK`, `TOCOL`, `TOROW`, `WRAPROWS`, `WRAPCOLS`, `EXPAND`.',
+          '**Functional Excel (`LET` / `LAMBDA`):** `LET(x, A2*B2, x+10)` names steps; `LAMBDA(x, x*2)(5)` builds custom functions; pair with `MAP`, `BYROW`, `BYCOL`, `REDUCE` (final sum) and `SCAN` (running total!).'
+        ]
+      },
+      {
+        heading: '3. All 47 Math, Rounding, Counting & Statistical Functions (PDF Page 3)',
+        items: [
+          '**Math, Rounding & Visible Sums:** `SUM`, `PRODUCT`, `SUMPRODUCT`, `ABS`, `SIGN`, **`INT(-2.3) = -3` vs `TRUNC(-2.3) = -2`**, `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `MROUND`, `CEILING.MATH`, `FLOOR.MATH`, `MOD`, `QUOTIENT`, `POWER`, `SQRT`, `PI()`, `RAND`, `RANDBETWEEN`, `AGGREGATE(9,6,...)`, **`SUBTOTAL(9 vs 109, ...)`** (9 skips filtered rows; 109 skips manually hidden rows too).',
+          '**Counting & Conditional KPIs:** `COUNT` (numbers) / `COUNTA` (non-empty) / `COUNTBLANK`, `COUNTIF`, `COUNTIFS` (flag duplicates `COUNTIF(A:A,A2)>1`), `AVERAGE`/`AVERAGEIF`/`AVERAGEIFS`, `SUMIF` vs **`SUMIFS`** (**sum_range goes FIRST** + align ranges!), `MAX`/`MIN`/`MAXIFS`/`MINIFS`.',
+          '**Ranking, Spread & Distribution:** `LARGE`, `SMALL`, `RANK.EQ`, `MEDIAN`, `MODE.SNGL`, `STDEV.S` (sample) vs `STDEV.P` (pop), `CORREL`, `PERCENTILE.INC`, `QUARTILE.INC`, `FREQUENCY`.'
+        ]
+      },
+      {
+        heading: '4. All 33 Dates, Time, Finance & Database Functions (PDF Page 4)',
+        items: [
+          '**Dates, Shifts & Workdays:** `DATE`, `YEAR`, `MONTH`, `DAY`, `TODAY()`, `NOW()`, `DAYS`, `DATEDIF(start,end,"y")`, `EDATE`, `EOMONTH(A2,0)`, `TIME`, `HOUR`, `MINUTE`, `SECOND`, `WEEKDAY(A2,2)` (Mon=1), `WEEKNUM`, `ISOWEEKNUM`, **`NETWORKDAYS(.INTL)`** & **`WORKDAY(.INTL)`**.',
+          '**Finance (`PMT`–`XIRR`) & Database (`D*`):** Match rate & period units (`6%/12`, `5*12`) for `PMT`, `PV`, `FV`, `RATE`, `NPER`. Add initial `t=0` investment **outside** `NPV(...) + B1`; use **`XNPV`/`XIRR`** for real irregular dates. Classic DB queries (`DCOUNT`, `DCOUNTA`, `DSUM`, `DAVERAGE`, `DGET`) take a database table + criteria block.'
         ]
       }
     ],
     comparisonTable: {
-      title: 'Cell Reference Modes (Press F4 to Cycle)',
-      headers: ['Syntax', 'Name', 'Column Behavior', 'Row Behavior'],
+      title: 'All 12 Production Formula Patterns & 6 Error Fixes (PDF Page 5)',
+      headers: ['Task / Error', 'Production Formula / Cause', 'Pro Rule / Quick Fix'],
       rows: [
-        ['A1', 'Relative', 'Changes horizontally', 'Changes vertically'],
-        ['$A$1', 'Absolute (Full Lock)', 'Locked to A', 'Locked to 1'],
-        ['$A1', 'Mixed (Col Lock)', 'Locked to A', 'Changes vertically'],
-        ['A$1', 'Mixed (Row Lock)', 'Changes horizontally', 'Locked to 1']
+        ['1–3. Fallback / Left / 2D Lookup', '=XLOOKUP(E2,A:A,C:C,"Not found") | INDEX/MATCH', 'Use XLOOKUP by default; 2-way INDEX/MATCH for grid lookup'],
+        ['4–6. Tier / 2-Cond Sum / Duplicates', '=VLOOKUP(...,TRUE) | SUMIFS(D:D,...) | COUNTIF>1', 'Sort tiers ascending for TRUE; align SUMIFS range sizes'],
+        ['7–9. Join / Email / Live Sort+Filter', '=TRIM(A2&" "&B2) | TEXTBEFORE(A2,"@") | SORT(FILTER(...))', 'TEXTBEFORE grabs email name; SORT(FILTER) updates live'],
+        ['10–12. Visible Sum / Safe Div / Month', '=SUBTOTAL(9,D2:D100) | IFERROR(A2/B2,0) | TEXT(A2,"mmm")', 'TEXT() outputs label text, not a sortable Excel date!'],
+        ['#N/A / #VALUE! / #REF! / #DIV/0!', 'Missing key / wrong type / deleted cell / zero div', 'Trim spaces, wrap IFNA, or guard denominator with IF(=0)'],
+        ['#NAME? / #SPILL!', 'Typo / unsupported Excel version / blocked spill range', 'Check spelling & keep cells clear below/right of dynamic array']
       ]
     },
     labs: [
       {
-        title: 'Reference Locking ($A$1, $A1, A$1) & Cell Auditing Formulas',
-        note: 'Copy formula examples directly into your formula bar (F4 toggles lock mode).',
-        code: `# 1. Relative vs Absolute & Mixed Reference Patterns
-=SUM(A2:A20)                  # Relative range sum
-=B2 * $G$1                    # Multiply every row by locked GST tax rate in G1
-=$B2 * C$1                    # Multiplication matrix: lock Col B and Row 1!
+        title: 'Sheet 1 — Text, Logic, Lookups & Dynamic Arrays (PDF Pages 1–2 & 5)',
+        note: 'Every text, logical, error, lookup, and dynamic array formula ready to copy into Excel.',
+        code: `# --- TEXT & BASICS ---
+=SUM(A2:A20)  |  =B2 * $G$1  |  =$B2 * C$1
+=LEFT(A2,3)   |  =RIGHT(A2,4) | =MID(A2,2,5) | =LEN(A2)
+=FIND("-",A2) |  =SEARCH("abc",A2) | =EXACT(A2,B2)
+=TRIM(CLEAN(A2)) | =UPPER(A2) | =LOWER(A2) | =PROPER(A2)
+=CONCAT(A2," ",B2) | =CONCATENATE(A2," ",B2) | =TEXTJOIN(", ",TRUE,A2:A10)
+=TEXT(B2,"dd-mmm-yyyy") | =VALUE(A2) | =SUBSTITUTE(A2,"-","/") | =REPLACE(A2,1,3,"ID")
+=CHAR(10) | =UNICHAR(9733) | =REPT("*",5)
+=TEXTBEFORE(A2,"@") | =TEXTAFTER(A2,"-") | =TEXTSPLIT(A2,",")
 
-# 2. Auditing Unknown Workbooks (Information Functions)
-=CELL("address", A2)          # Returns "$A$2"
-=TYPE(A2)                     # Returns 1 (Number), 2 (Text), 4 (Bool), 16 (Error)
-=ISFORMULA(A2)                # TRUE if cell contains formula, FALSE if hardcoded
+# --- LOGIC, INFO & ERRORS ---
+=IF(B2>=70,"Pass","Fail") | =IFS(B2>=90,"A",TRUE,"Other") | =SWITCH(A2,"N","North","S","South","Other")
+=AND(A2>0,B2="Yes") | =OR(A2="N",A2="S") | =NOT(A2="N") | =XOR(A2>0,B2>0)
+=IFERROR(A2/B2,0) | =IFNA(XLOOKUP(E2,A:A,C:C),"Missing")
+=ISBLANK(A2) | =ISNUMBER(A2) | =ISTEXT(A2) | =ISERROR(A2) | =ISERR(A2) | =NA() | =ERROR.TYPE(A2)
+=CELL("address",A2) | =TYPE(A2) | =ISFORMULA(A2)
 
-# 3. Criteria & Wildcard Operators with Cell References
-=COUNTIF(B:B, ">"&E2)         # Join comparison operator to cell E2 using &
-=COUNTIF(A:A, "North*")       # * any characters | ? single char | ~* literal star`
+# --- LOOKUPS & DYNAMIC ARRAYS ---
+=XLOOKUP(E2,A2:A100,C2:C100,"Not found") | =XMATCH(E2,A2:A100,0)
+=VLOOKUP(E2,A2:D100,3,FALSE) | =VLOOKUP(E2,$A$2:$B$10,2,TRUE) | =HLOOKUP("Q2",A1:M5,2,FALSE) | =LOOKUP(E2,A2:A10,B2:B10)
+=INDEX(A:A,MATCH(E2,B:B,0)) | =INDEX(B2:F10,MATCH(H2,A2:A10,0),MATCH(H3,B1:F1,0))
+=CHOOSE(2,"Low","Medium","High") | =ADDRESS(3,2) | =ROW(A5) | =COLUMN(C1) | =ROWS(A2:C10) | =COLUMNS(A2:C10)
+=INDIRECT("B"&E2) | =OFFSET(A1,1,2) | =GETPIVOTDATA("Sales",$A$3)
+=SORT(FILTER(A2:D100,D2:D100="East","No rows"),4,-1) | =SORTBY(A2:C100,C2:C100,-1) | =UNIQUE(A2:A100)
+=SEQUENCE(12,1,1,1) | =TAKE(A2:D100,10) | =DROP(A2:D100,1) | =CHOOSECOLS(A2:F20,1,3) | =CHOOSEROWS(A2:F20,1,3)
+=VSTACK(A2:C10,E2:G10) | =HSTACK(A2:A10,D2:D10) | =TOCOL(A2:C10) | =TOROW(A2:C10)
+=WRAPROWS(A2:A12,4) | =WRAPCOLS(A2:A12,4) | =EXPAND(A2:B5,6,4,"") | =RANDARRAY(5,2,1,100,TRUE)
+=LET(x,A2*B2,x+10) | =LAMBDA(x,x*2)(5) | =MAP(A2:A10,LAMBDA(x,x*2))
+=BYROW(A2:C10,LAMBDA(r,SUM(r))) | =BYCOL(A2:C10,LAMBDA(c,SUM(c)))
+=REDUCE(0,A2:A10,LAMBDA(a,v,a+v)) | =SCAN(0,A2:A10,LAMBDA(a,v,a+v))`
+      },
+      {
+        title: 'Sheet 2 — Math, Stats, Dates, Finance & Database (PDF Pages 3–4)',
+        note: 'Complete calculation, statistical, calendar, financial modeling, and database toolkit.',
+        code: `# --- MATH, ROUNDING & FILTERED TOTALS ---
+=SUM(B2:B100) | =PRODUCT(B2:B5) | =SUMPRODUCT(B2:B10,C2:C10)
+=ABS(-15) | =SIGN(A2) | =INT(-2.3) | =TRUNC(-2.3)
+=ROUND(B2,2) | =ROUNDUP(B2,0) | =ROUNDDOWN(B2,0) | =MROUND(47,5) | =CEILING.MATH(47,10) | =FLOOR.MATH(47,10)
+=MOD(17,5) | =QUOTIENT(17,5) | =POWER(3,2) | =SQRT(81) | =PI() | =RAND() | =RANDBETWEEN(1,6)
+=AGGREGATE(9,6,D2:D100) | =SUBTOTAL(9,D2:D100) | =SUBTOTAL(109,D2:D100)
+
+# --- COUNTING & STATISTICS ---
+=COUNT(A:A) | =COUNTA(A:A) | =COUNTBLANK(A:A)
+=COUNTIF(A:A,"East") | =COUNTIFS(A:A,"East",B:B,">=100") | =COUNTIF(A:A,A2)>1
+=AVERAGE(B:B) | =AVERAGEIF(A:A,"East",D:D) | =AVERAGEIFS(D:D,A:A,"East",B:B,">0")
+=SUMIF(A:A,"East",D:D) | =SUMIFS(D:D,A:A,"East",B:B,">0")
+=MAX(B:B) | =MIN(B:B) | =MAXIFS(D:D,A:A,"East") | =MINIFS(D:D,A:A,"East")
+=LARGE(B:B,2) | =SMALL(B:B,2) | =RANK.EQ(B2,B:B) | =MEDIAN(B:B) | =MODE.SNGL(B:B)
+=STDEV.S(B2:B100) | =STDEV.P(B2:B100) | =CORREL(B2:B100,C2:C100)
+=PERCENTILE.INC(B:B,0.9) | =QUARTILE.INC(B:B,3) | =FREQUENCY(B2:B100,E2:E6)
+
+# --- DATES, FINANCE & DATABASE ---
+=DATE(2026,10,22) | =YEAR(A2) | =MONTH(A2) | =DAY(A2) | =TODAY() | =NOW()
+=DAYS(B2,A2) | =DATEDIF(A2,B2,"y") | =EDATE(A2,3) | =EOMONTH(A2,0)
+=TIME(14,30,0) | =HOUR(A2) | =MINUTE(A2) | =SECOND(A2)
+=WEEKDAY(A2,2) | =WEEKNUM(A2,2) | =ISOWEEKNUM(A2)
+=NETWORKDAYS(A2,B2,$H$2:$H$10) | =NETWORKDAYS.INTL(A2,B2,7,$H$2:$H$10)
+=WORKDAY(A2,10,$H$2:$H$10) | =WORKDAY.INTL(A2,10,7,$H$2:$H$10)
+=PMT(6%/12,5*12,-50000) | =PV(6%/12,60,-1000) | =FV(6%/12,60,-1000) | =RATE(60,-1000,50000) | =NPER(6%/12,-1000,50000)
+=NPV(10%,B2:B6)+B1 | =XNPV(10%,B2:B6,A2:A6) | =IRR(B1:B6) | =XIRR(B1:B6,A1:A6)
+=DCOUNT(A1:D100,"Sales",F1:F2) | =DCOUNTA(A1:D100,"Name",F1:F2) | =DSUM(A1:D100,"Sales",F1:F2) | =DAVERAGE(A1:D100,"Sales",F1:F2) | =DGET(A1:D100,"Sales",F1:F2)`
       }
     ]
   },
   {
     id: '02',
     numLabel: 'Ch 02',
-    seal: '文',
-    shortTitle: 'Text Functions',
-    fullTitle: '2. All Excel Text Cleaning, Parsing & Splitting Functions',
-    tagline: 'From TRIM/CLEAN & FIND vs SEARCH to modern TEXTBEFORE, TEXTAFTER & TEXTSPLIT (PDF Page 1)',
+    seal: '鍵',
+    shortTitle: 'All Shortcuts',
+    fullTitle: '2. Essential Excel Keyboard Shortcuts (Complete Analyst Speed Guide)',
+    tagline: 'Work 3x faster with navigation, formula locking, visible-cells-only, tables, pivots & instant charts',
     accent: '#4F775A',
     voiceSummary:
-      'Messy imported CSVs are full of extra spaces, wrong capitalization, and numbers stored as text. Use TRIM and CLEAN first to remove extra spaces and hidden characters. Remember FIND is case-sensitive while SEARCH ignores case. Combine names cleanly with TEXTJOIN, flip numeric text back into real math numbers with VALUE, and use modern TEXTBEFORE, TEXTAFTER, and TEXTSPLIT to break emails or CSV tags apart cleanly.',
+      'Keyboard speed separates pro analysts from slow mouse clickers. Jump edges with Control plus Arrow and select tables with Control Shift Arrow. Press Alt equals for instant AutoSum, F4 to lock dollar references, Control tilde to inspect all formulas at once, and Alt semicolon to copy only visible filtered rows. Turn raw data into an Excel Table with Control T, toggle filters with Control Shift L, and insert a chart instantly with Alt F1.',
     concepts: [
       {
-        heading: 'Extracting, Locating & Cleaning Text',
+        heading: '1. Lightning Navigation & Smart Selection',
         items: [
-          '**`LEFT` / `RIGHT` / `MID`:** Extract slices from start (`=LEFT(A2,3)`), end (`=RIGHT(A2,4)`), or middle (`=MID(A2,2,5)`).',
-          '**`LEN` / `FIND` vs `SEARCH`:** `LEN(A2)` counts characters. **`FIND` is case-sensitive** (`"A"` ≠ `"a"`); **`SEARCH` is case-insensitive** and supports wildcards.',
-          '**`TRIM` / `CLEAN`:** `TRIM` removes extra leading/trailing/middle spaces; `CLEAN` strips non-printing control characters from web/ERP exports.',
-          '**`UPPER` / `LOWER` / `PROPER` & `EXACT`:** Change case (`PROPER` = Title Case); `EXACT(A2,B2)` checks equality **with** case sensitivity.'
+          '**Jump & Select Huge Columns:** `Ctrl + ↑/↓/←/→` jumps to the data edge; add **`Shift`** (`Ctrl + Shift + ↓`) to highlight the entire column down to the last non-blank row!',
+          '**Sheet Extremes & Whole Row/Col:** `Ctrl + Home` (jump to `A1`), `Ctrl + End` (last used cell), **`Ctrl + Space`** (select whole column), **`Shift + Space`** (select whole row), `Ctrl + A` (select current table).',
+          '**Pro Selection Trick (`Alt + ;` & `Ctrl + G`):** **`Alt + ;`** selects **ONLY visible cells** (stops you from accidentally copying hidden filtered rows!). Press `Ctrl + G` (`F5`) → *Special → Blanks* to select and fill all empty cells at once!'
         ]
       },
       {
-        heading: 'Joining, Replacing, Converting & Modern Splitting',
+        heading: '2. Formula Writing, Auditing & Instant Formatting',
         items: [
-          '**Joining Text:** `&` (`=A2&" "&B2`), `CONCAT(A2," ",B2)`, `CONCATENATE`, and **`TEXTJOIN(", ", TRUE, A2:A10)`** (best—lets you set a delimiter and skip blanks with `TRUE`!).',
-          '**`SUBSTITUTE` vs `REPLACE`:** `SUBSTITUTE(A2,"-","/")` swaps matching text; `REPLACE(A2,1,3,"ID")` swaps by numeric character position.',
-          '**`TEXT` vs `VALUE`:** `TEXT(B2,"dd-mmm-yyyy")` turns values into **formatted text labels**; `VALUE(A2)` turns numeric text (`"100"`) back into math numbers.',
-          '**`CHAR`/`UNICHAR`/`REPT` & Modern Splitters:** `CHAR(10)` adds a line break, `UNICHAR(9733)` inserts ★, `REPT("*",5)` repeats stars; **`TEXTBEFORE`**, **`TEXTAFTER`**, and **`TEXTSPLIT`** split strings effortlessly in Excel 365.'
+          '**Formula Superpowers:** **`F2`** edits the active cell; **`F4`** cycles `$A$1` reference lock (or repeats your last formatting action outside a formula!); **`Alt + =`** inserts instant `=SUM(...)`; **`Ctrl + ~`** toggles **Show All Formulas** across the sheet; **`Ctrl + [`** jumps straight to precedent cells!',
+          '**Fill & Clean Fast:** **`Ctrl + D`** copies formula/value down; **`Ctrl + R`** copies right; **`Ctrl + E`** triggers **Flash Fill** (splits `"John Doe"` into `"John"` automatically after 1 example!); `Ctrl + \'` copies the exact formula from the cell above.',
+          '**Instant Number & Date Formatting:** **`Ctrl + 1`** opens Format Cells; `Ctrl + Shift + 1` (Number `#,##0.00`); `Ctrl + Shift + 3` (`dd-mmm-yy`); `Ctrl + Shift + 4` (Currency); **`Ctrl + Shift + 5`** (`%`); **`Ctrl + ;`** stamps Today’s static date; `Alt + H + O + I` AutoFits column width!'
+        ]
+      },
+      {
+        heading: '3. Tables, Filters, PivotTables & Instant Charts',
+        items: [
+          '**Tables & Filters:** **`Ctrl + T`** converts raw data into a structured Excel Table (auto-expands formulas & charts!); **`Ctrl + Shift + L`** toggles AutoFilter arrows; **`Alt + ↓`** opens the filter menu by keyboard.',
+          '**One-Key Charts & Pivots:** **`Alt + F1`** drops an instant embedded chart on the current sheet; **`F11`** creates a dedicated full-screen Chart Sheet; **`Alt + N + V`** opens Insert PivotTable; **`Alt + F5`** refreshes PivotTables/Power Query!',
+          '**Workbook Control:** `Ctrl + PageUp` / `Ctrl + PageDown` switches sheet tabs fast; `Shift + F11` inserts a new worksheet; `Ctrl + F1` collapses/expands the ribbon.'
         ]
       }
     ],
     comparisonTable: {
-      title: 'Key Text Pairs Often Tested in Excel Interviews',
-      headers: ['Pair', 'Left Function', 'Right Function', 'Rule of Thumb'],
+      title: 'Top 16 High-Speed Analyst Shortcuts (Windows · On Mac replace Ctrl with ⌘)',
+      headers: ['Shortcut', 'Action', 'Shortcut (Cont.)', 'Action'],
       rows: [
-        ['FIND vs SEARCH', 'Case-sensitive, no wildcards', 'Case-insensitive, supports * ?', 'Use SEARCH unless case matters'],
-        ['SUBSTITUTE vs REPLACE', 'Replaces matching text ("-"→"/")', 'Replaces by position (1 to 3)', 'Use SUBSTITUTE for cleaning; REPLACE for fixed codes'],
-        ['TEXT vs VALUE', 'Turns number/date → Text label', 'Turns numeric Text → Number', 'Never SUM outputs of TEXT()!'],
-        ['TRIM vs CLEAN', 'Removes extra ASCII spaces', 'Removes hidden ASCII 0–31 codes', 'Wrap =TRIM(CLEAN(A2)) on dirty exports']
+        ['Ctrl + Shift + Arrow', 'Select to edge of data block', 'Alt + ;', 'Select visible filtered cells ONLY'],
+        ['Ctrl + Space / Shift + Space', 'Select entire column / row', 'Ctrl + G (F5)', 'Go To Special (Blanks / Formulas)'],
+        ['F2 / F4', 'Edit cell / Cycle $A$1 lock', 'Alt + =', 'Instant AutoSum (=SUM above/left)'],
+        ['Ctrl + ~', 'Show / hide all formulas on sheet', 'Ctrl + E', 'Flash Fill smart pattern split'],
+        ['Ctrl + D / Ctrl + R', 'Fill down / Fill right', 'Ctrl + ;', 'Insert static Today date'],
+        ['Ctrl + 1', 'Open Format Cells dialog', 'Ctrl + Shift + 5 / 4', 'Format as % / Currency'],
+        ['Ctrl + T', 'Create Excel Table', 'Ctrl + Shift + L', 'Toggle Filter arrows on/off'],
+        ['Alt + F1 / F11', 'Instant Chart on sheet / new sheet', 'Alt + N + V / Alt + F5', 'Insert Pivot / Refresh Pivot']
       ]
     },
     labs: [
       {
-        title: 'Complete Text Cleaning, Extraction & Modern Split Patterns',
-        note: 'Includes all 23 text functions indexed on Page 1 of your Excel Cheat Sheet.',
-        code: `# 1. Extract & Measure Text
-=LEFT(A2, 3)                  # First 3 chars
-=RIGHT(A2, 4)                 # Last 4 chars
-=MID(A2, 2, 5)                # 5 chars starting at position 2
-=LEN(A2)                      # Character length
+        title: 'Analyst Workflow Combo — Clean, Table, Summarize & Chart Without Touching the Mouse',
+        note: 'Practice these exact key sequences in order on any raw CSV/Excel sheet.',
+        code: `# STEP 1 — Inspect & Select Data Fast
+Ctrl + Home              # Jump to A1
+Ctrl + G -> Special      # Jump to Blanks / Errors / Formulas
+Ctrl + Shift + Arrow     # Highlight whole column or row cleanly
+Ctrl + Shift + L         # Turn ON AutoFilter (Alt + Down opens filter menu)
+Alt + ;                  # Select Visible Cells ONLY before copying filtered results!
 
-# 2. Clean Dirty Exports & Standardize Case
-=TRIM(CLEAN(A2))              # Strip extra spaces + hidden nonprinting chars
-=UPPER(A2)  |  =LOWER(A2)  |  =PROPER(A2)
-=EXACT(A2, B2)                # Case-sensitive match test
+# STEP 2 — Clean, Fill & Format
+Alt + H + O + I          # AutoFit column widths cleanly
+Ctrl + E                 # Flash Fill (e.g., extract domain/first name after 1 typed sample)
+Ctrl + Shift + 1 / 4 / 5 # Apply Number (1), Currency (4), or Percent (5) format
+Ctrl + 1                 # Open full Format Cells dialog
 
-# 3. Locate & Replace (FIND = case-sensitive, SEARCH = case-insensitive)
-=FIND("-", A2)                # Exact case position of "-"
-=SEARCH("abc", A2)            # Any-case position of "abc"
-=SUBSTITUTE(A2, "-", "/")     # Swap matching characters
-=REPLACE(A2, 1, 3, "ID")      # Swap positions 1..3 with "ID"
-
-# 4. Join, Format, Convert & Special Chars
-=A2 & " " & B2                # Compact join
-=CONCAT(A2, " ", B2)          # Modern range/cell join
-=TEXTJOIN(", ", TRUE, A2:A10) # Delimiter join; TRUE skips blanks!
-=TEXT(B2, "dd-mmm-yyyy")      # Format number/date as display text
-=VALUE(A2)                    # Convert numeric text "450" -> 450
-=CHAR(10)                     # Line break | =UNICHAR(9733) -> ★ | =REPT("*", 5)
-
-# 5. Modern Excel 365 Splitters
-=TEXTBEFORE(A2, "@")          # Email username before "@"
-=TEXTAFTER(A2, "-")           # Everything after first "-"
-=TEXTSPLIT(A2, ",")           # Spill comma-separated items across cells`
+# STEP 3 — Formulas, Audit & Visualize
+F2  ->  F4               # Edit formula and lock $A$1 cleanly
+Alt + =                  # Insert AutoSum in 1 keypress
+Ctrl + ~                 # Audit every formula across the sheet
+Ctrl + T                 # Convert range into auto-expanding Excel Table
+Alt + F1                 # Instant embedded chart on current sheet (or F11 for new sheet!)
+Alt + N + V -> Alt + F5  # Insert PivotTable -> Refresh Pivot & Power Query connections`
       }
     ]
   },
   {
     id: '03',
     numLabel: 'Ch 03',
-    seal: '論',
-    shortTitle: 'Logic & Errors',
-    fullTitle: '3. Logical Branching, Type Checks & All 6 Error Fixes',
-    tagline: 'IF, IFS, SWITCH, AND/OR/NOT/XOR, IFERROR/IFNA, IS* checks & decoding #N/A to #SPILL!',
+    seal: '図',
+    shortTitle: 'All Graphs & Slides (19)',
+    fullTitle: '3. All Excel Graphs & Which One to Use When (19 Animated Washi Slides)',
+    tagline: 'Decision rules, 5 mistakes to avoid, and all 19 core + analyst Excel charts in Interview-style animated Washi slides',
     accent: '#C84B31',
     voiceSummary:
-      'Clean spreadsheets never show ugly errors like hash-N-A or hash-DIV-zero. Use IF for single checks, IFS for ordered thresholds with a TRUE fallback at the end, and SWITCH for exact code mapping. Remember IFERROR catches every error including typos, whereas IFNA catches only missing lookups so bugs do not hide silently. Always verify inputs using ISBLANK, ISNUMBER, and ISTEXT.',
+      'Picking the right chart is fast when you start with the business question. Use Column or Horizontal Bar to compare categories, Line or Area for trends over time, Pie or Doughnut strictly for 2 to 5 shares totaling 100 percent, Scatter or Bubble for numeric relationships, Combo charts when comparing two completely different scales, Histogram or Box and Whisker for distributions and outliers, Waterfall for profit walks, Pareto for 80/20 causes, Funnel for stage conversion, and Treemap or Sparklines for hierarchies. Browse all 19 animated slides below.',
     concepts: [
       {
-        heading: 'Conditionals & Boolean Gates',
+        heading: 'Which Graph to Use When? (4 Families + 5 Costly Mistakes)',
         items: [
-          '**`IF` & `IFS`:** `=IF(B2>=70,"Pass","Fail")` handles 2 outcomes; `=IFS(B2>=90,"A", B2>=75,"B", TRUE,"Other")` avoids nested IF spaghetti—always put `TRUE` last as fallback!',
-          '**`SWITCH`:** `=SWITCH(A2,"N","North","S","South","Other")` evaluates `A2` once and maps exact codes cleanly.',
-          '**`AND` / `OR` / `NOT` / `XOR`:** Combine rules (`AND` = all true; `OR` = any true; `NOT` = flips boolean; `XOR` = true when an **odd number** of inputs are true).'
-        ]
-      },
-      {
-        heading: 'Error Guards, `IS*` Tests & The 6 Excel Error Codes',
-        items: [
-          '**`IFERROR` vs `IFNA`:** `IFERROR(A2/B2, 0)` catches **every** error (use carefully so `#NAME?` typos aren’t hidden!); `IFNA(XLOOKUP(...), "Missing")` catches **only `#N/A`**.',
-          '**Type & Error Testers:** `ISBLANK`, `ISNUMBER`, `ISTEXT`, `ISERROR` (any error), `ISERR` (**excludes `#N/A`**!), `NA()` (inserts `#N/A` intentionally for charts), and `ERROR.TYPE(A2)`.',
-          '**6 Errors to Know Cold:** **`#N/A`** (lookup missing), **`#VALUE!`** (wrong data type e.g. math on text), **`#REF!`** (deleted cell reference), **`#DIV/0!`** (zero/blank denominator), **`#NAME?`** (typo/old Excel version), **`#SPILL!`** (non-empty cell blocking dynamic array).'
+          '**4 Families at a Glance:** **Compare** (`Clustered Column`, `Horizontal Bar`, `Stacked Col`) · **Trend** (`Line`, `Multi-Line`, `Area`) · **Share / Hierarchy** (`Pie <=5`, `Doughnut`, `Treemap`, `Sunburst`) · **Relationship / Distribution / Bridge** (`Scatter`, `Bubble`, `Combo 2nd Axis`, `Histogram`, `Box & Whisker`, `Waterfall`, `Pareto 80/20`, `Funnel`, `Radar`, `Map`, `Sparklines`).',
+          '**Avoid These 5 Mistakes:** (1) Never build **8+ slice Pie charts** (use Horizontal Bar); (2) Ban **3D tilted charts** (they distort proportions); (3) Never plot big ₹ + small `%` on one axis (use **Combo Dual Axis**); (4) Never connect discrete categories with a **Line**; (5) Never truncate Column/Bar axes above `0`!'
         ]
       }
     ],
     comparisonTable: {
-      title: 'Excel Error Codes Cheat Sheet (PDF Page 5)',
-      headers: ['Error', 'Root Cause', 'How to Fix It'],
+      title: 'Quick Graph Chooser Matrix (Pick Any Chart in 2 Seconds)',
+      headers: ['Business Question', 'Best Excel Chart(s)', 'Avoid Using'],
       rows: [
-        ['#N/A', 'Lookup key not found or mismatch', 'Check spaces/types or wrap in IFNA(..., "Missing")'],
-        ['#VALUE!', 'Wrong argument type (e.g. text in math)', 'Clean text with VALUE()/TRIM() or fix argument order'],
-        ['#REF!', 'Row/col referenced by formula was deleted', 'Undo deletion or rebuild cell range cleanly'],
-        ['#DIV/0!', 'Dividing by 0 or an empty cell', 'Guard with IF(B2=0, 0, A2/B2) or IFERROR'],
-        ['#NAME?', 'Misspelled function or missing quotes', 'Fix spelling (e.g. XLOOKUP on older Excel causes #NAME?)'],
-        ['#SPILL!', 'Dynamic array output blocked by data', 'Clear cells below/right of the formula cell']
-      ]
-    },
-    labs: [
-      {
-        title: 'IFS, SWITCH, Boolean Gates, IFNA/IFERROR & IS* Type Checks',
-        note: 'Covers all 16 Logical & Error Handling functions from PDF Pages 1 & 5.',
-        code: `# 1. Conditional Branching & Multi-Mapping
-=IF(B2 >= 70, "Pass", "Fail")
-=IFS(B2 >= 90, "A", B2 >= 80, "B", TRUE, "Other")
-=SWITCH(A2, "N", "North", "S", "South", "Other")
-
-# 2. Boolean Combinators
-=AND(A2 > 0, B2 = "Yes")
-=OR(A2 = "N", A2 = "S")
-=NOT(A2 = "Cancelled")
-=XOR(A2 > 10, B2 > 10)        # TRUE only when an ODD count of checks are TRUE
-
-# 3. Safe Error Traps & Explicit #N/A
-=IFERROR(A2 / B2, 0)          # Catches all errors (use meaningful fallback!)
-=IFNA(XLOOKUP(E2, A:A, C:C), "Missing")  # Safe: catches ONLY #N/A!
-=NA()                         # Marks unavailable chart point as #N/A
-=ERROR.TYPE(A2)               # Returns numeric error code (1=#NULL!, 2=#DIV/0!, 7=#N/A)
-
-# 4. Data Validation Type Checks
-=ISBLANK(A2)  |  =ISNUMBER(A2)  |  =ISTEXT(A2)
-=ISERROR(A2)  |  =ISERR(A2)   # ISERR is TRUE for all errors EXCEPT #N/A`
-      }
-    ]
-  },
-  {
-    id: '04',
-    numLabel: 'Ch 04',
-    seal: '探',
-    shortTitle: 'Lookups & Index',
-    fullTitle: '4. XLOOKUP, VLOOKUP, 2-Way INDEX/MATCH & Reference Helpers',
-    tagline: 'Connecting tables cleanly—exact vs approximate matches, left lookups & GETPIVOTDATA (PDF Page 2)',
-    accent: '#2B5B84',
-    voiceSummary:
-      'Lookups are how analysts join tables inside Excel. Always prefer XLOOKUP because it defaults to exact match, handles missing values natively without IFNA, and returns columns from either left or right. On older Excel, use INDEX combined with MATCH zero for left lookups and two-way row-plus-column grid lookups. Only use VLOOKUP with TRUE when looking up sorted ascending slab thresholds like tax brackets.',
-    concepts: [
-      {
-        heading: 'Modern XLOOKUP vs Legacy VLOOKUP / HLOOKUP & INDEX/MATCH',
-        items: [
-          '**`XLOOKUP` (Modern Default):** `=XLOOKUP(E2, A2:A100, C2:C100, "Not found")` uses **exact match by default**, returns values from **left OR right**, and has built-in fallback text.',
-          '**`VLOOKUP` Exact vs Approx:** `=VLOOKUP(E2, A2:D100, 3, FALSE)` (or `0`) searches Col 1 only. Use `TRUE` **strictly on ascending sorted threshold tiers** (never for IDs!). `HLOOKUP` searches across row 1.',
-          '**`INDEX` / `MATCH` & 2-Way Grid:** `=INDEX(C:C, MATCH(E2, A:A, 0))` looks **left** cleanly. Two-way grid: pass row `MATCH` AND column `MATCH` inside `INDEX(body, r, c)`.',
-          '**`XMATCH` & Legacy `LOOKUP`:** `XMATCH` adds reverse/wildcard match modes; legacy `LOOKUP` assumes ascending sorted vectors.'
-        ]
-      },
-      {
-        heading: 'Dynamic Position & Reference Helpers',
-        items: [
-          '**`CHOOSE(2,"Low","Medium","High")`:** Returns `"Medium"` by 1-based position.',
-          '**`ROW` / `COLUMN` / `ROWS` / `COLUMNS` & `ADDRESS(3,2)`:** Return index numbers, dimensions, or cell text `"$B$3"`.',
-          '**`INDIRECT` & `OFFSET`:** Turn strings into live refs (`INDIRECT("B"&E2)`) or shift anchors (`OFFSET(A1,1,2)`). **Caution:** Both are volatile (recalculate on every sheet change!).',
-          '**`GETPIVOTDATA("Sales", $A$3)`:** Safely pulls an exact summary figure out of a PivotTable by field/item name even when layout shifts.'
-        ]
-      }
-    ],
-    comparisonTable: {
-      title: 'Which Lookup Function Should You Pick?',
-      headers: ['Function', 'Searches Left?', 'Default Match', 'Best Use Case'],
-      rows: [
-        ['XLOOKUP', 'Yes (Any side)', 'Exact (0)', 'Default choice for all modern Excel lookups + fallback'],
-        ['VLOOKUP(..., FALSE)', 'No (Col 1 only)', 'Approx (Must set FALSE!)', 'Quick table lookups in older Excel files'],
-        ['VLOOKUP(..., TRUE)', 'No (Sorted Col 1)', 'Approximate tier', 'Commission / tax brackets sorted ascending'],
-        ['INDEX / MATCH', 'Yes (Any side)', 'None (Pass 0)', 'Legacy left lookups + dynamic 2-way row×col matrices']
-      ]
-    },
-    labs: [
-      {
-        title: 'All 13 Lookup & Reference Patterns (PDF Pages 2 & 5)',
-        note: 'For IDs, names, and SKUs, always force Exact Match (FALSE or 0 in legacy lookups).',
-        code: `# 1. Modern XLOOKUP & XMATCH
-=XLOOKUP(E2, A2:A100, C2:C100, "Not found")  # Exact match + left/right + fallback
-=XMATCH(E2, A2:A100, 0)                      # Modern position finder
-
-# 2. VLOOKUP Exact vs Sorted Tier Approx + HLOOKUP + Legacy LOOKUP
-=VLOOKUP(E2, A2:D100, 3, FALSE)              # Exact match on ID/Name (Col 1)
-=VLOOKUP(E2, $A$2:$B$10, 2, TRUE)            # Sorted ascending threshold lookup!
-=HLOOKUP("Q2", A1:M5, 2, FALSE)              # Horizontal top-row lookup
-=LOOKUP(E2, A2:A10, B2:B10)                  # Legacy sorted-vector lookup
-
-# 3. INDEX / MATCH (Left Lookup & Two-Way Row x Column Lookup)
-=INDEX(A:A, MATCH(E2, B:B, 0))               # Returns Col A left of lookup Col B
-=INDEX(B2:F10, MATCH(H2, A2:A10, 0), MATCH(H3, B1:F1, 0))  # 2D Grid Intersection
-
-# 4. Reference & Pivot Helpers
-=CHOOSE(2, "Low", "Medium", "High")          # Returns "Medium"
-=ADDRESS(3, 2)  |  =ROW(A5)  |  =COLUMN(C1)  |  =ROWS(A2:C10)  |  =COLUMNS(A2:C10)
-=INDIRECT("B" & E2)  |  =OFFSET(A1, 1, 2)    # Dynamic refs (volatile; use sparingly)
-=GETPIVOTDATA("Sales", $A$3)                 # Pull live figure from PivotTable`
-      }
-    ]
-  },
-  {
-    id: '05',
-    numLabel: 'Ch 05',
-    seal: '配',
-    shortTitle: 'Dynamic Arrays & LAMBDA',
-    fullTitle: '5. Dynamic Arrays, Shaping & Functional Excel (LET / LAMBDA)',
-    tagline: 'Spill reports with FILTER, SORT, UNIQUE, VSTACK, TOCOL, TAKE & custom LAMBDA helpers (PDF Page 2)',
-    accent: '#4F775A',
-    voiceSummary:
-      'Modern Excel lets a single formula spill dynamic tables automatically without VBA or Pivot refreshes. Combine SORT around FILTER to return matching rows sorted highest-first, use UNIQUE for clean dropdown lists, stack multiple sheets vertically with VSTACK, reshape vectors using TOCOL or WRAPROWS, and define readable intermediate variables with LET and reusable custom functions via LAMBDA, MAP, and BYROW.',
-    concepts: [
-      {
-        heading: 'Live Reporting Arrays & Reshaping Tools',
-        items: [
-          '**`FILTER` / `SORT` / `SORTBY` / `UNIQUE`:** `=SORT(FILTER(A2:D100, D2:D100="East", "No rows"), 4, -1)` filters rows and sorts descending automatically!',
-          '**Generating & Slicing:** `SEQUENCE(12,1,1,1)` makes 1..12; `RANDARRAY(5,2,1,100,TRUE)` fills random integers; **`TAKE(A2:D100, 10)`** keeps first 10 rows; **`DROP(..., 1)`** skips header row.',
-          '**Selecting & Combining:** `CHOOSECOLS(A2:F20,1,3)` / `CHOOSEROWS`; **`VSTACK`** appends tables vertically; **`HSTACK`** glues columns side-by-side.',
-          '**Flattening & Wrapping:** `TOCOL` / `TOROW` collapse grids into 1 line; `WRAPROWS` / `WRAPCOLS` fold lists into tables; `EXPAND` pads to target size.'
-        ]
-      },
-      {
-        heading: '`LET` Variables & `LAMBDA` Functional Programming',
-        items: [
-          '**`LET(x, A2*B2, x + 10)`:** Names intermediate calculations inside one formula—faster speed and zero repeated logic.',
-          '**`LAMBDA(x, x*2)(5)`:** Write your own custom reusable Excel functions with zero VBA.',
-          '**`MAP` / `BYROW` / `BYCOL`:** Apply any `LAMBDA` cleanly across every cell, row (`BYROW(A2:C10, LAMBDA(r, SUM(r)))`), or column.',
-          '**`REDUCE` vs `SCAN`:** `REDUCE(0, A2:A10, LAMBDA(a,v,a+v))` returns the single grand total; `SCAN` returns **running totals step-by-step**!'
-        ]
-      }
-    ],
-    comparisonTable: {
-      title: 'Modern Array Reshaping & Functional Helpers',
-      headers: ['Function Family', 'Purpose', 'Quick Syntax'],
-      rows: [
-        ['FILTER + SORT + UNIQUE', 'Dynamic live reports & clean lists', '=SORT(UNIQUE(FILTER(A2:A100, B2:B100="East")))'],
-        ['TAKE / DROP / CHOOSECOLS', 'Top-N slice & pick specific columns', '=TAKE(CHOOSECOLS(A2:F20,1,3), 10)'],
-        ['VSTACK / HSTACK / TOCOL', 'Combine tables or flatten matrices', '=VSTACK(Sheet1!A2:C10, Sheet2!A2:C10)'],
-        ['WRAPROWS / EXPAND / SEQUENCE', 'Build calendars, grids & padded arrays', '=WRAPROWS(SEQUENCE(12,1,1,1), 4)'],
-        ['LET / LAMBDA / BYROW / SCAN', 'Readable variables & running totals', '=SCAN(0, A2:A10, LAMBDA(a,v, a+v))']
-      ]
-    },
-    labs: [
-      {
-        title: 'All 24 Dynamic Array, Reshaping & Functional LAMBDA Formulas (PDF Page 2)',
-        note: 'Remember: Keep spill cells empty below/right of dynamic formulas to avoid #SPILL!.',
-        code: `# 1. Filter, Sort & Deduplicate Dynamically
-=FILTER(A2:D100, D2:D100="East", "No rows")
-=SORT(FILTER(A2:D100, D2:D100="East"), 4, -1)  # Filter first, sort col 4 desc
-=SORTBY(A2:C100, C2:C100, -1)
-=UNIQUE(A2:A100)
-
-# 2. Sequence, Slice, Pick & Stack
-=SEQUENCE(12, 1, 1, 1)        |  =RANDARRAY(5, 2, 1, 100, TRUE)
-=TAKE(A2:D100, 10)            |  =DROP(A2:D100, 1)
-=CHOOSECOLS(A2:F20, 1, 3)     |  =CHOOSEROWS(A2:F20, 1, 3)
-=VSTACK(A2:C10, E2:G10)       |  =HSTACK(A2:A10, D2:D10)
-
-# 3. Reshape, Flatten & Expand
-=TOCOL(A2:C10)                |  =TOROW(A2:C10)
-=WRAPROWS(A2:A12, 4)          |  =WRAPCOLS(A2:A12, 4)
-=EXPAND(A2:B5, 6, 4, "")
-
-# 4. LET & LAMBDA Functional Helpers
-=LET(x, A2 * B2, x + 10)
-=LAMBDA(x, x * 2)(5)
-=BYROW(A2:C10, LAMBDA(r, SUM(r)))             # Row-by-row totals (or BYCOL / MAP)
-=REDUCE(0, A2:A10, LAMBDA(a, v, a + v))       # Single accumulated sum (SCAN = running)`
-      }
-    ]
-  },
-  {
-    id: '06',
-    numLabel: 'Ch 06',
-    seal: '算',
-    shortTitle: 'Math & SUBTOTAL',
-    fullTitle: '6. Math, Rounding Rules, SUMPRODUCT, AGGREGATE & SUBTOTAL',
-    tagline: 'INT(-2.3) vs TRUNC(-2.3), rounding to multiples, and visible-rows SUBTOTAL 9 vs 109 (PDF Page 3)',
-    accent: '#B45309',
-    voiceSummary:
-      'Excel has subtle rounding traps interviewers love asking about. On negative numbers like minus 2.3, INT rounds downward to minus 3 while TRUNC chops the decimal toward zero giving minus 2. Use SUMPRODUCT to multiply prices by quantities and add them in one cell with zero helper columns. And when summing a filtered report, always use SUBTOTAL 9 or 109 instead of plain SUM, because plain SUM accidentally adds hidden filtered rows.',
-    concepts: [
-      {
-        heading: 'Core Math, SUMPRODUCT & Rounding Subtlety',
-        items: [
-          '**`SUM` / `PRODUCT` & `SUMPRODUCT`:** `=SUMPRODUCT(B2:B10, C2:C10)` multiplies Qty × Price across rows and sums them—no helper column needed!',
-          '**`INT(-2.3)` vs `TRUNC(-2.3)` (Classic Trap!):** `INT` rounds **down** toward negative infinity (`-3`); `TRUNC` slices decimals toward zero (`-2`).',
-          '**`ROUND` / `ROUNDUP` / `ROUNDDOWN` & Multiples:** Control exact decimals, or snap to multiples via `MROUND(47,5)` (`45`), `CEILING.MATH(47,10)` (`50`), and `FLOOR.MATH(47,10)` (`40`).',
-          '**Arithmetic & Random:** `ABS`, `SIGN`, `MOD(17,5)` (remainder `2`), `QUOTIENT(17,5)` (integer `3`), `POWER`, `SQRT`, `PI()`, plus volatile `RAND()` / `RANDBETWEEN(1,6)`.'
-        ]
-      },
-      {
-        heading: 'Filtered Sums: `SUBTOTAL` (9 vs 109) & `AGGREGATE`',
-        items: [
-          '**Why Plain `SUM` Fails on Filtered Tables:** `SUM` adds hidden rows too! Always use **`SUBTOTAL`** on filtered tables.',
-          '**`SUBTOTAL(9, D2:D100)` vs `SUBTOTAL(109, ...)`:** Function `9` excludes **filter-hidden** rows (and nested subtotals); `109` **also excludes manually hidden rows**!',
-          '**`AGGREGATE(9, 6, D2:D100)`:** Super-SUBTOTAL—option `6` lets you sum visible rows **while ignoring `#N/A` / `#DIV/0!` errors** automatically!'
-        ]
-      }
-    ],
-    comparisonTable: {
-      title: 'Rounding & Visible-Row Summary Rules',
-      headers: ['Formula', 'Input = -2.3 or 47', 'Output', 'Key Difference'],
-      rows: [
-        ['=INT(-2.3) vs =TRUNC(-2.3)', '-2.3', '-3 vs -2', 'INT goes down (-∞); TRUNC drops decimals toward 0'],
-        ['=MROUND / CEILING / FLOOR', '47 (to 5 or 10)', '45 / 50 / 40', 'MROUND nearest multiple; CEILING up; FLOOR down'],
-        ['=SUBTOTAL(9, D2:D100)', 'Filtered table', 'Visible rows only', 'Ignores filtered-out rows'],
-        ['=SUBTOTAL(109, D2:D100)', 'Manually hidden rows', 'Visible rows only', 'Ignores BOTH filtered AND manual hidden rows']
-      ]
-    },
-    labs: [
-      {
-        title: 'All 22 Math, Rounding, Weighted Sum & Filtered Total Formulas (PDF Page 3)',
-        note: 'Replace plain SUM with SUBTOTAL(109,...) or AGGREGATE(9,6,...) inside dashboards.',
-        code: `# 1. Weighted Math & Signs
-=SUM(B2:B100)                 |  =PRODUCT(B2:B5)
-=SUMPRODUCT(B2:B10, C2:C10)   # Qty * Price summed directly (zero helper column)
-=ABS(-15)  |  =SIGN(A2)       |  =POWER(3, 2)  |  =SQRT(81)  |  =PI()
-=MOD(17, 5)                   # Remainder = 2 | =QUOTIENT(17, 5) -> Integer = 3
-
-# 2. Rounding Rules (Watch Negative Numbers!)
-=INT(-2.3)                    # -3 (rounds down)  vs  =TRUNC(-2.3) -> -2 (cuts decimal)
-=ROUND(B2, 2)                 |  =ROUNDUP(B2, 0)  |  =ROUNDDOWN(B2, 0)
-=MROUND(47, 5)                # Nearest multiple of 5 -> 45
-=CEILING.MATH(47, 10)         # Next 10 up -> 50  |  =FLOOR.MATH(47, 10) -> 40
-=RAND()                       |  =RANDBETWEEN(1, 6)
-
-# 3. Filtered Lists & Error-Safe Aggregation
-=SUBTOTAL(9, D2:D100)         # Excludes filtered-out rows
-=SUBTOTAL(109, D2:D100)       # Excludes filtered AND manually hidden rows
-=AGGREGATE(9, 6, D2:D100)     # 9=SUM, 6=Ignore errors cleanly!`
-      }
-    ]
-  },
-  {
-    id: '07',
-    numLabel: 'Ch 07',
-    seal: '統',
-    shortTitle: 'Count & Stats',
-    fullTitle: '7. Conditional Aggregation & Statistics Functions',
-    tagline: 'COUNT vs COUNTA vs COUNTBLANK, SUMIFS order, RANK, CORREL, QUARTILE & FREQUENCY (PDF Page 3)',
-    accent: '#355070',
-    voiceSummary:
-      'Counting and conditional sums are the backbone of KPI reporting. Remember COUNT counts only numbers, COUNTA counts all non-empty cells including text, and COUNTBLANK counts empty cells. In SUMIF, the sum range goes at the end, whereas in SUMIFS, the sum range moves to the very first argument, and every criteria range must have identical row counts. Use MEDIAN, STDEV, CORREL, QUARTILE, and FREQUENCY for statistical distribution prep.',
-    concepts: [
-      {
-        heading: 'Counting & Conditional KPI Aggregations (`*IF` / `*IFS`)',
-        items: [
-          '**`COUNT` / `COUNTA` / `COUNTBLANK`:** `COUNT` = numbers only; `COUNTA` = any non-empty cell; `COUNTBLANK` = empty cells (missing data audit!).',
-          '**`COUNTIF` / `COUNTIFS` & Flag Duplicates:** `=COUNTIF(A:A, A2)>1` returns `TRUE` on duplicate IDs! Supports wildcards `*`, `?`, `~` and `">"&E2`.',
-          '**`SUMIF` vs `SUMIFS` (Argument Order Trap!):** **`SUMIFS` puts `sum_range` FIRST** (`=SUMIFS(D:D, A:A, "East", B:B, ">0")`). All criteria ranges must align in size!',
-          '**`AVERAGE*` & `MAXIFS` / `MINIFS`:** Conditional averages, maximums & minimums without creating helper columns.'
-        ]
-      },
-      {
-        heading: 'Ranking, Spread, Correlation & Histogram Bins',
-        items: [
-          '**`LARGE` / `SMALL` / `RANK.EQ`:** `LARGE(B:B, 2)` gets the **2nd highest** salary; `RANK.EQ(B2, B:B)` assigns ties the same rank cleanly.',
-          '**`MEDIAN` / `MODE.SNGL` / `STDEV.S` vs `STDEV.P`:** Median resists extreme outliers; use `STDEV.S` for samples and `STDEV.P` for whole populations.',
-          '**`CORREL(B2:B100, C2:C100)`:** Measures linear relationship (`-1` to `+1`) between two numeric columns.',
-          '**`PERCENTILE.INC` / `QUARTILE.INC` & `FREQUENCY`:** `QUARTILE.INC(B:B, 3)` finds Q3 (75th %); `FREQUENCY(data, bins)` counts how many numbers fall into each histogram bucket!'
-        ]
-      }
-    ],
-    comparisonTable: {
-      title: 'COUNT* & Conditional Argument Order Reference',
-      headers: ['Function', 'What It Counts / Does', 'Common Pitfall to Avoid'],
-      rows: [
-        ['COUNT vs COUNTA', 'Numbers only vs All non-empty cells', 'COUNT ignores text IDs like "E101"!'],
-        ['SUMIFS(sum, r1, c1, ...)', 'Multi-condition sum', 'sum_range goes FIRST (opposite of SUMIF) + match range sizes'],
-        ['COUNTIF(A:A, A2) > 1', 'Flags duplicate values', 'Locks range sizes properly if using fixed rows ($A$2:$A$100)'],
-        ['FREQUENCY(data, bins)', 'Counts per numeric bin', 'Creates dynamic spill array in modern Excel (prepares Histograms!)']
-      ]
-    },
-    labs: [
-      {
-        title: 'All 25 Counting, KPI Criteria & Statistical Formulas (PDF Pages 3 & 5)',
-        note: 'Notice SUMIFS starts with sum_range, while SUMIF puts sum_range at the end.',
-        code: `# 1. Basic & Conditional Counting (Numbers vs Text vs Blanks)
-=COUNT(A:A)  |  =COUNTA(A:A)  |  =COUNTBLANK(A:A)
-=COUNTIF(A:A, "East")
-=COUNTIFS(A:A, "East", B:B, ">=100")
-=COUNTIF(A:A, A2) > 1         # Duplicate row flagger (TRUE = appears >1 time)
-
-# 2. Conditional Sums, Averages & Extremes (Criteria Ranges Must Align!)
-=SUMIF(A:A, "East", D:D)      # Single condition: sum_range LAST
-=SUMIFS(D:D, A:A, "East", B:B, ">0")  # Multi-condition: sum_range FIRST!
-=AVERAGE(B:B)  |  =AVERAGEIF(A:A, "East", D:D)  |  =AVERAGEIFS(D:D, A:A, "East", B:B, ">0")
-=MAX(B:B)      |  =MIN(B:B)  |  =MAXIFS(D:D, A:A, "East")  |  =MINIFS(D:D, A:A, "East")
-
-# 3. Ranking, Spread, Correlation & Bins
-=LARGE(B:B, 2)                # 2nd largest value | =SMALL(B:B, 2) -> 2nd smallest
-=RANK.EQ(B2, B:B)             # Rank position in column B
-=MEDIAN(B:B)                  |  =MODE.SNGL(B:B)
-=STDEV.S(B2:B100)             |  =STDEV.P(B2:B100)
-=CORREL(B2:B100, C2:C100)     # Correlation (-1 to +1)
-=PERCENTILE.INC(B:B, 0.9)     |  =QUARTILE.INC(B:B, 3)
-=FREQUENCY(B2:B100, E2:E6)    # Bin frequency counts for Histograms`
-      }
-    ]
-  },
-  {
-    id: '08',
-    numLabel: 'Ch 08',
-    seal: '暦',
-    shortTitle: 'Dates, Finance & DB',
-    fullTitle: '8. Date/Time Calculations, Financial Models & Database Functions',
-    tagline: 'NETWORKDAYS, EOMONTH, DATEDIF, PMT/NPV/XNPV/XIRR & classic DSUM/DGET (PDF Page 4)',
-    accent: '#2D6A4F',
-    voiceSummary:
-      'Business modeling runs on accurate dates and cash flows. Use EOMONTH zero to snap to month-end, DAYS or DATEDIF for durations, WEEKDAY with type 2 so Monday equals 1, and NETWORKDAYS to count business working days excluding holidays. In finance, always match rate and periods to the same time unit like dividing annual rate by 12 for monthly payments, and add initial time-zero cash flow separately outside standard NPV.',
-    concepts: [
-      {
-        heading: 'Date, Time & Working-Day Functions (19 Functions)',
-        items: [
-          '**Build & Extract:** `DATE(2026,10,22)`, `YEAR`, `MONTH`, `DAY`, `TIME(14,30,0)`, `HOUR`, `MINUTE`, `SECOND`, plus volatile `TODAY()` and `NOW()`.',
-          '**Date Shifts & Durations:** `DAYS(end, start)` counts days; `DATEDIF(start, end, "y")` counts full years; **`EDATE(A2, 3)`** shifts 3 months; **`EOMONTH(A2, 0)`** returns month-end date.',
-          '**Weekdays & Workdays:** `WEEKDAY(A2, 2)` makes Mon=1..Sun=7; `WEEKNUM` / `ISOWEEKNUM`; **`NETWORKDAYS(A2,B2,$H$2:$H$10)`** & `WORKDAY` skip weekends & holidays (`.INTL` customizes weekend days like Fri–Sat!).'
-        ]
-      },
-      {
-        heading: 'Financial Cash Flows (9) & Database Functions (5)',
-        items: [
-          '**Loan & Time-Value (`PMT`, `PV`, `FV`, `RATE`, `NPER`):** Keep rate & periods on the **exact same clock** (`6%/12` monthly rate with `5*12` = `60` months!).',
-          '**`NPV` vs `XNPV` & `IRR` vs `XIRR`:** `NPV` assumes regular equal periods and **starts at t=1** (add initial `t=0` investment `+B1` outside!). **`XNPV` & `XIRR`** use exact real calendar dates.',
-          '**Classic Database Functions (`DCOUNT`, `DCOUNTA`, `DSUM`, `DAVERAGE`, `DGET`):** Use a 2-row header+criteria block (`F1:F2`)—`DGET` extracts a single matching record cleanly.'
-        ]
-      }
-    ],
-    comparisonTable: {
-      title: 'Date, Financial & Database Highlights',
-      headers: ['Function', 'Typical Formula', 'Important Gotcha'],
-      rows: [
-        ['NETWORKDAYS / WORKDAY', '=NETWORKDAYS(A2,B2,$H$2:$H$10)', 'Use .INTL version when Sat/Sun are NOT the weekend'],
-        ['EOMONTH(A2, 0)', 'Returns last day of A2’s month', 'Use 0 for current month end, -1 for previous month end'],
-        ['NPV vs XNPV', '=NPV(10%,B2:B6) + B1', 'NPV assumes equal gaps & starts at period 1 (add t=0 separately)'],
-        ['DSUM / DGET', '=DSUM(A1:D100,"Sales",F1:F2)', 'DGET throws #NUM! if 2+ records match criteria!']
-      ]
-    },
-    labs: [
-      {
-        title: 'All Date, Time, Financial & Classic Database Functions (PDF Page 4)',
-        note: 'All 19 Date/Time, 9 Financial & 5 Database functions from PDF Page 4.',
-        code: `# 1. Date & Time Building, Shifting & Working Days
-=DATE(2026, 10, 22)  |  =YEAR(A2)  |  =MONTH(A2)  |  =DAY(A2)
-=TODAY()             |  =NOW()
-=DAYS(B2, A2)        |  =DATEDIF(A2, B2, "y")
-=EDATE(A2, 3)        |  =EOMONTH(A2, 0)
-=TIME(14, 30, 0)     |  =HOUR(A2)  |  =MINUTE(A2)  |  =SECOND(A2)
-=WEEKDAY(A2, 2)      |  =WEEKNUM(A2, 2)  |  =ISOWEEKNUM(A2)
-=NETWORKDAYS(A2, B2, $H$2:$H$10)      # Or NETWORKDAYS.INTL for custom weekends
-=WORKDAY(A2, 10, $H$2:$H$10)          # Or WORKDAY.INTL
-
-# 2. Financial Modeling (Match Rate & Period Units!)
-=PMT(6%/12, 5*12, -50000)             # Monthly payment on 5-yr 6% loan
-=PV(6%/12, 60, -1000)  |  =FV(6%/12, 60, -1000)
-=RATE(60, -1000, 50000) | =NPER(6%/12, -1000, 50000)
-=NPV(10%, B2:B6) + B1                 # Add initial t=0 cash flow outside NPV!
-=XNPV(10%, B2:B6, A2:A6)              # Dated cash flows
-=IRR(B1:B6)  |  =XIRR(B1:B6, A1:A6)
-
-# 3. Classic Database Functions (Header + Criteria Range F1:F2)
-=DCOUNT(A1:D100, "Sales", F1:F2)  |  =DCOUNTA(A1:D100, "Name", F1:F2)
-=DSUM(A1:D100, "Sales", F1:F2)    |  =DAVERAGE(A1:D100, "Sales", F1:F2)  |  =DGET(A1:D100, "Sales", F1:F2)`
-      }
-    ]
-  },
-  {
-    id: '09',
-    numLabel: 'Ch 09',
-    seal: '型',
-    shortTitle: '12 Formula Patterns',
-    fullTitle: '9. The 12 Production Formula Patterns (PDF Page 5 Checklist)',
-    tagline: 'Copy-ready analyst patterns for lookups, cleanup, filtering, duplicates & dashboards',
-    accent: '#355070',
-    voiceSummary:
-      'These 12 reusable formula patterns solve 90 percent of everyday Excel analyst tasks—from safe XLOOKUP fallbacks and left lookups to flagging duplicate rows with COUNTIF greater than 1, summing two conditions with SUMIFS, dynamically sorting filtered tables, summing only visible rows with SUBTOTAL, and safely formatting month text labels.',
-    concepts: [
-      {
-        heading: 'Patterns 1–6: Lookups, Multi-Sums & Duplicate Flagging',
-        items: [
-          '**1. Lookup with Fallback:** `=XLOOKUP(E2, A:A, C:C, "Not found")` avoids `#N/A` cleanly.',
-          '**2. Lookup to the Left:** `=INDEX(A:A, MATCH(E2, B:B, 0))` fetches a column to the left of the key.',
-          '**3. Two-Way Matrix Lookup:** `=INDEX(B2:F10, MATCH(H2,A2:A10,0), MATCH(H3,B1:F1,0))`.',
-          '**4. Tier Threshold Lookup:** `=VLOOKUP(E2, $A$2:$B$10, 2, TRUE)` on ascending sorted brackets.',
-          '**5. Two-Condition Sum:** `=SUMIFS(D:D, A:A, "East", B:B, ">=100")` (aligned ranges!).',
-          '**6. Flag Duplicates:** `=COUNTIF(A:A, A2) > 1` returns `TRUE` for repeated IDs/emails.'
-        ]
-      },
-      {
-        heading: 'Patterns 7–12: Text Cleanup, Live Filtering & Dashboards',
-        items: [
-          '**7. Join First & Last Name:** `=TRIM(A2&" "&B2)` prevents awkward spaces when middle/last name is missing.',
-          '**8. Extract Email Username:** `=TEXTBEFORE(A2, "@")` cleanly grabs `"rohit"` from `"rohit@corp.com"`.',
-          '**9. Filter & Sort Live:** `=SORT(FILTER(A2:D100, D2:D100="East"), 4, -1)`.',
-          '**10. Visible Rows Total Only:** `=SUBTOTAL(9, D2:D100)` (or `109` for manually hidden rows).',
-          '**11. Safe Division:** `=IFERROR(A2/B2, 0)` — use `0` only if `0` makes business sense, else `"Check"`.',
-          '**12. Month Text Label:** `=TEXT(A2, "mmm")` turns dates into `"Oct"` — **remember output is text, not a sortable date!**'
-        ]
-      }
-    ],
-    comparisonTable: {
-      title: 'All 12 Production Patterns at a Glance (PDF Page 5)',
-      headers: ['#', 'Task', 'Exact Production Formula'],
-      rows: [
-        ['1–3', 'Fallback / Left / 2D Lookup', 'XLOOKUP(..., "Not found")  |  INDEX/MATCH  |  2-Way INDEX/MATCH'],
-        ['4–6', 'Tier Lookup / 2-Cond Sum / Dups', 'VLOOKUP(...,TRUE)  |  SUMIFS(D:D,A:A,"East",B:B,">=100")  |  COUNTIF(A:A,A2)>1'],
-        ['7–9', 'Join Names / Email / Filter+Sort', 'TRIM(A2&" "&B2)  |  TEXTBEFORE(A2,"@")  |  SORT(FILTER(...),4,-1)'],
-        ['10–12', 'Visible Sum / Safe Div / Month Text', 'SUBTOTAL(9,D2:D100)  |  IFERROR(A2/B2,0)  |  TEXT(A2,"mmm")']
-      ]
-    },
-    labs: [
-      {
-        title: 'All 12 Copy-Ready Reusable Production Formulas (PDF Page 5)',
-        note: 'Keep this sheet bookmarked—it covers almost every daily Excel analyst formula task.',
-        code: `# 1–4. Lookup Patterns
-=XLOOKUP(E2, A:A, C:C, "Not found")
-=INDEX(A:A, MATCH(E2, B:B, 0))
-=INDEX(B2:F10, MATCH(H2, A2:A10, 0), MATCH(H3, B1:F1, 0))
-=VLOOKUP(E2, $A$2:$B$10, 2, TRUE)
-
-# 5–8. Aggregation, Deduplication & Text Cleanup Patterns
-=SUMIFS(D:D, A:A, "East", B:B, ">=100")
-=COUNTIF(A:A, A2) > 1
-=TRIM(A2 & " " & B2)
-=TEXTBEFORE(A2, "@")
-
-# 9–12. Dynamic Reporting & Safe Formatting Patterns
-=SORT(FILTER(A2:D100, D2:D100="East"), 4, -1)
-=SUBTOTAL(9, D2:D100)
-=IFERROR(A2 / B2, 0)
-=TEXT(A2, "mmm")              # Output is display TEXT ("Oct"), not a real date!`
-      }
-    ]
-  },
-  {
-    id: '10',
-    numLabel: 'Ch 10',
-    seal: '選',
-    shortTitle: 'Which Graph When?',
-    fullTitle: '10. Which Excel Chart to Use When? (Visual Decision Guide)',
-    tagline: 'Choose the right graph in 3 seconds by question type — never build a messy 3D pie again',
-    accent: '#C84B31',
-    voiceSummary:
-      'Picking the wrong Excel chart ruins even great data analysis. Start with one question: what story are you telling? For comparisons, use Column or Horizontal Bar if names are long. For trends over time, use Line or Area charts. For part-to-whole shares with 2 to 5 slices, use Pie or Doughnut—or Stacked Column/Treemap when you have more groups. For relationships, use Scatter or Bubble. For spread and outliers, use Histogram or Box and Whisker. And for profit walks or 80/20 root-cause analysis, use Waterfall, Funnel, or Pareto.',
-    concepts: [
-      {
-        heading: 'The 4-Family Chart Chooser (Ask: What Is Your Question?)',
-        items: [
-          '**1. Comparison ("Who is biggest?"):** Use **Clustered Column** (3–8 short categories) or **Horizontal Bar** (long text labels or 8+ items).',
-          '**2. Trend Over Time ("How is it changing?"):** Use **Line Chart** for rates/KPIs and **Area / Stacked Area** for cumulative volume across months/years.',
-          '**3. Part-to-Whole Share ("What makes up 100%?"):** Use **Pie / Doughnut** ONLY for 2–5 categories! Use **100% Stacked Bar** or **Treemap / Sunburst** for 6+ or nested groups.',
-          '**4. Relationship, Distribution & Bridge:** **Scatter / Bubble** (correlation), **Combo** (2 scales), **Histogram / Box & Whisker** (spread & outliers), **Waterfall** (opening → closing bridge), **Pareto** (80/20 causes), **Funnel** (stage drop-off).'
-        ]
-      },
-      {
-        heading: '5 Chart Mistakes That Fail Analyst Interviews',
-        items: [
-          '**Trap 1 — 8+ Slice Pie Charts:** Human eyes cannot judge thin pie angles—switch to a sorted **Horizontal Bar** or **Treemap**.',
-          '**Trap 2 — 3D Charts:** Tilted 3D bars/pies distort size visually and are banned in executive dashboards.',
-          '**Trap 3 — Dual Scale on One Y-Axis:** Never plot `₹50,00,000 Revenue` next to `12% Margin` on one axis (`12%` flattens to zero!)—use a **Combo Chart with Secondary Axis**.',
-          '**Trap 4 — Line Chart for Unordered Categories:** Lines imply time/sequence—never connect `"Mumbai → Delhi → Pune"` with a line! Use **Column/Bar** instead.',
-          '**Trap 5 — Bar Charts Truncated Not Starting at Zero:** Always start Column/Bar axes at `0` so bar length stays honest!'
-        ]
-      }
-    ],
-    comparisonTable: {
-      title: '1-Second Master Chart Selector Matrix',
-      headers: ['Your Goal', 'Best Excel Chart(s)', 'Data Shape Required', 'Avoid Using'],
-      rows: [
-        ['Compare categories', 'Clustered Column / Horizontal Bar', '1 Category + 1 Value', 'Line Chart / 12-slice Pie'],
-        ['Trend over time', 'Line / Multi-Line / Area', 'Date/Time + 1+ Metrics', 'Unordered Pie / Scattered Bars'],
-        ['Share of 100% total', 'Pie / Doughnut (<=5) or Stacked Column', '2–5 Slices summing to 100%', 'Pie when slices > 5 or sum ≠ 100%'],
-        ['Two metrics, two scales', 'Combo (Clustered Col + Line 2nd Axis)', 'Category + Big ₹ + Small %', 'Single-axis Clustered Column'],
-        ['Correlation (X vs Y)', 'Scatter (XY) / Bubble (X, Y, Size)', '2 or 3 Numeric columns', 'Category Bar Chart'],
-        ['Distribution & outliers', 'Histogram / Box & Whisker', '1 Numeric col (optional group)', 'Line/Bar averages alone'],
-        ['Bridge / Funnel / 80-20', 'Waterfall / Funnel / Pareto / Treemap', 'Steps, stages, or hierarchy', 'Plain Pie or Line']
+        ['Compare values across categories', 'Clustered Column (short labels) / Horizontal Bar (long)', 'Line Chart or 10-slice Pie'],
+        ['Show trend over time', 'Line / Multi-Line / Stacked Area', 'Pie Chart or Bar for 24+ months'],
+        ['Share of 100% total', 'Pie/Doughnut (<=5 slices) / 100% Stacked / Treemap', 'Pie when >5 slices or sums ≠ 100%'],
+        ['Two metrics with totally different scales', 'Combo Chart (Clustered Column + Line on 2nd Axis)', 'Both on a single Y-axis'],
+        ['Correlation (2–3 numbers) / Distribution', 'Scatter (XY) / Bubble / Histogram / Box & Whisker', 'Category bars for continuous spread'],
+        ['Net profit bridge / Funnel / 80-20 Pareto', 'Waterfall (Set Opening & Net as Total) / Funnel / Pareto', 'Plain Stacked Bars']
       ]
     },
     visualCharts: [
       {
         id: 'decision-compare-vs-trend',
         family: 'Decision',
-        name: 'Categories vs Time Rule',
+        name: '1. Categories vs Time Rule',
         type: 'bar_vs_line',
-        when: 'Use Bars/Columns for distinct categories; use Lines ONLY when X has a natural time/numeric order.',
-        data: 'Discrete Labels → Column/Bar | Continuous Dates → Line',
+        when: 'Use Bars/Columns for distinct categories; use Lines ONLY when X has a natural time or continuous order.',
+        data: 'Discrete Labels → Column/Bar | Ordered Dates → Line',
         avoid: 'Connecting unrelated cities or products with a continuous line'
       },
       {
         id: 'decision-pie-vs-bar',
         family: 'Decision',
-        name: '<=5 Slices vs Many Categories',
+        name: '2. Pie (<=5 Slices) vs Sorted Bar',
         type: 'pie_limit',
-        when: 'Pie/Doughnut shines ONLY for 2–5 bold shares. For 6+ groups, switch to a sorted Horizontal Bar.',
-        data: '2–5 Categories summing to 100% vs 6+ ranked categories',
-        avoid: 'Tiny 10-slice rainbow pie charts that require squinting at legends'
+        when: 'Pie/Doughnut works ONLY for 2–5 clear shares. For 6+ categories, switch immediately to a sorted Horizontal Bar.',
+        data: '2–5 Categories summing to 100% vs 6+ ranked items',
+        avoid: 'Tiny 10-slice rainbow pie charts that force legend squinting'
       },
       {
         id: 'decision-combo-dual',
-        family: 'Decision',
-        name: 'Two Different Scales → Combo Chart',
+        family: 'Dual Scale',
+        name: '3. Two Scales Rule → Combo Chart',
         type: 'combo',
-        when: 'Whenever one metric is huge (Sales ₹) and the other is tiny (Growth % or Margin %), put the Line on a Secondary Axis.',
+        when: 'Whenever one metric is large (Revenue ₹) and another is tiny (Margin % or Growth %), place the Line on a Secondary Axis.',
         data: '1 Category + Volume (₹) + Rate (%)',
-        avoid: 'Plotting Revenue & % Margin on the same Y-axis (the % line vanishes at bottom!)'
+        avoid: 'Plotting Revenue & % Margin on the same Y-axis (the % line flattens at zero!)'
       },
       {
         id: 'decision-bridge-vs-total',
-        family: 'Decision',
-        name: 'Net Bridge → Waterfall vs Plain Bars',
+        family: 'Bridge / Walk',
+        name: '4. Net Bridge Rule → Waterfall',
         type: 'waterfall',
-        when: 'Show how an Opening balance rises (+Revenue) and drops (-Costs) step-by-step to Net Ending value.',
-        data: 'Opening Total + Positive/Negative Changes + Final Total',
-        avoid: 'Regular Stacked Bars when you have both positive and negative movements'
-      }
-    ],
-    labs: [
-      {
-        title: 'Excel Prep Formulas Before Inserting Key Charts',
-        note: 'Clean sorted helper summaries make your Column, Pareto, and Histogram charts sharp automatically.',
-        code: `# 1. Sort Categories Descending Before Bar/Pareto Chart (Dynamic Array)
-=SORTBY(A2:B10, B2:B10, -1)
-
-# 2. Compute Cumulative % Column for a Pareto 80/20 Chart
-=SUM($B$2:B2) / SUM($B$2:$B$10)
-
-# 3. Compute Pearson R Before Inserting a Scatter (XY) + Trendline
-=CORREL(B2:B100, C2:C100)
-
-# 4. Prepare Histogram Bin Counts When Using Legacy Excel
-=FREQUENCY(B2:B100, E2:E6)`
-      }
-    ]
-  },
-  {
-    id: '11',
-    numLabel: 'Ch 11',
-    seal: '図',
-    shortTitle: 'Core Charts (8 Slides)',
-    fullTitle: '11. Visual Washi Gallery: Core Excel Charts (Comparison, Trend, Share & XY)',
-    tagline: '8 essential visual Washi slides showing exact chart look, when to use, data shape & mistakes to skip',
-    accent: '#4F775A',
-    voiceSummary:
-      'These 8 core charts handle 80 percent of all business reporting in Excel. Clustered Column compares categories side-by-side, while Horizontal Bar handles long product or state names cleanly. Stacked and 100-percent Stacked Columns show part-to-whole composition across periods. Line and Area charts track trends over time. Pie and Doughnut show 2 to 5 simple shares, while Scatter and Bubble charts expose numeric correlations and 3-variable clusters.',
-    concepts: [
-      {
-        heading: 'How to Read Each Washi Visual Slide Below',
-        items: [
-          '**Insert → Charts in Excel:** Every slide below shows the exact Washi ink diagram, **When to Use**, **Data Shape**, and **Avoid** rule.',
-          '**Formatting Tip:** Remove chart junk—turn off heavy gridlines, label direct data values where helpful, and title every chart with the **key takeaway** (e.g., *"Search Converts 3× Higher Than Ads"* rather than just *"Marketing Chart"*).'
-        ]
-      }
-    ],
-    visualCharts: [
+        when: 'Show how an Opening balance rises (+Sales) and drops (-Costs) step-by-step to Net Closing value.',
+        data: 'Opening Total + Signed (+/-) Changes + Final Total',
+        avoid: 'Regular Stacked Bars when you have both positive additions and negative deductions'
+      },
       {
         id: 'clustered-col',
         family: 'Compare',
-        name: '1. Clustered Column Chart',
+        name: '5. Clustered Column Chart',
         type: 'clustered_col',
-        when: 'Compare values cleanly across 3–8 short categories or 2 grouped series side-by-side (e.g., Actual vs Target by Dept).',
+        when: 'Compare values cleanly across 3–8 short categories or 2 grouped series side-by-side (e.g., Actual vs Target by Quarter).',
         data: '1 Category col + 1–3 Numeric cols',
-        avoid: '15+ long category labels (they tilt diagonally and get unreadable)'
+        avoid: '15+ long category labels (they tilt diagonally and become hard to read)'
       },
       {
         id: 'stacked-col',
         family: 'Share & Compare',
-        name: '2. Stacked & 100% Stacked Column',
+        name: '6. Stacked & 100% Stacked Column',
         type: 'stacked_col',
-        when: 'Show BOTH the total height AND the internal mix (or exact % share using 100% Stacked) across months or regions.',
+        when: 'Show BOTH the total height AND internal product mix (or exact % share via 100% Stacked) across periods or regions.',
         data: 'X Category + Series Legend + Values',
-        avoid: 'Comparing middle stacked segments precisely (bases aren’t aligned!)'
+        avoid: 'Comparing middle stacked blocks precisely (their baselines aren’t aligned!)'
       },
       {
         id: 'horizontal-bar',
         family: 'Compare',
-        name: '3. Horizontal Bar Chart (Clustered/Stacked)',
+        name: '7. Horizontal Bar Chart (Clustered/Stacked)',
         type: 'horizontal_bar',
-        when: 'Ranked top-10 lists, survey rankings, or anytime category names are long (e.g., "Gurgaon Sector 56").',
+        when: 'Ranked Top-N lists, survey responses, or anytime category labels are long (e.g., "Golf Course Rd", "Gurgaon Sector 56").',
         data: 'Sorted Category names + Value col',
         avoid: 'Time series left-to-right (time naturally belongs on horizontal X-axis!)'
       },
       {
         id: 'line-chart',
         family: 'Trend',
-        name: '4. Line & Multi-Line Chart',
+        name: '8. Line & Multi-Line Chart',
         type: 'line_chart',
-        when: 'Track continuous trends over Days, Months, Quarters, or Years—especially comparing 2–4 trend lines together.',
+        when: 'Track continuous trends over Days, Months, Quarters, or Years—especially comparing 2–4 lines on the same timeline.',
         data: 'Ordered Time col + 1–4 Numeric series',
-        avoid: 'Plotting 8+ spaghetti lines on one chart or unordered categories'
+        avoid: 'Plotting 8+ overlapping spaghetti lines or unordered categories'
       },
       {
         id: 'area-chart',
         family: 'Trend & Volume',
-        name: '5. Area & Stacked Area Chart',
+        name: '9. Area & Stacked Area Chart',
         type: 'area_chart',
-        when: 'Emphasize cumulative volume/magnitude growth over time (e.g., Total Revenue stacked by Product Line over 12 months).',
+        when: 'Emphasize cumulative volume growth over time (e.g., Total Revenue stacked by Channel across 12 months).',
         data: 'Time col + Cumulative non-negative metrics',
-        avoid: 'Overlapping non-stacked areas that hide smaller series behind big ones'
+        avoid: 'Overlapping non-stacked areas that hide smaller channels behind bigger ones'
       },
       {
         id: 'pie-doughnut',
         family: 'Share',
-        name: '6. Pie & Doughnut Chart',
+        name: '10. Pie & Doughnut Chart',
         type: 'pie_doughnut',
-        when: 'Show a quick 2–5 slice breakdown of a 100% whole (Doughnut leaves a crisp center for the Total KPI!).',
+        when: 'Show a crisp 2–5 slice breakdown of a 100% whole (Doughnut gives you a clean center for the Total KPI!).',
         data: '2–5 Positive Categories summing to 100%',
-        avoid: 'More than 5 slices, negative values, or 3D tilted explosions'
+        avoid: 'More than 5 slices, negative values, or 3D exploded tilt'
       },
       {
         id: 'scatter-xy',
         family: 'Relationship',
-        name: '7. Scatter (XY) Plot + Trendline',
+        name: '11. Scatter (XY) Plot + Trendline',
         type: 'scatter_xy',
-        when: 'Spot correlations, clusters, and outliers between two numeric variables (e.g., Area Sqft vs Property Price) + R² Trendline.',
+        when: 'Spot correlations, clusters, and outliers between two numeric variables (e.g., Area Sqft vs Price) + R² Trendline.',
         data: '2 Numeric columns (X number, Y number)',
-        avoid: 'Passing text categories as X (Excel silently treats X as 1, 2, 3!)'
+        avoid: 'Passing text categories as X (Excel silently turns X into 1, 2, 3!)'
       },
       {
         id: 'bubble-chart',
         family: 'Relationship',
-        name: '8. Bubble Chart (3-Variable XY)',
+        name: '12. Bubble Chart (3-Variable XY)',
         type: 'bubble_chart',
-        when: 'Extend a Scatter Plot with a 3rd numeric dimension controlling bubble area (e.g., Ad Spend × Conversions × Revenue).',
+        when: 'Extend a Scatter Plot with a 3rd numeric variable controlling bubble area (e.g., Ad Spend × Conversions × Revenue).',
         data: '3 Numeric columns (X, Y, Size)',
-        avoid: 'Too many overlapping bubbles without transparency / data labels'
-      }
-    ],
-    labs: [
-      {
-        title: 'Quick Excel Data Prep for Stacked, Doughnut & Scatter Charts',
-        note: 'Clean helper formulas to prevent common Excel plotting bugs.',
-        code: `# 1. Rank Top-N Before Inserting Horizontal Bar (Keeps bars ordered cleanly!)
-=TAKE(SORTBY(A2:B20, B2:B20, -1), 8)
-
-# 2. Doughnut Total Center Label (Link a TextBox directly to this cell!)
-=TEXT(SUM(B2:B5), "₹#,##0")
-
-# 3. Correlation Strength Check Before Adding Scatter Trendline
-=CORREL(B2:B100, C2:C100)     # Close to +1 or -1 = strong linear relationship`
-      }
-    ]
-  },
-  {
-    id: '12',
-    numLabel: 'Ch 12',
-    seal: '析',
-    shortTitle: 'Analyst Charts (7 Slides)',
-    fullTitle: '12. Visual Washi Gallery: Advanced Analyst Charts (Combo, Bridge, Distribution & Hierarchy)',
-    tagline: '7 high-impact Excel charts—Combo, Histogram, Box & Whisker, Waterfall, Pareto, Funnel & Hierarchy/Maps/Sparklines',
-    accent: '#2B5B84',
-    voiceSummary:
-      'Advanced analyst charts answer questions basic bars cannot. Combo charts put Revenue bars and Growth percent lines on dual axes. Histograms group raw numbers into frequency bins, while Box and Whisker plots reveal medians, quartiles, and extreme outliers at a glance. Waterfall charts walk an opening figure step-by-step to an ending total, Pareto charts spotlight the vital 20 percent causing 80 percent of impact, Funnel charts track pipeline drop-off, and Treemap, Sunburst, Radar, Maps, and Sparklines handle hierarchies, multi-KPI scorecards, and inline tables.',
-    concepts: [
-      {
-        heading: 'Modern Excel Built-In Analyst Charts (Excel 2016+ & 365)',
-        items: [
-          '**Waterfall, Funnel, Histogram, Box & Whisker, Pareto, Treemap & Sunburst** are all built straight into `Insert → Charts`—no messy workaround tables needed!',
-          '**Waterfall Pro Tip:** Right-click Opening, Subtotals, and Final Net Total bars and choose **`Set as Total`** so they anchor to zero cleanly instead of floating!'
-        ]
-      }
-    ],
-    visualCharts: [
+        avoid: 'Dense overlapping bubbles without transparency or labels'
+      },
       {
         id: 'combo-dual',
         family: 'Dual Scale',
-        name: '9. Combo Chart (Column + Line + 2nd Axis)',
+        name: '13. Combo Chart (Column + Line + 2nd Axis)',
         type: 'combo',
-        when: 'Compare two completely different units together—e.g., Monthly Revenue Bars (₹) + Conversion / Growth % Line on a Secondary Axis.',
+        when: 'Pair Column Volume (₹) on the Primary Left Y-axis with Growth/Margin % Line on the Secondary Right Y-axis.',
         data: '1 Category + Large Scale Col + Small % Col',
-        avoid: 'Using two different scales on a single shared Y-axis'
+        avoid: 'Leaving both different scales on a single shared Y-axis'
       },
       {
         id: 'histogram',
         family: 'Distribution',
-        name: '10. Histogram (Frequency Bins)',
+        name: '14. Histogram (Frequency Bins)',
         type: 'histogram',
-        when: 'Inspect distribution shape (bell curve vs right-skewed), peak range, and gaps across continuous values like Salaries or Ages.',
-        data: '1 Continuous Numeric column (100+ values recommended)',
-        avoid: 'Using Histogram for categorical names (that is a Column Chart!)'
+        when: 'Inspect numeric distribution shape (bell curve vs skewed), peak buckets, and gaps across Salaries, Ages, or Scores.',
+        data: '1 Continuous Numeric column (100+ values ideal)',
+        avoid: 'Using Histogram for text categories (use a Column Chart for text!)'
       },
       {
         id: 'box-whisker',
         family: 'Distribution',
-        name: '11. Box & Whisker Plot (Quartiles + Outliers)',
+        name: '15. Box & Whisker Plot (Quartiles + Outliers)',
         type: 'box_whisker',
-        when: 'Compare Median, Q1–Q3 middle 50% spread, and extreme outlier dots across groups (e.g., Salaries across IT, HR, Sales).',
+        when: 'Compare Median, Q1–Q3 middle 50% spread, and outlier dots across groups (e.g., Salary distribution across IT, HR, Sales).',
         data: '1 Category (optional) + 1 Numeric value col',
-        avoid: 'Tiny 3-row datasets where quartiles carry no meaning'
+        avoid: 'Tiny 3-row tables where quartiles have no statistical meaning'
       },
       {
         id: 'waterfall',
         family: 'Bridge / Walk',
-        name: '12. Waterfall Chart (Profit / Headcount Bridge)',
+        name: '16. Waterfall Chart (Profit / Budget Bridge)',
         type: 'waterfall',
-        when: 'Explain how an Opening figure becomes a Closing figure step-by-step (+Sales, +Upsells, -Returns, -Costs = Net Profit).',
+        when: 'Walk step-by-step from Opening balance to Ending balance across additions (+Sales/+Upsell) and subtractions (-Cost/-Returns).',
         data: 'Sequential Step labels + Signed (+/-) Values',
-        avoid: 'Forgetting to right-click Opening/Ending bars → "Set as Total"!'
+        avoid: 'Forgetting to right-click Opening/Ending bars → "Set as Total"'
       },
       {
         id: 'pareto',
         family: 'Root Cause 80/20',
-        name: '13. Pareto Chart (Sorted Bars + Cumulative %)',
+        name: '17. Pareto Chart (Sorted Bars + Cumulative %)',
         type: 'pareto',
-        when: 'Run 80/20 analysis—immediately see which vital 20% of defects, SKUs, or customers create 80% of complaints or revenue.',
+        when: 'Run 80/20 root-cause analysis—spot which vital 20% of defects, SKUs, or customers drive 80% of complaints or revenue.',
         data: '1 Defect/Category col + Frequency/Impact col',
         avoid: 'Unsorted bars (Excel auto-sorts highest-to-lowest in built-in Pareto!)'
       },
       {
         id: 'funnel',
         family: 'Pipeline Flow',
-        name: '14. Funnel Chart (Conversion Drop-Off)',
+        name: '18. Funnel Chart (Conversion Drop-Off)',
         type: 'funnel',
-        when: 'Track sequential shrinkage across a single flow: Website Visits → Leads → Demos → Proposals → Closed Won.',
+        when: 'Track sequential shrinkage across a sales/product pipeline: Visits → Leads → Demos → Closed Won.',
         data: 'Ordered Stages (largest at top → smallest) + Counts',
-        avoid: 'Unordered stages or steps where counts increase mid-flow'
+        avoid: 'Unordered steps or workflows where stage counts increase mid-way'
       },
       {
         id: 'hierarchy-map-spark',
         family: 'Hierarchy · Geo · Micro',
-        name: '15. Treemap, Sunburst, Radar, Map & Sparklines',
+        name: '19. Treemap, Sunburst, Radar, Map & Sparklines',
         type: 'hierarchy_micro',
-        when: 'Treemap/Sunburst show nested hierarchies (Region→City); Filled Map plots states/countries; Radar compares 5 KPIs; Sparklines embed mini-trends inside table rows!',
-        data: 'Hierarchy cols (Treemap) | Geo names (Map) | Row trends (Sparkline)',
-        avoid: 'Sunburst with 4+ deep unreadable rings or Maps with ambiguous city names'
+        when: 'Treemap/Sunburst show nested hierarchies (Region→City); Filled Map plots states/countries; Radar compares 5 KPIs; Sparklines embed mini-trends inside cells!',
+        data: 'Hierarchy cols (Treemap) | Geo names (Map) | Row series (Sparkline)',
+        avoid: 'Sunburst with 4+ deep unreadable rings or ambiguous city names in Map'
       }
     ],
     labs: [
       {
-        title: 'Analyst Formulas Supporting Box Plot, Histogram, Waterfall & Sparklines',
-        note: 'Excel computes quartiles, correlations & bins natively to back up every visual slide.',
-        code: `# 1. Verify Exact Numbers Behind a Box & Whisker Plot
-=MIN(B2:B100)
-=QUARTILE.INC(B2:B100, 1)    # Q1 (25th percentile)
-=MEDIAN(B2:B100)              # Q2 (50th percentile)
-=QUARTILE.INC(B2:B100, 3)    # Q3 (75th percentile)
-=MAX(B2:B100)
+        title: 'Excel Chart Prep Formulas (Pareto %, Top-N Bar, Box Quartiles, CORREL & FREQUENCY)',
+        note: 'Clean helper formulas to back up every chart slide cleanly.',
+        code: `# 1. Sort Top-8 Categories Before Horizontal Bar Chart
+=TAKE(SORTBY(A2:B20, B2:B20, -1), 8)
 
-# 2. Check Waterfall Net Bridge Integrity (Must equal Closing Total!)
-=SUM(B2:B7)                   # Opening + Signed Changes = Closing Total
+# 2. Pareto Cumulative % Helper & Correlation Check
+=SUM($B$2:B2) / SUM($B$2:$B$10)
+=CORREL(B2:B100, C2:C100)
 
-# 3. Sparklines Quick Tip (Insert -> Sparklines -> Line / Column / Win-Loss)
-# Select horizontal data range (e.g. Jan:Jun = B2:G2) -> Location Range = H2`
+# 3. Verify Box & Whisker Numbers + Waterfall Bridge Total + Histogram Bins
+=QUARTILE.INC(B2:B100, 1)  |  =MEDIAN(B2:B100)  |  =QUARTILE.INC(B2:B100, 3)
+=FREQUENCY(B2:B100, E2:E6)`
       }
     ]
   }

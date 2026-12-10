@@ -548,7 +548,7 @@ export default function App() {
       return {
         mode: 'excel',
         seal: '表',
-        subLabel: 'Excel Mastery & Visual Chart Slides (12 Chapters · 01–12)',
+        subLabel: 'Excel Mastery: All Formulas, Shortcuts & Visual Charts (3 Chapters · 01–03)',
         chapters: EXCEL_CHAPTERS,
         chapterIdx: idx,
         activeChapter: EXCEL_CHAPTERS[idx] || EXCEL_CHAPTERS[0],
@@ -832,9 +832,9 @@ export default function App() {
             onClick={() => handleToggleFullscreenOrSwitch('excel')}
           >
             <span>
-              📊 Excel<span className="hide-xs"> · Charts</span>
+              📊 Excel<span className="hide-xs"> · All-in-1</span>
             </span>
-            <span className="mode-pill-tag">12 Ch</span>
+            <span className="mode-pill-tag">3 Ch</span>
           </button>
         </div>
 

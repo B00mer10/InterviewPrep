@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { formatVoiceLabel, isSpeechSupported, speakQuestionSlide, stopSpeaking } from '../utils/naturalVoice.js';
 
 function WashiChartBackdrop() {
@@ -77,11 +77,7 @@ function AnimatedWashiChartSvg({ type }) {
               points="210,126 242,102 272,110 302,74 328,58"
             />
             {[
-              [210, 126],
-              [242, 102],
-              [272, 110],
-              [302, 74],
-              [328, 58]
+              [210, 126], [242, 102], [272, 110], [302, 74], [328, 58]
             ].map(([cx, cy], i) => (
               <circle key={i} cx={cx} cy={cy} r="4.5" fill="#FFFDF8" stroke="#C84B31" strokeWidth="2.2" />
             ))}
@@ -622,6 +618,7 @@ export function ExcelWashiCharts({
   const [slideIdx, setSlideIdx] = useState(0);
   const [animKey, setAnimKey] = useState(1);
   const [isSpeakingSlide, setIsSpeakingSlide] = useState(false);
+  const touchStartRef = useRef(null);
 
   if (!charts || charts.length === 0) return null;
 
@@ -635,7 +632,34 @@ export function ExcelWashiCharts({
     setAnimKey((k) => k + 1);
   };
 
+  const goPrevChart = () => {
+    if (safeIdx > 0) selectSlide(safeIdx - 1);
+  };
+
+  const goNextChart = () => {
+    if (safeIdx < charts.length - 1) selectSlide(safeIdx + 1);
+  };
+
   const replayVisual = () => setAnimKey((k) => k + 1);
+
+  const handleTouchStart = (e) => {
+    const t = e.touches?.[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = (e) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const t = e.changedTouches?.[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) >= 58 && Math.abs(dy) < 48) {
+      if (dx < 0) goNextChart();
+      else goPrevChart();
+    }
+  };
 
   const toggleListenSlide = () => {
     if (isSpeakingSlide) {
@@ -661,157 +685,186 @@ export function ExcelWashiCharts({
 
   return (
     <section className="xl-washi-deck-wrap" aria-label={chapterTitle}>
-      {/* Compact Chart Selector Ribbon */}
-      <div className="xl-slide-picker-bar">
-        <div className="xl-slide-picker-pills">
-          {charts.map((c, idx) => (
-            <button
-              key={c.id}
-              type="button"
-              className={`washi-filter-chip ${idx === safeIdx ? 'active' : ''}`}
-              onClick={() => selectSlide(idx)}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
+      {/* Desktop Compact Chart Selector Pills (Exact .topic-strip look!) */}
+      <nav className="topic-strip" aria-label="Select Excel Chart Slide">
+        {charts.map((c, idx) => (
+          <button
+            key={c.id}
+            type="button"
+            className={`topic-pill ${idx === safeIdx ? 'active' : ''}`}
+            onClick={() => selectSlide(idx)}
+          >
+            <span className="topic-kanji">図</span>
+            <span>{c.name}</span>
+          </button>
+        ))}
+      </nav>
 
-        <button type="button" className="w-btn w-btn-vermilion" onClick={replayVisual} title="Replay Chart Animation">
-          ↻ Replay Visual
-        </button>
+      {/* Mobile Compact Chart Dropdown */}
+      <div className="mobile-topic-bar">
+        <span className="topic-kanji" style={{ fontSize: 12, padding: '4px 7px' }}>
+          図
+        </span>
+        <select
+          aria-label="Select Excel Chart Slide"
+          className="mobile-topic-select"
+          value={safeIdx}
+          onChange={(e) => selectSlide(Number(e.target.value))}
+        >
+          {charts.map((c, idx) => (
+            <option key={c.id} value={idx}>
+              {c.name} ({c.family})
+            </option>
+          ))}
+        </select>
       </div>
 
-      {/* True 2-Column Interview-Style Washi Slide Stage */}
-      <article className="slide-stage xl-washi-slide-stage" aria-live="polite">
-        <div>
-          <div className="slide-header">
-            <div className="slide-meta-pills">
-              <span className="cat-pill">
-                {chart.family} · Visual Washi Chart Slide
-              </span>
-            </div>
+      {/* True Interview-Style .deck-workspace with Flanking Side Arrows + Touch Swipe (NO Extra Next Bar!) */}
+      <main className="deck-workspace" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+        <button
+          type="button"
+          className="side-nav-arrow"
+          onClick={goPrevChart}
+          disabled={safeIdx === 0}
+          aria-label="Previous Chart"
+          title="Previous Chart"
+        >
+          ‹
+        </button>
 
-            <div className="slide-header-right">
-              {isSpeechSupported() && (
-                <div className="listen-group">
-                  <button
-                    type="button"
-                    className={`voice-btn ${isSpeakingSlide ? 'speaking' : ''}`}
-                    onClick={toggleListenSlide}
-                  >
-                    {isSpeakingSlide ? '⏹ Stop Slide' : '🔊 Listen Slide'}
-                  </button>
-                  {isSpeakingSlide && voices.length > 0 && (
-                    <div className="listen-options-pill">
-                      <select
-                        aria-label="Select voice"
-                        className="slide-voice-select"
-                        value={selectedVoice}
-                        onChange={(e) => onSelectVoice?.(e.target.value)}
-                      >
-                        {voices.slice(0, 15).map((v) => (
-                          <option key={v.name} value={v.name}>
-                            {formatVoiceLabel(v)}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        className="slide-rate-chip"
-                        onClick={() =>
-                          onChangeRate?.(playbackRate >= 1.5 ? 0.9 : Number((playbackRate + 0.25).toFixed(2)))
-                        }
-                      >
-                        {playbackRate}x
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="hanko-badge">
-                <span>図</span>
-                <span>
-                  Slide {safeIdx + 1} / {charts.length}
+        <article className="slide-stage xl-washi-slide-stage" aria-live="polite">
+          <div>
+            <div className="slide-header">
+              <div className="slide-meta-pills">
+                <span className="cat-pill">
+                  {chart.family} · Visual Washi Chart Slide
                 </span>
               </div>
+
+              <div className="slide-header-right">
+                {isSpeechSupported() && (
+                  <div className="listen-group">
+                    <button
+                      type="button"
+                      className={`voice-btn ${isSpeakingSlide ? 'speaking' : ''}`}
+                      onClick={toggleListenSlide}
+                    >
+                      {isSpeakingSlide ? '⏹ Stop' : '🔊 Listen'}
+                    </button>
+                    {isSpeakingSlide && voices.length > 0 && (
+                      <div className="listen-options-pill">
+                        <select
+                          aria-label="Select voice"
+                          className="slide-voice-select"
+                          value={selectedVoice}
+                          onChange={(e) => onSelectVoice?.(e.target.value)}
+                        >
+                          {voices.slice(0, 15).map((v) => (
+                            <option key={v.name} value={v.name}>
+                              {formatVoiceLabel(v)}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className="slide-rate-chip"
+                          onClick={() =>
+                            onChangeRate?.(playbackRate >= 1.5 ? 0.9 : Number((playbackRate + 0.25).toFixed(2)))
+                          }
+                        >
+                          {playbackRate}x
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="w-btn w-btn-vermilion"
+                  onClick={replayVisual}
+                  title="Replay Visual Animation"
+                >
+                  ↻ Replay
+                </button>
+
+                <div className="hanko-badge">
+                  <span>図</span>
+                  <span>
+                    Chart {safeIdx + 1} / {charts.length}
+                  </span>
+                </div>
+              </div>
             </div>
+
+            <h2 className="question-title">{chart.name}</h2>
           </div>
 
-          <h2 className="question-title">{chart.name}</h2>
-        </div>
-
-        <div className="slide-grid">
-          {/* LEFT COLUMN: Clear Spoken Guide + Data Requirement + Avoid Mistake */}
-          <section className="panel-card panel-left">
-            <div className="panel-body">
-              <div className="panel-heading" style={{ color: '#355070' }}>
-                <span>When to Use This Graph</span>
-                <span style={{ fontSize: 12, color: '#55514a', fontWeight: 600 }}>
-                  {safeIdx + 1} of {charts.length}
-                </span>
-              </div>
-
-              <p className="spoken-text">{chart.when}</p>
-
-              <div className="text-concept-note">
-                <div style={{ fontWeight: 800, color: '#355070', marginBottom: 4, fontFamily: 'sans-serif' }}>
-                  Data Shape Required in Excel:
+          <div className="slide-grid">
+            {/* LEFT COLUMN: Spoken Usage + Data Shape + Avoid Rule */}
+            <section className="panel-card panel-left">
+              <div className="panel-body">
+                <div className="panel-heading" style={{ color: '#355070' }}>
+                  <span>When to Use This Graph</span>
+                  <span style={{ fontSize: 12, color: '#55514a', fontWeight: 600 }}>
+                    Slide {safeIdx + 1} / {charts.length}
+                  </span>
                 </div>
-                {chart.data}
+
+                <p className="spoken-text">{chart.when}</p>
+
+                <div className="text-concept-note">
+                  <div style={{ fontWeight: 800, color: '#355070', marginBottom: 4, fontFamily: 'sans-serif' }}>
+                    Data Shape Required in Excel:
+                  </div>
+                  {chart.data}
+                </div>
               </div>
-            </div>
 
-            <div className="example-box">
-              <div className="example-label">⚠ Avoid / Common Mistake</div>
-              <div>{chart.avoid}</div>
-            </div>
-          </section>
-
-          {/* RIGHT COLUMN: Animated Washi Ink Illustration (Keyed to Replay Cleanly!) */}
-          <section key={`${chart.id}-${animKey}`} className="panel-card panel-right">
-            <div className="panel-body" style={{ paddingBottom: 8 }}>
-              <div className="panel-heading" style={{ color: '#C84B31' }}>
-                <span>Visual Example</span>
-                <span style={{ fontSize: 12, color: '#55514a', fontWeight: 600 }}>
-                  Animated Story
-                </span>
+              <div className="example-box">
+                <div className="example-label">⚠ Avoid / Common Mistake</div>
+                <div>{chart.avoid}</div>
               </div>
-              <div className="washi-canvas-wrap">
-                <AnimatedWashiChartSvg type={chart.type} />
+            </section>
+
+            {/* RIGHT COLUMN: Animated Washi Ink Illustration (Keyed to Replay Cleanly!) */}
+            <section key={`${chart.id}-${animKey}`} className="panel-card panel-right">
+              <div className="panel-body" style={{ paddingBottom: 8 }}>
+                <div className="panel-heading" style={{ color: '#C84B31' }}>
+                  <span>Visual Example</span>
+                  <span style={{ fontSize: 12, color: '#55514a', fontWeight: 600 }}>
+                    Animated Story
+                  </span>
+                </div>
+                <div className="washi-canvas-wrap">
+                  <AnimatedWashiChartSvg type={chart.type} />
+                </div>
               </div>
-            </div>
 
-            <div className="visual-caption-box">
-              <strong>Takeaway:</strong> {chart.when}
-            </div>
-          </section>
-        </div>
+              <div className="visual-caption-box">
+                <strong>Takeaway:</strong> {chart.when}
+              </div>
+            </section>
+          </div>
 
-        <footer className="xl-slide-nav-bar">
-          <button
-            type="button"
-            className="w-btn"
-            onClick={() => selectSlide(Math.max(0, safeIdx - 1))}
-            disabled={safeIdx === 0}
-          >
-            ← Prev Chart
-          </button>
+          <footer className="slide-footer">
+            <span>Made by Girish Sabale · Washi Ink Edition</span>
+            <span className="desktop-hint">1 Chart Per Page · Click Any Pill or ‹ / › Arrows</span>
+            <span className="mobile-hint">Swipe ‹ / › or choose from chart dropdown</span>
+          </footer>
+        </article>
 
-          <span className="xl-slide-nav-count">
-            Chart Slide {safeIdx + 1} / {charts.length}
-          </span>
-
-          <button
-            type="button"
-            className="w-btn w-btn-primary"
-            onClick={() => selectSlide(Math.min(charts.length - 1, safeIdx + 1))}
-            disabled={safeIdx >= charts.length - 1}
-          >
-            Next Chart →
-          </button>
-        </footer>
-      </article>
+        <button
+          type="button"
+          className="side-nav-arrow"
+          onClick={goNextChart}
+          disabled={safeIdx >= charts.length - 1}
+          aria-label="Next Chart"
+          title="Next Chart"
+        >
+          ›
+        </button>
+      </main>
     </section>
   );
 }
