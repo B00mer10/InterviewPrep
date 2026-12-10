@@ -3244,3 +3244,71 @@ html, body, #root {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* =====================================================
+   Excel Parameter Formula Slides (4 Groups)
+   ===================================================== */
+.xl-group-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--washi-card);
+  border: 1.5px solid var(--washi-border);
+  border-radius: 10px;
+}
+
+.xl-param-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.xl-param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #faf6ed;
+  border: 1px solid #e4dac6;
+}
+
+.xl-param-arg {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--vermilion);
+}
+
+.xl-param-desc {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--sumi-ink);
+}
+
+.xl-io-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 12px 12px;
+}
+
+.xl-io-line {
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+.xl-io-line.is-in {
+  background: #eef3f8;
+  border: 1px solid #c9d8e8;
+  color: #243b55;
+}
+
+.xl-io-line.is-out {
+  background: #edf3ee;
+  border: 1px solid #bdd8c5;
+  color: #204529;
+}

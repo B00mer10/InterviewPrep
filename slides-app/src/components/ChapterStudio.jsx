@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { RichText } from '../utils/formatRichText.jsx';
 import { ExcelWashiCharts } from './ExcelWashiCharts.jsx';
+import { ExcelFormulaSlides } from './ExcelFormulaSlides.jsx';
 import { formatVoiceLabel, isSpeechSupported, speakQuestionSlide, stopSpeaking } from '../utils/naturalVoice.js';
 
 export function ChapterStudio({
@@ -141,25 +142,39 @@ export function ChapterStudio({
           <p className="sql-ch-tagline">{chapter.tagline}</p>
         </div>
 
-        <div className="sql-concepts-grid">
-          {chapter.concepts.map((group, gIdx) => (
-            <section key={group.heading} className="sql-concept-card">
-              <div className="sql-concept-header-bar">
-                <span className="sql-concept-idx" style={{ background: chapter.accent }}>
-                  {String(gIdx + 1).padStart(2, '0')}
-                </span>
-                <h2 className="sql-concept-heading">{group.heading}</h2>
-              </div>
-              <ul className="sql-concept-list">
-                {group.items.map((item, idx) => (
-                  <li key={idx}>
-                    <RichText text={item} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        {chapter.concepts && chapter.concepts.length > 0 && (
+          <div className="sql-concepts-grid">
+            {chapter.concepts.map((group, gIdx) => (
+              <section key={group.heading} className="sql-concept-card">
+                <div className="sql-concept-header-bar">
+                  <span className="sql-concept-idx" style={{ background: chapter.accent }}>
+                    {String(gIdx + 1).padStart(2, '0')}
+                  </span>
+                  <h2 className="sql-concept-heading">{group.heading}</h2>
+                </div>
+                <ul className="sql-concept-list">
+                  {group.items.map((item, idx) => (
+                    <li key={idx}>
+                      <RichText text={item} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+
+        {chapter.formulaSlides && chapter.formulaSlides.length > 0 && (
+          <ExcelFormulaSlides
+            key={`f-${chapter.id}`}
+            slides={chapter.formulaSlides}
+            voices={voices}
+            selectedVoice={selectedVoice}
+            playbackRate={playbackRate}
+            onSelectVoice={onSelectVoice}
+            onChangeRate={onChangeRate}
+          />
+        )}
 
         {chapter.comparisonTable && (
           <section className="sql-cmp-card">
@@ -200,8 +215,9 @@ export function ChapterStudio({
           />
         )}
 
-        <div className="sql-labs-stack">
-          {chapter.labs.map((lab, labIdx) => {
+        {chapter.labs && chapter.labs.length > 0 && (
+          <div className="sql-labs-stack">
+            {chapter.labs.map((lab, labIdx) => {
             const rawCode = lab.sql ?? lab.code ?? '';
             const codeLines = rawCode.split('\n');
             return (
@@ -246,8 +262,9 @@ export function ChapterStudio({
                 </div>
               </section>
             );
-          })}
-        </div>
+            })}
+          </div>
+        )}
       </main>
     </div>
   );
