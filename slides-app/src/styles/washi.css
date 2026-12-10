@@ -3145,3 +3145,49 @@ html, body, #root {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.xl-washi-deck-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xl-slide-picker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--washi-card);
+  border: 1.5px solid var(--washi-border);
+  border-radius: 12px;
+}
+
+.xl-slide-picker-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.xl-washi-slide-stage {
+  min-height: 0;
+  padding: 18px 20px 14px;
+}
+
+.xl-slide-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e6dcc8;
+}
+
+.xl-slide-nav-count {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--indigo);
+}

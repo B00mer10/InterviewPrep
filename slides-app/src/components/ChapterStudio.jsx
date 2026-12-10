@@ -191,7 +191,16 @@ export function ChapterStudio({
         )}
 
         {chapter.visualCharts && chapter.visualCharts.length > 0 && (
-          <ExcelWashiCharts charts={chapter.visualCharts} chapterAccent={chapter.accent} />
+          <ExcelWashiCharts
+            key={chapter.id}
+            charts={chapter.visualCharts}
+            chapterTitle={chapter.fullTitle}
+            voices={voices}
+            selectedVoice={selectedVoice}
+            playbackRate={playbackRate}
+            onSelectVoice={onSelectVoice}
+            onChangeRate={onChangeRate}
+          />
         )}
 
         <div className="sql-labs-stack">
