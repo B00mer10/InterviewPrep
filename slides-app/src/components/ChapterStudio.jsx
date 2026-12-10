@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { RichText } from '../utils/formatRichText.jsx';
+import { ExcelWashiCharts } from './ExcelWashiCharts.jsx';
 import { formatVoiceLabel, isSpeechSupported, speakQuestionSlide, stopSpeaking } from '../utils/naturalVoice.js';
 
 export function ChapterStudio({
@@ -187,6 +188,10 @@ export function ChapterStudio({
               </table>
             </div>
           </section>
+        )}
+
+        {chapter.visualCharts && chapter.visualCharts.length > 0 && (
+          <ExcelWashiCharts charts={chapter.visualCharts} chapterAccent={chapter.accent} />
         )}
 
         <div className="sql-labs-stack">

@@ -8,9 +8,11 @@ import { HrUnlockModal } from './components/HrUnlockModal.jsx';
 import { ChapterStudio } from './components/ChapterStudio.jsx';
 import { SqlSchemaExplorer } from './components/SqlSchemaExplorer.jsx';
 import { PythonLibraryExplorer } from './components/PythonLibraryExplorer.jsx';
+import { ExcelReferenceExplorer } from './components/ExcelReferenceExplorer.jsx';
 import { SQL_CHAPTERS } from './data/sqlChaptersData.js';
 import { PYTHON_CHAPTERS } from './data/pythonChaptersData.js';
-import { renderSqlLine, renderPythonLine } from './utils/codeHighlighter.jsx';
+import { EXCEL_CHAPTERS } from './data/excelChaptersData.js';
+import { renderSqlLine, renderPythonLine, renderExcelLine } from './utils/codeHighlighter.jsx';
 import { unlockHrPayload } from './utils/hrVault.js';
 import {
   getBestNaturalVoice,
@@ -23,6 +25,7 @@ import {
 const HR_SESSION_KEY = 'washi_hr_vault_session';
 const SQL_PROGRESS_KEY = 'washi_sql_mastered_chapters_v1';
 const PYTHON_PROGRESS_KEY = 'washi_python_mastered_chapters_v1';
+const EXCEL_PROGRESS_KEY = 'washi_excel_mastered_chapters_v1';
 
 function loadMasteredList(storageKey) {
   try {
@@ -51,7 +54,8 @@ export default function App() {
   const { topics: publicTopics, questions: publicQuestions, hrVault } = deckData;
   const initParams = new URLSearchParams(window.location.search);
   const rawMode = initParams.get('mode');
-  const initMode = rawMode === 'sql' ? 'sql' : rawMode === 'python' ? 'python' : 'interview';
+  const initMode =
+    rawMode === 'sql' ? 'sql' : rawMode === 'python' ? 'python' : rawMode === 'excel' ? 'excel' : 'interview';
   const initChapter = initParams.get('chapter') || '';
   const initTopic = initParams.get('topic') || 'all';
   const initQ = Number(initParams.get('q') || 0);
@@ -63,10 +67,15 @@ export default function App() {
   const [selectedPythonChapter, setSelectedPythonChapter] = useState(() =>
     PYTHON_CHAPTERS.some((c) => c.id === initChapter) ? initChapter : '01'
   );
+  const [selectedExcelChapter, setSelectedExcelChapter] = useState(() =>
+    EXCEL_CHAPTERS.some((c) => c.id === initChapter) ? initChapter : '01'
+  );
   const [sqlSchemaOpen, setSqlSchemaOpen] = useState(false);
   const [pythonLibsOpen, setPythonLibsOpen] = useState(false);
+  const [excelRefOpen, setExcelRefOpen] = useState(false);
   const [sqlMasteredIds, setSqlMasteredIds] = useState(() => loadMasteredList(SQL_PROGRESS_KEY));
   const [pythonMasteredIds, setPythonMasteredIds] = useState(() => loadMasteredList(PYTHON_PROGRESS_KEY));
+  const [excelMasteredIds, setExcelMasteredIds] = useState(() => loadMasteredList(EXCEL_PROGRESS_KEY));
   const [hrQuestions, setHrQuestions] = useState(() => restoreHrFromSession(hrVault));
   const [hrUnlockOpen, setHrUnlockOpen] = useState(
     () => initMode === 'interview' && initTopic === '01' && !restoreHrFromSession(hrVault)
@@ -528,9 +537,38 @@ export default function App() {
     setSleepMinutesLeft(mins > 0 ? mins : null);
   }, []);
 
-  const isStudioMode = activeMode === 'sql' || activeMode === 'python';
+  const isStudioMode = activeMode === 'sql' || activeMode === 'python' || activeMode === 'excel';
 
   const studio = useMemo(() => {
+    if (activeMode === 'excel') {
+      const idx = Math.max(
+        0,
+        EXCEL_CHAPTERS.findIndex((c) => c.id === selectedExcelChapter)
+      );
+      return {
+        mode: 'excel',
+        seal: '表',
+        subLabel: 'Excel Mastery & Visual Chart Slides (12 Chapters · 01–12)',
+        chapters: EXCEL_CHAPTERS,
+        chapterIdx: idx,
+        activeChapter: EXCEL_CHAPTERS[idx] || EXCEL_CHAPTERS[0],
+        selectedChapterId: selectedExcelChapter,
+        setSelectedChapter: setSelectedExcelChapter,
+        masteredIds: excelMasteredIds,
+        setMasteredIds: setExcelMasteredIds,
+        storageKey: EXCEL_PROGRESS_KEY,
+        drawerOpen: excelRefOpen,
+        toggleDrawer: () => setExcelRefOpen((v) => !v),
+        closeDrawer: () => setExcelRefOpen(false),
+        drawerOpenLabel: 'Hide Reference',
+        drawerClosedLabel: '📊 6 Formula Families',
+        badgeSuffix: 'Excel & Visual Charts',
+        labHeadingPrefix: '📊 Excel Formula Lab',
+        terminalFilename: 'excel_cheatsheet.xlsx',
+        renderCodeLine: renderExcelLine,
+        ariaNav: 'Select Excel Chapter'
+      };
+    }
     if (activeMode === 'python') {
       const idx = Math.max(
         0,
@@ -587,7 +625,7 @@ export default function App() {
       renderCodeLine: renderSqlLine,
       ariaNav: 'Select SQL Chapter'
     };
-  }, [activeMode, selectedPythonChapter, pythonMasteredIds, pythonLibsOpen, selectedSqlChapter, sqlMasteredIds, sqlSchemaOpen]);
+  }, [activeMode, selectedExcelChapter, excelMasteredIds, excelRefOpen, selectedPythonChapter, pythonMasteredIds, pythonLibsOpen, selectedSqlChapter, sqlMasteredIds, sqlSchemaOpen]);
 
   const handleToggleStudioMastered = useCallback(
     (id) => {
@@ -640,7 +678,7 @@ export default function App() {
     if (activePill && typeof activePill.scrollIntoView === 'function') {
       activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
     }
-  }, [selectedTopic, selectedSqlChapter, selectedPythonChapter, activeMode]);
+  }, [selectedTopic, selectedSqlChapter, selectedPythonChapter, selectedExcelChapter, activeMode]);
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -743,7 +781,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mode Switcher: Technical Interview (11) | SQL · 12 Chapters | Python · 4 Libs */}
+        {/* Mode Switcher: Technical Interview | SQL | Python | Excel */}
         <div className="studio-mode-switch" role="tablist" aria-label="Study Mode">
           <button
             type="button"
@@ -753,7 +791,9 @@ export default function App() {
             onClick={() => handleToggleFullscreenOrSwitch('interview')}
           >
             <span>
-              📚 Technical<span className="hide-xs"> Interview</span>
+              📚 <span className="hide-xs">Technical </span>
+              <span className="show-xs-inline">Tech</span>
+              <span className="hide-xs">Interview</span>
             </span>
             <span className="mode-pill-tag">{topics.length + (!hrQuestions && hrVault?.topic ? 1 : 0)}</span>
           </button>
@@ -782,6 +822,19 @@ export default function App() {
               🐍 Python<span className="hide-xs"> · 4 Libs</span>
             </span>
             <span className="mode-pill-tag">11 Ch</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'excel'}
+            className={`mode-switch-btn is-excel ${activeMode === 'excel' ? 'active' : ''}`}
+            onClick={() => handleToggleFullscreenOrSwitch('excel')}
+          >
+            <span>
+              📊 Excel<span className="hide-xs"> · Charts</span>
+            </span>
+            <span className="mode-pill-tag">12 Ch</span>
           </button>
         </div>
 
@@ -889,7 +942,9 @@ export default function App() {
             terminalFilename={studio.terminalFilename}
             renderCodeLine={studio.renderCodeLine}
             drawer={
-              studio.mode === 'python' ? (
+              studio.mode === 'excel' ? (
+                <ExcelReferenceExplorer open={studio.drawerOpen} onClose={studio.closeDrawer} />
+              ) : studio.mode === 'python' ? (
                 <PythonLibraryExplorer open={studio.drawerOpen} onClose={studio.closeDrawer} />
               ) : (
                 <SqlSchemaExplorer open={studio.drawerOpen} onClose={studio.closeDrawer} />
