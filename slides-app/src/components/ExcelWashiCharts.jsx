@@ -30,11 +30,11 @@ function ChartSparkles({ x1 = 296, y1 = 70, x2 = 326, y2 = 46 }) {
   );
 }
 
-function HankoTag({ x = 276, y = 22, w = 68, text = 'USE THIS', color = '#C84B31' }) {
+function HankoTag({ x = 272, y = 16, w = 74, text = 'USE THIS', color = '#C84B31' }) {
   return (
     <g className="j-stamp">
-      <rect x={x} y={y} width={w} height="26" rx="4" fill="#FDF2EE" stroke={color} strokeWidth="2.1" />
-      <text x={x + w / 2} y={y + 17} textAnchor="middle" fontSize="10.5" fontWeight="900" fill={color}>
+      <rect x={x} y={y} width={w} height="24" rx="4" fill="#FDF2EE" stroke={color} strokeWidth="2" />
+      <text x={x + w / 2} y={y + 15.5} textAnchor="middle" fontSize="10" fontWeight="900" fill={color}>
         {text}
       </text>
     </g>
@@ -43,125 +43,43 @@ function HankoTag({ x = 276, y = 22, w = 68, text = 'USE THIS', color = '#C84B31
 
 function AnimatedWashiChartSvg({ type }) {
   switch (type) {
-    case 'bar_vs_line':
-      return (
-        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Categories vs Time Rule">
-          <WashiChartBackdrop />
-          <g className="j-snap-d1">
-            <rect x="14" y="22" width="158" height="148" rx="9" fill="#FFFDF8" stroke="#355070" strokeWidth="1.8" />
-            <text x="93" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#355070">
-              Categories → Bars ✓
-            </text>
-            <line x1="28" y1="142" x2="156" y2="142" stroke="#1F242D" strokeWidth="1.8" />
-            <rect x="38" y="84" width="24" height="58" rx="3" fill="#355070" className="j-rise-1" />
-            <rect x="79" y="102" width="24" height="40" rx="3" fill="#4F775A" className="j-rise-2" />
-            <rect x="120" y="64" width="24" height="78" rx="3" fill="#C84B31" className="j-rise-3" />
-            <text x="50" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fill="#55514A">HR</text>
-            <text x="91" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fill="#55514A">IT</text>
-            <text x="132" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fill="#55514A">Sales</text>
-          </g>
-
-          <g className="j-snap-d2">
-            <rect x="188" y="22" width="158" height="148" rx="9" fill="#FFFDF8" stroke="#4F775A" strokeWidth="1.8" />
-            <text x="267" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#4F775A">
-              Time Series → Line ✓
-            </text>
-            <line x1="202" y1="142" x2="332" y2="142" stroke="#1F242D" strokeWidth="1.8" />
-            <polyline
-              fill="none"
-              stroke="#C84B31"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="j-brush"
-              points="210,126 242,102 272,110 302,74 328,58"
-            />
-            {[
-              [210, 126], [242, 102], [272, 110], [302, 74], [328, 58]
-            ].map(([cx, cy], i) => (
-              <circle key={i} cx={cx} cy={cy} r="4.5" fill="#FFFDF8" stroke="#C84B31" strokeWidth="2.2" />
-            ))}
-            <text x="267" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fill="#55514A">
-              Jan → Feb → Mar → Apr
-            </text>
-          </g>
-          <text x="180" y="191" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#355070">
-            Discrete Labels = Bar · Continuous Order = Line
-          </text>
-        </svg>
-      );
-
-    case 'pie_limit':
-      return (
-        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Pie Limit vs Sorted Bar">
-          <WashiChartBackdrop />
-          <g className="j-snap-d1">
-            <rect x="14" y="22" width="156" height="148" rx="9" fill="#FFFDF8" stroke="#4F775A" strokeWidth="1.8" />
-            <text x="92" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#4F775A">
-              2–5 Slices Only ✓
-            </text>
-            <g className="j-breath">
-              <circle cx="92" cy="105" r="44" fill="#355070" />
-              <path d="M92,105 L92,61 A44,44 0 0,1 134,119 Z" fill="#C84B31" />
-              <path d="M92,105 L134,119 A44,44 0 0,1 69,143 Z" fill="#D4A338" />
-              <circle cx="92" cy="105" r="18" fill="#FFFDF8" />
-              <text x="92" y="109" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1F242D">100%</text>
-            </g>
-          </g>
-
-          <g className="j-snap-d2">
-            <rect x="188" y="22" width="158" height="148" rx="9" fill="#FFFDF8" stroke="#C84B31" strokeWidth="1.8" />
-            <text x="267" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#C84B31">
-              6+ Groups → Bar ✓
-            </text>
-            {[
-              { y: 56, w: 112, c: '#355070', cls: 'j-snap-d1' },
-              { y: 74, w: 92, c: '#355070', cls: 'j-snap-d2' },
-              { y: 92, w: 74, c: '#4F775A', cls: 'j-snap-d2' },
-              { y: 110, w: 54, c: '#4F775A', cls: 'j-snap-d3' },
-              { y: 128, w: 36, c: '#D4A338', cls: 'j-snap-d3' },
-              { y: 146, w: 22, c: '#D4A338', cls: 'j-snap-d4' }
-            ].map((b, i) => (
-              <rect key={i} x="206" y={b.y} width={b.w} height="12" rx="3" fill={b.c} className={b.cls} />
-            ))}
-          </g>
-          <text x="180" y="191" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#C84B31">
-            Never Build an 8+ Slice Pie — Sort Horizontal Bars Instead
-          </text>
-        </svg>
-      );
-
     case 'clustered_col':
       return (
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Clustered Column Chart">
           <WashiChartBackdrop />
           <ChartSparkles />
-          <line x1="38" y1="158" x2="330" y2="158" stroke="#1F242D" strokeWidth="2" />
+          <line x1="38" y1="158" x2="332" y2="158" stroke="#1F242D" strokeWidth="2" />
           <line x1="38" y1="28" x2="38" y2="158" stroke="#1F242D" strokeWidth="2" />
-          {[60, 92, 124].map((y) => (
-            <line key={y} x1="38" y1={y} x2="330" y2={y} stroke="#E4DAC6" strokeDasharray="4 4" />
+          {[58, 92, 125].map((y) => (
+            <line key={y} x1="38" y1={y} x2="332" y2={y} stroke="#E4DAC6" strokeDasharray="4 4" />
           ))}
           {[
-            { x: 54, h1: 78, h2: 64, lbl: 'Q1', c1: 'j-rise-1', c2: 'j-rise-2' },
-            { x: 122, h1: 96, h2: 82, lbl: 'Q2', c1: 'j-rise-2', c2: 'j-rise-3' },
-            { x: 190, h1: 72, h2: 92, lbl: 'Q3', c1: 'j-rise-3', c2: 'j-rise-4' },
-            { x: 258, h1: 112, h2: 100, lbl: 'Q4', c1: 'j-rise-4', c2: 'j-rise-1' }
+            { x: 54, h1: 76, v1: '76', h2: 64, v2: '64', lbl: 'Q1', c1: 'j-rise-1', c2: 'j-rise-2' },
+            { x: 122, h1: 96, v1: '96', h2: 82, v2: '82', lbl: 'Q2', c1: 'j-rise-2', c2: 'j-rise-3' },
+            { x: 190, h1: 70, v1: '70', h2: 92, v2: '92', lbl: 'Q3', c1: 'j-rise-3', c2: 'j-rise-4' },
+            { x: 258, h1: 98, v1: '98', h2: 86, v2: '86', lbl: 'Q4', c1: 'j-rise-4', c2: 'j-rise-1' }
           ].map((g) => (
             <g key={g.lbl}>
               <rect x={g.x} y={158 - g.h1} width="22" height={g.h1} rx="3" fill="#355070" className={g.c1} />
+              <text x={g.x + 11} y={153 - g.h1} textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#355070">
+                {g.v1}
+              </text>
               <rect x={g.x + 26} y={158 - g.h2} width="22" height={g.h2} rx="3" fill="#C84B31" className={g.c2} />
-              <text x={g.x + 24} y="174" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1F242D">
+              <text x={g.x + 37} y={153 - g.h2} textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#C84B31">
+                {g.v2}
+              </text>
+              <text x={g.x + 24} y="173" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1F242D">
                 {g.lbl}
               </text>
             </g>
           ))}
-          <rect x="52" y="24" width="10" height="10" rx="2" fill="#355070" />
-          <text x="66" y="33" fontSize="10.5" fontWeight="800" fill="#355070">Actual</text>
-          <rect x="114" y="24" width="10" height="10" rx="2" fill="#C84B31" />
-          <text x="128" y="33" fontSize="10.5" fontWeight="800" fill="#C84B31">Target</text>
-          <HankoTag x={264} y={18} w={78} text="COMPARE" color="#355070" />
-          <text x="180" y="193" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Start Y-Axis at 0 · Ideal for 3–8 Categories
+          <rect x="48" y="18" width="10" height="10" rx="2" fill="#355070" />
+          <text x="62" y="27" fontSize="10" fontWeight="800" fill="#355070">Actual</text>
+          <rect x="108" y="18" width="10" height="10" rx="2" fill="#C84B31" />
+          <text x="122" y="27" fontSize="10" fontWeight="800" fill="#C84B31">Target</text>
+          <HankoTag x={264} y={14} w={80} text="COMPARE" color="#355070" />
+          <text x="180" y="192" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
+            Start Y-Axis at 0 · Best for 3–8 Grouped Categories
           </text>
         </svg>
       );
@@ -174,23 +92,35 @@ function AnimatedWashiChartSvg({ type }) {
           <line x1="38" y1="158" x2="328" y2="158" stroke="#1F242D" strokeWidth="2" />
           <line x1="38" y1="30" x2="38" y2="158" stroke="#1F242D" strokeWidth="2" />
           {[
-            { x: 64, a: 40, b: 32, c: 24, lbl: 'West', cls: 'j-rise-1' },
-            { x: 132, a: 48, b: 38, c: 28, lbl: 'North', cls: 'j-rise-2' },
-            { x: 200, a: 36, b: 28, c: 26, lbl: 'South', cls: 'j-rise-3' },
-            { x: 268, a: 52, b: 34, c: 24, lbl: 'East', cls: 'j-rise-4' }
-          ].map((col) => (
-            <g key={col.lbl} className={col.cls}>
-              <rect x={col.x} y={158 - col.a} width="34" height={col.a} fill="#355070" />
-              <rect x={col.x} y={158 - col.a - col.b} width="34" height={col.b} fill="#4F775A" />
-              <rect x={col.x} y={158 - col.a - col.b - col.c} width="34" height={col.c} rx="3" fill="#D4A338" />
-              <text x={col.x + 17} y="174" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1F242D">
-                {col.lbl}
-              </text>
-            </g>
-          ))}
-          <HankoTag x={256} y={18} w={86} text="TOTAL + MIX" color="#4F775A" />
-          <text x="180" y="193" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4F775A">
-            Use 100% Stacked When % Composition Matters More Than Raw Sum
+            { x: 64, a: 40, b: 32, c: 22, tot: '94', lbl: 'West', cls: 'j-rise-1' },
+            { x: 132, a: 48, b: 38, c: 28, tot: '114', lbl: 'North', cls: 'j-rise-2' },
+            { x: 200, a: 36, b: 28, c: 24, tot: '88', lbl: 'South', cls: 'j-rise-3' },
+            { x: 268, a: 52, b: 34, c: 24, tot: '110', lbl: 'East', cls: 'j-rise-4' }
+          ].map((col) => {
+            const topY = 158 - col.a - col.b - col.c;
+            return (
+              <g key={col.lbl} className={col.cls}>
+                <rect x={col.x} y={158 - col.a} width="34" height={col.a} fill="#355070" />
+                <rect x={col.x} y={158 - col.a - col.b} width="34" height={col.b} fill="#4F775A" />
+                <rect x={col.x} y={topY} width="34" height={col.c} rx="3" fill="#D4A338" />
+                <text x={col.x + 17} y={topY - 5} textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1F242D">
+                  {col.tot}
+                </text>
+                <text x={col.x + 17} y="173" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1F242D">
+                  {col.lbl}
+                </text>
+              </g>
+            );
+          })}
+          <rect x="46" y="16" width="9" height="9" rx="2" fill="#355070" />
+          <text x="58" y="24" fontSize="9.5" fontWeight="800" fill="#355070">Tech</text>
+          <rect x="92" y="16" width="9" height="9" rx="2" fill="#4F775A" />
+          <text x="104" y="24" fontSize="9.5" fontWeight="800" fill="#4F775A">Retail</text>
+          <rect x="144" y="16" width="9" height="9" rx="2" fill="#D4A338" />
+          <text x="156" y="24" fontSize="9.5" fontWeight="800" fill="#B45309">Ops</text>
+          <HankoTag x={252} y={14} w={92} text="TOTAL + MIX" color="#4F775A" />
+          <text x="180" y="192" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4F775A">
+            Use 100% Stacked When % Mix Matters More Than Raw Totals
           </text>
         </svg>
       );
@@ -216,9 +146,9 @@ function AnimatedWashiChartSvg({ type }) {
               </text>
             </g>
           ))}
-          <HankoTag x={262} y={134} w={84} text="TOP-N RANK" color="#C84B31" />
+          <HankoTag x={256} y={132} w={90} text="TOP-N RANK" color="#C84B31" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Zero Tilted Text — Sort Highest at Top with =SORTBY()
+            Zero Tilted Text — Sort Largest at Top with =SORTBY()
           </text>
         </svg>
       );
@@ -228,9 +158,9 @@ function AnimatedWashiChartSvg({ type }) {
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Line Trend Chart">
           <WashiChartBackdrop />
           <ChartSparkles x1={302} y1={116} x2={332} y2={132} />
-          <line x1="36" y1="158" x2="334" y2="158" stroke="#1F242D" strokeWidth="2" />
-          <line x1="36" y1="28" x2="36" y2="158" stroke="#1F242D" strokeWidth="2" />
-          {[56, 90, 124].map((y) => (
+          <line x1="36" y1="154" x2="334" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <line x1="36" y1="28" x2="36" y2="154" stroke="#1F242D" strokeWidth="2" />
+          {[56, 88, 120].map((y) => (
             <line key={y} x1="36" y1={y} x2="334" y2={y} stroke="#E4DAC6" strokeDasharray="4 4" />
           ))}
           <polyline
@@ -240,25 +170,35 @@ function AnimatedWashiChartSvg({ type }) {
             strokeLinecap="round"
             strokeLinejoin="round"
             className="j-brush"
-            points="52,130 108,108 164,114 220,76 276,60 324,42"
+            points="54,126 108,104 162,112 216,74 270,58 322,38"
           />
           <polyline
             fill="none"
             stroke="#C84B31"
             strokeWidth="2.5"
             className="j-flow"
-            points="52,144 108,132 164,124 220,112 276,98 324,86"
+            points="54,140 108,128 162,122 216,110 270,96 322,84"
           />
           {[
-            [52, 130], [108, 108], [164, 114], [220, 76], [276, 60], [324, 42]
-          ].map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r="4.5" fill="#FFFDF8" stroke="#355070" strokeWidth="2.2" />
+            ['Jan', 54, 126],
+            ['Feb', 108, 104],
+            ['Mar', 162, 112],
+            ['Apr', 216, 74],
+            ['May', 270, 58],
+            ['Jun', 322, 38]
+          ].map(([m, cx, cy]) => (
+            <g key={m}>
+              <circle cx={cx} cy={cy} r="4.5" fill="#FFFDF8" stroke="#355070" strokeWidth="2.2" />
+              <text x={cx} y="169" textAnchor="middle" fontSize="10" fontWeight="700" fill="#55514A">
+                {m}
+              </text>
+            </g>
           ))}
-          <text x="50" y="26" fontSize="11" fontWeight="800" fill="#355070">— 2026 Growth</text>
-          <text x="148" y="26" fontSize="11" fontWeight="800" fill="#C84B31">-- 2025 Baseline</text>
-          <HankoTag x={268} y={14} w={76} text="TREND" color="#355070" />
+          <text x="48" y="23" fontSize="10.5" fontWeight="800" fill="#355070">— 2026 Growth</text>
+          <text x="142" y="23" fontSize="10.5" fontWeight="800" fill="#C84B31">-- 2025 Baseline</text>
+          <HankoTag x={268} y={12} w={76} text="TREND" color="#355070" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Time Always Runs Left → Right Along the X-Axis
+            Ordered Time Always Flows Left → Right Along the X-Axis
           </text>
         </svg>
       );
@@ -266,60 +206,107 @@ function AnimatedWashiChartSvg({ type }) {
     case 'area_chart':
       return (
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Stacked Area Chart">
+          <defs>
+            <linearGradient id="areaBlue" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#355070" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#355070" stopOpacity="0.1" />
+            </linearGradient>
+            <linearGradient id="areaGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#4F775A" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#4F775A" stopOpacity="0.22" />
+            </linearGradient>
+          </defs>
           <WashiChartBackdrop />
-          <line x1="36" y1="158" x2="334" y2="158" stroke="#1F242D" strokeWidth="2" />
-          <line x1="36" y1="28" x2="36" y2="158" stroke="#1F242D" strokeWidth="2" />
+          <line x1="36" y1="154" x2="334" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <line x1="36" y1="28" x2="36" y2="154" stroke="#1F242D" strokeWidth="2" />
           <polygon
             className="j-rise-2"
-            fill="rgba(53,80,112,0.28)"
+            fill="url(#areaBlue)"
             stroke="#355070"
             strokeWidth="2.4"
-            points="36,158 36,96 108,76 184,84 260,48 332,36 332,158"
+            points="36,154 36,96 110,74 185,82 260,48 332,36 332,154"
           />
           <polygon
             className="j-rise-1"
-            fill="rgba(79,119,90,0.52)"
+            fill="url(#areaGreen)"
             stroke="#4F775A"
             strokeWidth="2.4"
-            points="36,158 36,130 108,118 184,122 260,100 332,90 332,158"
+            points="36,154 36,128 110,116 185,120 260,98 332,88 332,154"
           />
-          <text x="274" y="72" fontSize="11" fontWeight="800" fill="#355070">Enterprise</text>
-          <text x="282" y="138" fontSize="11" fontWeight="800" fill="#243B2C">Retail</text>
+          {['Q1', 'Q2', 'Q3', 'Q4'].map((q, i) => (
+            <text key={q} x={56 + i * 88} y="169" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#55514A">
+              {q}
+            </text>
+          ))}
+          <text x="276" y="72" fontSize="10.5" fontWeight="800" fill="#243B55">Enterprise</text>
+          <text x="284" y="136" fontSize="10.5" fontWeight="800" fill="#1F3B27">Retail</text>
           <HankoTag x={256} y={14} w={88} text="VOLUME" color="#4F775A" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4F775A">
-            Shows Both Overall Trend + Cumulative Channel Magnitude
+            Emphasizes Total Cumulative Volume Over Time
           </text>
         </svg>
       );
 
-    case 'pie_doughnut':
+    case 'pie_chart':
       return (
-        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Pie and Doughnut Chart">
+        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Pie Chart">
           <WashiChartBackdrop />
           <ChartSparkles x1={296} y1={134} x2={326} y2={112} />
           <g className="j-breath">
-            <circle cx="112" cy="102" r="60" fill="#355070" stroke="#1F242D" strokeWidth="1.5" />
-            <path d="M112,102 L112,42 A60,60 0 0,1 168,122 Z" fill="#C84B31" stroke="#FFFDF8" strokeWidth="2" />
-            <path d="M112,102 L168,122 A60,60 0 0,1 82,154 Z" fill="#4F775A" stroke="#FFFDF8" strokeWidth="2" />
-            <circle cx="112" cy="102" r="30" fill="#FFFDF8" stroke="#1F242D" strokeWidth="1.5" />
-            <text x="112" y="100" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1F242D">₹4.2M</text>
-            <text x="112" y="114" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#55514A">Total Rev</text>
+            <circle cx="114" cy="102" r="60" fill="#355070" stroke="#FFFDF8" strokeWidth="2" />
+            <path d="M114,102 L114,42 A60,60 0 0,1 171,121 Z" fill="#C84B31" stroke="#FFFDF8" strokeWidth="2.2" />
+            <path d="M114,102 L171,121 A60,60 0 0,1 74,147 Z" fill="#4F775A" stroke="#FFFDF8" strokeWidth="2.2" />
+            <text x="142" y="84" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFDF8">48%</text>
+            <text x="124" y="134" textAnchor="middle" fontSize="10" fontWeight="900" fill="#FFFDF8">28%</text>
+            <text x="82" y="96" textAnchor="middle" fontSize="10" fontWeight="900" fill="#FFFDF8">24%</text>
           </g>
           <g className="j-snap-d1">
-            <rect x="200" y="54" width="132" height="24" rx="5" fill="#FDF2EE" stroke="#C84B31" strokeWidth="1.5" />
-            <text x="266" y="70" textAnchor="middle" fontSize="11" fontWeight="800" fill="#A83820">Search · 46%</text>
+            <rect x="200" y="54" width="136" height="24" rx="5" fill="#FDF2EE" stroke="#C84B31" strokeWidth="1.5" />
+            <text x="268" y="70" textAnchor="middle" fontSize="11" fontWeight="800" fill="#A83820">Search · 48%</text>
           </g>
           <g className="j-snap-d2">
-            <rect x="200" y="88" width="132" height="24" rx="5" fill="#EDF3EE" stroke="#4F775A" strokeWidth="1.5" />
-            <text x="266" y="104" textAnchor="middle" fontSize="11" fontWeight="800" fill="#2A4D34">Direct · 31%</text>
+            <rect x="200" y="88" width="136" height="24" rx="5" fill="#EDF3EE" stroke="#4F775A" strokeWidth="1.5" />
+            <text x="268" y="104" textAnchor="middle" fontSize="11" fontWeight="800" fill="#2A4D34">Direct · 28%</text>
           </g>
           <g className="j-snap-d3">
-            <rect x="200" y="122" width="132" height="24" rx="5" fill="#EEF2F7" stroke="#355070" strokeWidth="1.5" />
-            <text x="266" y="138" textAnchor="middle" fontSize="11" fontWeight="800" fill="#243B55">Social · 23%</text>
+            <rect x="200" y="122" width="136" height="24" rx="5" fill="#EEF2F7" stroke="#355070" strokeWidth="1.5" />
+            <text x="268" y="138" textAnchor="middle" fontSize="11" fontWeight="800" fill="#243B55">Referral · 24%</text>
           </g>
-          <HankoTag x={262} y={14} w={84} text="SHARE ≤5" color="#C84B31" />
+          <HankoTag x={262} y={14} w={84} text="2–4 SLICES" color="#C84B31" />
+          <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#C84B31">
+            Keep Pie Strictly to 2–4 Dominant Slices (Avoid 8+ Tiny Wedges)
+          </text>
+        </svg>
+      );
+
+    case 'doughnut_chart':
+      return (
+        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Doughnut Chart with KPI Center">
+          <WashiChartBackdrop />
+          <ChartSparkles x1={296} y1={134} x2={326} y2={112} />
+          <g className="j-breath">
+            <circle cx="114" cy="102" r="60" fill="#355070" />
+            <path d="M114,102 L114,42 A60,60 0 0,1 170,122 Z" fill="#C84B31" stroke="#FFFDF8" strokeWidth="2.5" />
+            <path d="M114,102 L170,122 A60,60 0 0,1 84,154 Z" fill="#D4A338" stroke="#FFFDF8" strokeWidth="2.5" />
+            <circle cx="114" cy="102" r="34" fill="#FFFDF8" stroke="#D2C7B2" strokeWidth="1.5" />
+            <text x="114" y="99" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1F242D">₹4.2M</text>
+            <text x="114" y="114" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#55514A">Total Sales</text>
+          </g>
+          <g className="j-snap-d1">
+            <rect x="200" y="54" width="136" height="24" rx="5" fill="#FDF2EE" stroke="#C84B31" strokeWidth="1.5" />
+            <text x="268" y="70" textAnchor="middle" fontSize="11" fontWeight="800" fill="#A83820">Enterprise · 46%</text>
+          </g>
+          <g className="j-snap-d2">
+            <rect x="200" y="88" width="136" height="24" rx="5" fill="#FFFBEB" stroke="#D4A338" strokeWidth="1.5" />
+            <text x="268" y="104" textAnchor="middle" fontSize="11" fontWeight="800" fill="#92400E">SMB · 31%</text>
+          </g>
+          <g className="j-snap-d3">
+            <rect x="200" y="122" width="136" height="24" rx="5" fill="#EEF2F7" stroke="#355070" strokeWidth="1.5" />
+            <text x="268" y="138" textAnchor="middle" fontSize="11" fontWeight="800" fill="#243B55">Retail · 23%</text>
+          </g>
+          <HankoTag x={262} y={14} w={84} text="KPI RING" color="#355070" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Put Total KPI in Doughnut Center · Cap at 5 Slices Max
+            Put Your Bold Headline Total KPI Inside the Center Ring
           </text>
         </svg>
       );
@@ -328,12 +315,16 @@ function AnimatedWashiChartSvg({ type }) {
       return (
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Scatter XY Plot">
           <WashiChartBackdrop />
-          <line x1="38" y1="158" x2="332" y2="158" stroke="#1F242D" strokeWidth="2" />
-          <line x1="38" y1="24" x2="38" y2="158" stroke="#1F242D" strokeWidth="2" />
-          <line x1="50" y1="146" x2="318" y2="38" stroke="#C84B31" strokeWidth="2.5" className="j-brush" />
+          <line x1="44" y1="154" x2="332" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <line x1="44" y1="22" x2="44" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <text x="20" y="90" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#55514A" transform="rotate(-90 20 90)">
+            Price (₹)
+          </text>
+          <text x="188" y="170" textAnchor="middle" fontSize="10" fontWeight="800" fill="#55514A">Area (Sqft)</text>
+          <line x1="56" y1="142" x2="318" y2="36" stroke="#C84B31" strokeWidth="2.6" className="j-brush" />
           {[
-            [62, 138], [82, 142], [104, 122], [126, 118], [148, 102], [168, 108],
-            [192, 86], [216, 80], [238, 66], [262, 70], [286, 52], [310, 42]
+            [68, 134], [86, 138], [108, 118], [128, 116], [150, 100], [172, 104],
+            [194, 84], [218, 78], [240, 64], [262, 68], [286, 50], [310, 40]
           ].map(([cx, cy], i) => (
             <circle
               key={i}
@@ -346,9 +337,9 @@ function AnimatedWashiChartSvg({ type }) {
               className={`j-snap-d${(i % 4) + 1}`}
             />
           ))}
-          <HankoTag x={246} y={120} w={92} text="R² = 0.89" color="#C84B31" />
+          <HankoTag x={246} y={116} w={92} text="R² = 0.89" color="#C84B31" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Both Axes Must Be Numeric · Add Trendline + =CORREL()
+            Both X & Y Must Be Numeric · Add Trendline + =CORREL()
           </text>
         </svg>
       );
@@ -358,24 +349,28 @@ function AnimatedWashiChartSvg({ type }) {
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="3-Variable Bubble Chart">
           <WashiChartBackdrop />
           <ChartSparkles />
-          <line x1="38" y1="158" x2="332" y2="158" stroke="#1F242D" strokeWidth="2" />
-          <line x1="38" y1="24" x2="38" y2="158" stroke="#1F242D" strokeWidth="2" />
+          <line x1="42" y1="154" x2="332" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <line x1="42" y1="22" x2="42" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <text x="20" y="90" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#55514A" transform="rotate(-90 20 90)">
+            Conversions
+          </text>
+          <text x="188" y="170" textAnchor="middle" fontSize="10" fontWeight="800" fill="#55514A">Ad Spend (₹)</text>
           <g className="j-snap-d1">
-            <circle cx="96" cy="126" r="16" fill="rgba(53,80,112,0.45)" stroke="#355070" strokeWidth="2" />
-            <text x="96" y="130" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#243B55">Low</text>
+            <circle cx="96" cy="124" r="16" fill="rgba(53,80,112,0.45)" stroke="#355070" strokeWidth="2" />
+            <text x="96" y="128" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#243B55">Low</text>
           </g>
           <g className="j-snap-d2">
-            <circle cx="164" cy="96" r="24" fill="rgba(79,119,90,0.48)" stroke="#4F775A" strokeWidth="2" />
-            <text x="164" y="100" textAnchor="middle" fontSize="10" fontWeight="800" fill="#243B2C">Mid</text>
+            <circle cx="168" cy="96" r="24" fill="rgba(79,119,90,0.48)" stroke="#4F775A" strokeWidth="2" />
+            <text x="168" y="100" textAnchor="middle" fontSize="10" fontWeight="800" fill="#243B2C">Mid</text>
           </g>
           <g className="j-snap-d3">
-            <circle cx="248" cy="68" r="34" fill="rgba(200,75,49,0.42)" stroke="#C84B31" strokeWidth="2.2" />
-            <text x="248" y="66" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#7C2110">Top SKU</text>
-            <text x="248" y="79" textAnchor="middle" fontSize="9" fontWeight="700" fill="#7C2110">Size=Rev</text>
+            <circle cx="252" cy="68" r="34" fill="rgba(200,75,49,0.42)" stroke="#C84B31" strokeWidth="2.2" />
+            <text x="252" y="66" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#7C2110">Top SKU</text>
+            <text x="252" y="79" textAnchor="middle" fontSize="9" fontWeight="700" fill="#7C2110">Size=Rev</text>
           </g>
           <HankoTag x={256} y={14} w={88} text="3 METRICS" color="#B45309" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            X = Spend · Y = Conversions · Bubble Area = Total Revenue
+            X = Spend · Y = Conversions · Bubble Area = Revenue
           </text>
         </svg>
       );
@@ -384,34 +379,44 @@ function AnimatedWashiChartSvg({ type }) {
       return (
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Combo Dual Axis Chart">
           <WashiChartBackdrop />
-          <line x1="42" y1="158" x2="314" y2="158" stroke="#1F242D" strokeWidth="2" />
-          <line x1="42" y1="28" x2="42" y2="158" stroke="#355070" strokeWidth="2.2" />
-          <line x1="314" y1="28" x2="314" y2="158" stroke="#C84B31" strokeWidth="2.2" />
-          <text x="24" y="34" textAnchor="middle" fontSize="11" fontWeight="900" fill="#355070">₹</text>
-          <text x="334" y="34" textAnchor="middle" fontSize="11" fontWeight="900" fill="#C84B31">%</text>
+          <line x1="42" y1="154" x2="314" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <line x1="42" y1="28" x2="42" y2="154" stroke="#355070" strokeWidth="2.2" />
+          <line x1="314" y1="28" x2="314" y2="154" stroke="#C84B31" strokeWidth="2.2" />
+          <text x="22" y="34" textAnchor="middle" fontSize="11" fontWeight="900" fill="#355070">₹</text>
+          <text x="336" y="34" textAnchor="middle" fontSize="11" fontWeight="900" fill="#C84B31">%</text>
           {[
-            { x: 64, h: 64, cls: 'j-rise-1' },
-            { x: 126, h: 88, cls: 'j-rise-2' },
-            { x: 188, h: 74, cls: 'j-rise-3' },
-            { x: 250, h: 108, cls: 'j-rise-4' }
-          ].map((b, i) => (
-            <rect key={i} x={b.x} y={158 - b.h} width="34" height={b.h} rx="3" fill="rgba(53,80,112,0.78)" className={b.cls} />
+            { x: 64, h: 62, q: 'Q1', pct: '12%', py: 104, cls: 'j-rise-1' },
+            { x: 126, h: 86, q: 'Q2', pct: '18%', py: 76, cls: 'j-rise-2' },
+            { x: 188, h: 72, q: 'Q3', pct: '15%', py: 92, cls: 'j-rise-3' },
+            { x: 250, h: 106, q: 'Q4', pct: '26%', py: 42, cls: 'j-rise-4' }
+          ].map((b) => (
+            <g key={b.q}>
+              <rect x={b.x} y={154 - b.h} width="34" height={b.h} rx="3" fill="rgba(53,80,112,0.78)" className={b.cls} />
+              <text x={b.x + 17} y="169" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1F242D">
+                {b.q}
+              </text>
+            </g>
           ))}
           <polyline
             fill="none"
             stroke="#C84B31"
             strokeWidth="3"
             className="j-brush"
-            points="81,106 143,78 205,94 267,44"
+            points="81,104 143,76 205,92 267,42"
           />
           {[
-            [81, 106], [143, 78], [205, 94], [267, 44]
-          ].map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r="5" fill="#FFFDF8" stroke="#C84B31" strokeWidth="2.4" />
+            [81, 104, '12%'], [143, 76, '18%'], [205, 92, '15%'], [267, 42, '26%']
+          ].map(([cx, cy, lbl], i) => (
+            <g key={i}>
+              <circle cx={cx} cy={cy} r="5" fill="#FFFDF8" stroke="#C84B31" strokeWidth="2.4" />
+              <text x={cx} y={cy - 10} textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#C84B31">
+                {lbl}
+              </text>
+            </g>
           ))}
-          <HankoTag x={136} y={16} w={88} text="DUAL Y-AXIS" color="#C84B31" />
+          <HankoTag x={136} y={14} w={88} text="DUAL Y-AXIS" color="#C84B31" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Revenue Bars on Primary Left Axis · Margin % Line on Right Axis
+            Revenue Bars (Left ₹) + Margin % Line (Secondary Right Axis)
           </text>
         </svg>
       );
@@ -421,32 +426,37 @@ function AnimatedWashiChartSvg({ type }) {
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Histogram Chart">
           <WashiChartBackdrop />
           <ChartSparkles />
-          <line x1="34" y1="158" x2="328" y2="158" stroke="#1F242D" strokeWidth="2" />
-          <line x1="34" y1="26" x2="34" y2="158" stroke="#1F242D" strokeWidth="2" />
+          <line x1="34" y1="154" x2="328" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <line x1="34" y1="26" x2="34" y2="154" stroke="#1F242D" strokeWidth="2" />
           {[
-            { h: 24, cls: 'j-rise-1' },
-            { h: 52, cls: 'j-rise-2' },
-            { h: 96, cls: 'j-rise-3' },
-            { h: 116, cls: 'j-rise-4' },
-            { h: 82, cls: 'j-rise-3' },
-            { h: 42, cls: 'j-rise-2' },
-            { h: 18, cls: 'j-rise-1' }
+            { h: 24, bin: '20k', cls: 'j-rise-1' },
+            { h: 52, bin: '35k', cls: 'j-rise-2' },
+            { h: 96, bin: '50k', cls: 'j-rise-3' },
+            { h: 114, bin: '65k', cls: 'j-rise-4' },
+            { h: 80, bin: '80k', cls: 'j-rise-3' },
+            { h: 40, bin: '95k', cls: 'j-rise-2' },
+            { h: 18, bin: '110k', cls: 'j-rise-1' }
           ].map((b, i) => (
-            <rect
-              key={i}
-              x={44 + i * 38}
-              y={158 - b.h}
-              width="38"
-              height={b.h}
-              fill="#4F775A"
-              stroke="#FFFDF8"
-              strokeWidth="1.8"
-              className={b.cls}
-            />
+            <g key={b.bin}>
+              <rect
+                x={44 + i * 38}
+                y={154 - b.h}
+                width="38"
+                height={b.h}
+                fill={i === 3 ? '#C84B31' : '#4F775A'}
+                stroke="#FFFDF8"
+                strokeWidth="1.8"
+                className={b.cls}
+              />
+              <text x={63 + i * 38} y="169" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#55514A">
+                {b.bin}
+              </text>
+            </g>
           ))}
-          <HankoTag x={252} y={18} w={92} text="SPREAD/BINS" color="#4F775A" />
+          <text x="177" y="34" textAnchor="middle" fontSize="10" fontWeight="900" fill="#C84B31">Peak Mode</text>
+          <HankoTag x={252} y={14} w={92} text="SPREAD/BINS" color="#4F775A" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4F775A">
-            No Gaps Between Touching Bins · Reveals Skew & Peaks
+            Touching Bins = Continuous Range · Reveals Skew & Peaks
           </text>
         </svg>
       );
@@ -455,11 +465,11 @@ function AnimatedWashiChartSvg({ type }) {
       return (
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Box and Whisker Plot">
           <WashiChartBackdrop />
-          <line x1="34" y1="158" x2="328" y2="158" stroke="#1F242D" strokeWidth="2" />
+          <line x1="34" y1="154" x2="328" y2="154" stroke="#1F242D" strokeWidth="2" />
           {[
-            { x: 94, min: 144, q1: 118, med: 94, q3: 72, max: 42, out: 24, lbl: 'HR', cls: 'j-snap-d1' },
-            { x: 184, min: 136, q1: 108, med: 80, q3: 56, max: 32, out: null, lbl: 'IT', cls: 'j-snap-d2' },
-            { x: 274, min: 146, q1: 124, med: 102, q3: 82, max: 52, out: 28, lbl: 'Sales', cls: 'j-snap-d3' }
+            { x: 90, min: 140, q1: 116, med: 92, q3: 70, max: 40, out: 22, lbl: 'HR', cls: 'j-snap-d1' },
+            { x: 184, min: 134, q1: 106, med: 78, q3: 54, max: 30, out: null, lbl: 'IT', cls: 'j-snap-d2' },
+            { x: 266, min: 142, q1: 120, med: 98, q3: 78, max: 48, out: 26, lbl: 'Sales', cls: 'j-snap-d3' }
           ].map((b) => (
             <g key={b.lbl} className={b.cls}>
               <line x1={b.x} y1={b.max} x2={b.x} y2={b.min} stroke="#355070" strokeWidth="2.2" />
@@ -468,14 +478,18 @@ function AnimatedWashiChartSvg({ type }) {
               <rect x={b.x - 24} y={b.q3} width="48" height={b.q1 - b.q3} rx="4" fill="#EEF2F7" stroke="#355070" strokeWidth="2.2" />
               <line x1={b.x - 24} y1={b.med} x2={b.x + 24} y2={b.med} stroke="#C84B31" strokeWidth="3.2" />
               {b.out && <circle cx={b.x} cy={b.out} r="4.5" fill="#C84B31" />}
-              <text x={b.x} y="174" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1F242D">
+              <text x={b.x} y="169" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1F242D">
                 {b.lbl}
               </text>
             </g>
           ))}
-          <HankoTag x={18} y={16} w={92} text="OUTLIERS" color="#C84B31" />
+          <text x="296" y="29" fontSize="9" fontWeight="800" fill="#C84B31">← Outlier</text>
+          <text x="296" y="81" fontSize="9" fontWeight="800" fill="#355070">← Q3 (75%)</text>
+          <text x="296" y="101" fontSize="9" fontWeight="900" fill="#C84B31">← Median</text>
+          <text x="296" y="123" fontSize="9" fontWeight="800" fill="#355070">← Q1 (25%)</text>
+          <HankoTag x={18} y={14} w={88} text="QUARTILES" color="#355070" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Box = Q1 to Q3 (Middle 50%) · Red Line = Median · Dots = Outliers
+            Middle 50% Sits Inside Box · Red Line = Median · Dots = Outliers
           </text>
         </svg>
       );
@@ -484,22 +498,27 @@ function AnimatedWashiChartSvg({ type }) {
       return (
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Waterfall Bridge Chart">
           <WashiChartBackdrop />
-          <line x1="26" y1="156" x2="336" y2="156" stroke="#1F242D" strokeWidth="2" />
-          <rect x="34" y="88" width="42" height="68" rx="3" fill="#355070" className="j-rise-1" />
-          <rect x="96" y="54" width="42" height="34" rx="3" fill="#4F775A" className="j-snap-d2" />
-          <rect x="158" y="54" width="42" height="24" rx="3" fill="#C84B31" className="j-snap-d3" />
-          <rect x="220" y="36" width="42" height="42" rx="3" fill="#4F775A" className="j-snap-d4" />
-          <rect x="282" y="36" width="44" height="120" rx="3" fill="#355070" className="j-rise-4" />
-          <line x1="76" y1="88" x2="96" y2="88" stroke="#8A7E6D" strokeWidth="1.6" strokeDasharray="3 3" />
-          <line x1="138" y1="54" x2="158" y2="54" stroke="#8A7E6D" strokeWidth="1.6" strokeDasharray="3 3" />
-          <line x1="200" y1="78" x2="220" y2="78" stroke="#8A7E6D" strokeWidth="1.6" strokeDasharray="3 3" />
-          <line x1="262" y1="36" x2="282" y2="36" stroke="#8A7E6D" strokeWidth="1.6" strokeDasharray="3 3" />
-          <text x="55" y="172" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#355070">Open</text>
-          <text x="117" y="172" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#4F775A">+Sales</text>
-          <text x="179" y="172" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#C84B31">-Cost</text>
-          <text x="241" y="172" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#4F775A">+Upsell</text>
-          <text x="304" y="172" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#1F242D">Net</text>
-          <HankoTag x={18} y={16} w={88} text="BRIDGE" color="#355070" />
+          <line x1="26" y1="154" x2="336" y2="154" stroke="#1F242D" strokeWidth="2" />
+          <rect x="34" y="86" width="42" height="68" rx="3" fill="#355070" className="j-rise-1" />
+          <text x="55" y="122" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">100</text>
+          <rect x="96" y="52" width="42" height="34" rx="3" fill="#4F775A" className="j-snap-d2" />
+          <text x="117" y="73" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">+50</text>
+          <rect x="158" y="52" width="42" height="24" rx="3" fill="#C84B31" className="j-snap-d3" />
+          <text x="179" y="68" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">-35</text>
+          <rect x="220" y="34" width="42" height="42" rx="3" fill="#4F775A" className="j-snap-d4" />
+          <text x="241" y="59" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">+60</text>
+          <rect x="282" y="34" width="44" height="120" rx="3" fill="#355070" className="j-rise-4" />
+          <text x="304" y="96" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFF">175</text>
+          <line x1="76" y1="86" x2="96" y2="86" stroke="#8A7E6D" strokeWidth="1.6" strokeDasharray="3 3" />
+          <line x1="138" y1="52" x2="158" y2="52" stroke="#8A7E6D" strokeWidth="1.6" strokeDasharray="3 3" />
+          <line x1="200" y1="76" x2="220" y2="76" stroke="#8A7E6D" strokeWidth="1.6" strokeDasharray="3 3" />
+          <line x1="262" y1="34" x2="282" y2="34" stroke="#8A7E6D" strokeWidth="1.6" strokeDasharray="3 3" />
+          <text x="55" y="169" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#355070">Open</text>
+          <text x="117" y="169" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#4F775A">+Sales</text>
+          <text x="179" y="169" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#C84B31">-Cost</text>
+          <text x="241" y="169" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#4F775A">+Upsell</text>
+          <text x="304" y="169" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#1F242D">Net</text>
+          <HankoTag x={18} y={14} w={88} text="BRIDGE" color="#355070" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#C84B31">
             Right-Click Open & Net Bars → Set as Total
           </text>
@@ -510,17 +529,22 @@ function AnimatedWashiChartSvg({ type }) {
       return (
         <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Pareto 80/20 Chart">
           <WashiChartBackdrop />
-          <line x1="34" y1="158" x2="328" y2="158" stroke="#1F242D" strokeWidth="2" />
+          <line x1="34" y1="154" x2="328" y2="154" stroke="#1F242D" strokeWidth="2" />
           <line x1="34" y1="54" x2="328" y2="54" stroke="#D4A338" strokeWidth="2" strokeDasharray="5 4" />
-          <text x="326" y="48" textAnchor="end" fontSize="10.5" fontWeight="900" fill="#B45309">80% Cutoff</text>
+          <text x="326" y="48" textAnchor="end" fontSize="10" fontWeight="900" fill="#B45309">80% Cutoff Line</text>
           {[
-            { h: 106, cls: 'j-rise-1' },
-            { h: 68, cls: 'j-rise-2' },
-            { h: 36, cls: 'j-rise-3' },
-            { h: 20, cls: 'j-rise-4' },
-            { h: 12, cls: 'j-rise-1' }
+            { h: 104, lbl: 'Late', cls: 'j-rise-1' },
+            { h: 66, lbl: 'Defect', cls: 'j-rise-2' },
+            { h: 36, lbl: 'Bill', cls: 'j-rise-3' },
+            { h: 20, lbl: 'UI', cls: 'j-rise-4' },
+            { h: 12, lbl: 'Other', cls: 'j-rise-1' }
           ].map((b, i) => (
-            <rect key={i} x={52 + i * 54} y={158 - b.h} width="34" height={b.h} rx="3" fill="#355070" className={b.cls} />
+            <g key={b.lbl}>
+              <rect x={52 + i * 54} y={154 - b.h} width="34" height={b.h} rx="3" fill="#355070" className={b.cls} />
+              <text x={69 + i * 54} y="169" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1F242D">
+                {b.lbl}
+              </text>
+            </g>
           ))}
           <polyline
             fill="none"
@@ -536,7 +560,7 @@ function AnimatedWashiChartSvg({ type }) {
           ))}
           <HankoTag x={198} y={96} w={128} text="80/20 ROOT CAUSE" color="#C84B31" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Focus First on the Vital Few Bars Driving 80% Cumulative %
+            First 2 Causes (Late + Defect) Drive 80% Cumulative Complaints
           </text>
         </svg>
       );
@@ -559,47 +583,238 @@ function AnimatedWashiChartSvg({ type }) {
               </text>
             </g>
           ))}
-          <HankoTag x={262} y={18} w={84} text="DROP-OFF" color="#C84B31" />
+          <HankoTag x={262} y={14} w={84} text="DROP-OFF" color="#C84B31" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
             Reveals Exact Stage Bottlenecks Across Linear Conversion Flows
           </text>
         </svg>
       );
 
-    case 'hierarchy_micro':
-    default:
+    case 'treemap':
       return (
-        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Treemap, Radar, Map and Sparklines">
+        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Treemap Nested Hierarchy Chart">
           <WashiChartBackdrop />
           <g className="j-snap-d1">
-            <rect x="14" y="22" width="158" height="146" rx="9" fill="#FFFDF8" stroke="#355070" strokeWidth="1.8" />
-            <text x="93" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#355070">Treemap Hierarchy</text>
-            <rect x="26" y="52" width="76" height="102" rx="4" fill="#355070" />
-            <text x="64" y="106" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#FFF">Tech 55%</text>
-            <rect x="108" y="52" width="52" height="56" rx="4" fill="#4F775A" />
-            <text x="134" y="84" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">Ops</text>
-            <rect x="108" y="114" width="52" height="40" rx="4" fill="#D4A338" />
-            <text x="134" y="138" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1F242D">HR</text>
+            <rect x="22" y="24" width="176" height="146" rx="6" fill="#355070" stroke="#FFFDF8" strokeWidth="2.5" />
+            <text x="32" y="42" fontSize="10.5" fontWeight="900" fill="#D4A338">TECHNOLOGY · 54%</text>
+            <rect x="30" y="50" width="102" height="110" rx="4" fill="#476A8C" stroke="#FFFDF8" strokeWidth="1.5" />
+            <text x="81" y="102" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFF">Laptops</text>
+            <text x="81" y="116" textAnchor="middle" fontSize="10" fill="#E2E8F0">₹34L</text>
+            <rect x="136" y="50" width="54" height="110" rx="4" fill="#2B445E" stroke="#FFFDF8" strokeWidth="1.5" />
+            <text x="163" y="108" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">Phones</text>
+          </g>
+          <g className="j-snap-d2">
+            <rect x="202" y="24" width="136" height="86" rx="6" fill="#4F775A" stroke="#FFFDF8" strokeWidth="2.5" />
+            <text x="270" y="46" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFDF8">HOME · 29%</text>
+            <rect x="210" y="54" width="60" height="48" rx="4" fill="#638E6E" stroke="#FFFDF8" strokeWidth="1.2" />
+            <text x="240" y="81" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFF">Decor</text>
+            <rect x="274" y="54" width="56" height="48" rx="4" fill="#3E6147" stroke="#FFFDF8" strokeWidth="1.2" />
+            <text x="302" y="81" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFF">Kitchen</text>
+          </g>
+          <g className="j-snap-d3">
+            <rect x="202" y="114" width="136" height="56" rx="6" fill="#D4A338" stroke="#FFFDF8" strokeWidth="2.5" />
+            <text x="270" y="146" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1F242D">APPAREL · 17%</text>
+          </g>
+          <HankoTag x={256} y={12} w={88} text="HIERARCHY" color="#355070" />
+          <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
+            Area Size = Positive Value · Color = Parent Branch (Category → SKU)
+          </text>
+        </svg>
+      );
+
+    case 'sunburst':
+      return (
+        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Sunburst Concentric Hierarchy Chart">
+          <WashiChartBackdrop />
+          <ChartSparkles x1={296} y1={134} x2={326} y2={112} />
+          <g className="j-breath">
+            {/* Outer ring */}
+            <circle cx="118" cy="100" r="68" fill="#6483A3" stroke="#FFFDF8" strokeWidth="2" />
+            <path d="M118,100 L118,32 A68,68 0 0,1 182,124 Z" fill="#E0735B" stroke="#FFFDF8" strokeWidth="2.2" />
+            <path d="M118,100 L182,124 A68,68 0 0,1 86,160 Z" fill="#6C9978" stroke="#FFFDF8" strokeWidth="2.2" />
+            <path d="M118,100 L166,52" stroke="#FFFDF8" strokeWidth="2" />
+            {/* Inner ring */}
+            <circle cx="118" cy="100" r="42" fill="#355070" stroke="#FFFDF8" strokeWidth="2.2" />
+            <path d="M118,100 L118,58 A42,42 0 0,1 158,115 Z" fill="#C84B31" stroke="#FFFDF8" strokeWidth="2.2" />
+            <path d="M118,100 L158,115 A42,42 0 0,1 98,137 Z" fill="#4F775A" stroke="#FFFDF8" strokeWidth="2.2" />
+            {/* Core label */}
+            <circle cx="118" cy="100" r="20" fill="#FFFDF8" stroke="#1F242D" strokeWidth="1.5" />
+            <text x="118" y="103" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1F242D">CORP</text>
+          </g>
+          <g className="j-snap-d1">
+            <rect x="208" y="54" width="132" height="24" rx="5" fill="#FDF2EE" stroke="#C84B31" strokeWidth="1.5" />
+            <text x="274" y="70" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#A83820">Sales → East / West</text>
+          </g>
+          <g className="j-snap-d2">
+            <rect x="208" y="88" width="132" height="24" rx="5" fill="#EDF3EE" stroke="#4F775A" strokeWidth="1.5" />
+            <text x="274" y="104" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#2A4D34">Ops → Logistics</text>
+          </g>
+          <g className="j-snap-d3">
+            <rect x="208" y="122" width="132" height="24" rx="5" fill="#EEF2F7" stroke="#355070" strokeWidth="1.5" />
+            <text x="274" y="138" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#243B55">Tech → Data / Cloud</text>
+          </g>
+          <HankoTag x={256} y={14} w={88} text="MULTI-RING" color="#C84B31" />
+          <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
+            Inner Rings = Parent Branches · Outer Rings = Leaf Sub-Teams
+          </text>
+        </svg>
+      );
+
+    case 'radar':
+      return (
+        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Radar Spider Chart">
+          <WashiChartBackdrop />
+          {/* 5-axis web rings centered at (156, 102) */}
+          {[62, 42, 22].map((r) => (
+            <polygon
+              key={r}
+              points={[0, 1, 2, 3, 4]
+                .map((i) => {
+                  const a = (-Math.PI / 2) + (i * 2 * Math.PI) / 5;
+                  return `${(156 + r * Math.cos(a)).toFixed(1)},${(102 + r * Math.sin(a)).toFixed(1)}`;
+                })
+                .join(' ')}
+              fill="none"
+              stroke="#DCD2BF"
+              strokeWidth="1.4"
+            />
+          ))}
+          {[0, 1, 2, 3, 4].map((i) => {
+            const a = (-Math.PI / 2) + (i * 2 * Math.PI) / 5;
+            return (
+              <line
+                key={i}
+                x1="156"
+                y1="102"
+                x2={(156 + 62 * Math.cos(a)).toFixed(1)}
+                y2={(102 + 62 * Math.sin(a)).toFixed(1)}
+                stroke="#DCD2BF"
+                strokeWidth="1.2"
+              />
+            );
+          })}
+          {/* Product A Polygon */}
+          <polygon
+            className="j-snap-d1"
+            points="156,48 208,86 186,144 128,136 112,84"
+            fill="rgba(53,80,112,0.32)"
+            stroke="#355070"
+            strokeWidth="2.4"
+          />
+          {/* Product B Polygon */}
+          <polygon
+            className="j-breath"
+            points="156,64 190,94 176,128 118,148 104,88"
+            fill="rgba(200,75,49,0.28)"
+            stroke="#C84B31"
+            strokeWidth="2.4"
+          />
+          <text x="156" y="29" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1F242D">Speed</text>
+          <text x="232" y="84" textAnchor="start" fontSize="10" fontWeight="800" fill="#1F242D">Quality</text>
+          <text x="206" y="160" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1F242D">Support</text>
+          <text x="104" y="160" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1F242D">Price</text>
+          <text x="86" y="84" textAnchor="end" fontSize="10" fontWeight="800" fill="#1F242D">Scale</text>
+
+          <rect x="256" y="66" width="84" height="22" rx="4" fill="#EEF2F7" stroke="#355070" />
+          <text x="298" y="81" textAnchor="middle" fontSize="10" fontWeight="800" fill="#355070">Option A</text>
+          <rect x="256" y="96" width="84" height="22" rx="4" fill="#FDF2EE" stroke="#C84B31" />
+          <text x="298" y="111" textAnchor="middle" fontSize="10" fontWeight="800" fill="#C84B31">Option B</text>
+          <HankoTag x={256} y={14} w={88} text="KPI WEB" color="#355070" />
+          <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
+            Normalize All Axes to the Same 0–100 Scale Before Comparing
+          </text>
+        </svg>
+      );
+
+    case 'filled_map':
+      return (
+        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Filled Geographic Map Chart">
+          <WashiChartBackdrop />
+          <ChartSparkles x1={302} y1={120} x2={330} y2={98} />
+          {/* Stylized Geo Region Choropleth Polygons */}
+          <g className="j-snap-d1">
+            <path d="M62,36 L142,28 L156,74 L76,84 Z" fill="#1F3A5F" stroke="#FFFDF8" strokeWidth="2.2" />
+            <text x="108" y="60" textAnchor="middle" fontSize="10" fontWeight="900" fill="#FFF">NORTH</text>
+            <text x="108" y="72" textAnchor="middle" fontSize="8.5" fill="#E2E8F0">₹92L</text>
+          </g>
+          <g className="j-snap-d2">
+            <path d="M142,28 L216,42 L206,94 L156,74 Z" fill="#7FA1C3" stroke="#FFFDF8" strokeWidth="2.2" />
+            <text x="182" y="64" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#1F242D">EAST</text>
+          </g>
+          <g className="j-snap-d3">
+            <path d="M44,86 L156,74 L168,128 L58,136 Z" fill="#C84B31" stroke="#FFFDF8" strokeWidth="2.2" />
+            <text x="108" y="106" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFF">WEST · PEAK</text>
+            <text x="108" y="119" textAnchor="middle" fontSize="9" fill="#FDF2EE">₹1.4Cr</text>
+          </g>
+          <g className="j-snap-d4">
+            <path d="M84,134 L196,124 L172,170 L104,172 Z" fill="#4F775A" stroke="#FFFDF8" strokeWidth="2.2" />
+            <text x="142" y="152" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">SOUTH · ₹78L</text>
+          </g>
+          {/* Intensity Scale Legend */}
+          <rect x="242" y="54" width="96" height="44" rx="6" fill="#FFFDF8" stroke="#D9CEB8" />
+          <text x="290" y="70" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#1F242D">Sales Intensity</text>
+          <rect x="254" y="78" width="18" height="10" fill="#A6C1DA" />
+          <rect x="272" y="78" width="18" height="10" fill="#4F775A" />
+          <rect x="290" y="78" width="18" height="10" fill="#355070" />
+          <rect x="308" y="78" width="18" height="10" fill="#C84B31" />
+          <HankoTag x={248} y={14} w={92} text="GEO HEAT" color="#355070" />
+          <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
+            Shade States or Countries by Value · Avoid Street-Level Dots
+          </text>
+        </svg>
+      );
+
+    case 'sparklines':
+    default:
+      return (
+        <svg viewBox="0 0 360 205" className="washi-svg" role="img" aria-label="Inline Excel Sparklines Table">
+          <WashiChartBackdrop />
+          {/* Spreadsheet Table Frame */}
+          <rect x="24" y="26" width="312" height="138" rx="8" fill="#FFFDF8" stroke="#355070" strokeWidth="1.8" />
+          <rect x="24" y="26" width="312" height="26" rx="6" fill="#355070" />
+          <text x="64" y="43" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">Region</text>
+          <text x="134" y="43" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">YTD</text>
+          <text x="252" y="43" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFF">Inline Cell Sparkline (Jan–Jun)</text>
+
+          {/* Row 1: Line Sparkline */}
+          <g className="j-snap-d1">
+            <line x1="24" y1="88" x2="336" y2="88" stroke="#E8DFCE" />
+            <text x="64" y="74" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1F242D">North</text>
+            <text x="134" y="74" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#4F775A">₹840k</text>
+            <polyline fill="none" stroke="#355070" strokeWidth="2.4" className="j-brush" points="184,78 210,72 236,75 262,64 288,68 318,58" />
+            <circle cx="318" cy="58" r="3" fill="#C84B31" />
           </g>
 
+          {/* Row 2: Column Sparkline */}
           <g className="j-snap-d2">
-            <rect x="188" y="22" width="158" height="146" rx="9" fill="#FFFDF8" stroke="#C84B31" strokeWidth="1.8" />
-            <text x="267" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#C84B31">
-              Radar + Sparklines
-            </text>
-            <polygon points="267,52 300,74 288,112 246,112 234,74" fill="none" stroke="#DCD2BF" strokeWidth="1.5" />
-            <polygon
-              className="j-breath"
-              points="267,60 291,77 283,106 250,101 244,75"
-              fill="rgba(200,75,49,0.28)"
-              stroke="#C84B31"
-              strokeWidth="2.2"
-            />
-            <rect x="204" y="126" width="126" height="30" rx="5" fill="#EDF3EE" stroke="#4F775A" strokeWidth="1.4" />
-            <polyline fill="none" stroke="#4F775A" strokeWidth="2.4" points="214,148 236,138 258,144 282,132 304,137 320,129" />
+            <line x1="24" y1="126" x2="336" y2="126" stroke="#E8DFCE" />
+            <text x="64" y="111" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1F242D">West</text>
+            <text x="134" y="111" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#355070">₹610k</text>
+            {[10, 16, 12, 20, 14, 24].map((h, i) => (
+              <rect key={i} x={186 + i * 21} y={120 - h} width="12" height={h} rx="1.5" fill={i === 5 ? '#C84B31' : '#4F775A'} />
+            ))}
           </g>
+
+          {/* Row 3: Win / Loss Sparkline */}
+          <g className="j-snap-d3">
+            <text x="64" y="149" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1F242D">South</text>
+            <text x="134" y="149" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#C84B31">-12%</text>
+            <line x1="184" y1="145" x2="320" y2="145" stroke="#B6AB96" strokeWidth="1" />
+            {[1, -1, 1, 1, -1, -1].map((v, i) => (
+              <rect
+                key={i}
+                x={188 + i * 21}
+                y={v > 0 ? 135 : 145}
+                width="12"
+                height="9"
+                rx="1.5"
+                fill={v > 0 ? '#4F775A' : '#C84B31'}
+              />
+            ))}
+          </g>
+          <HankoTag x={256} y={12} w={88} text="CELL MINI" color="#4F775A" />
           <text x="180" y="191" textAnchor="middle" fontSize="11" fontWeight="700" fill="#355070">
-            Treemap (Nested) · Radar (5 KPIs) · Map (Geo) · Sparklines (Cell Mini)
+            Insert → Sparklines (Line, Column, Win/Loss) Inside Single Cells
           </text>
         </svg>
       );
@@ -685,41 +900,30 @@ export function ExcelWashiCharts({
 
   return (
     <section className="xl-washi-deck-wrap" aria-label={chapterTitle}>
-      {/* Desktop Compact Chart Selector Pills (Exact .topic-strip look!) */}
-      <nav className="topic-strip" aria-label="Select Excel Chart Slide">
-        {charts.map((c, idx) => (
-          <button
-            key={c.id}
-            type="button"
-            className={`topic-pill ${idx === safeIdx ? 'active' : ''}`}
-            onClick={() => selectSlide(idx)}
-          >
-            <span className="topic-kanji">図</span>
-            <span>{c.name}</span>
-          </button>
-        ))}
-      </nav>
-
-      {/* Mobile Compact Chart Dropdown */}
-      <div className="mobile-topic-bar">
-        <span className="topic-kanji" style={{ fontSize: 12, padding: '4px 7px' }}>
+      {/* Unified Clean Washi Chart Dropdown Bar (Desktop & Mobile — zero pill clutter!) */}
+      <div className="unified-selector-bar">
+        <span className="topic-kanji" style={{ fontSize: 12.5, padding: '5px 8px' }}>
           図
         </span>
+        <span className="selector-bar-label hide-xs">Graph Slide:</span>
         <select
-          aria-label="Select Excel Chart Slide"
-          className="mobile-topic-select"
+          aria-label="Select Excel Graph Slide"
+          className="unified-selector-select"
           value={safeIdx}
           onChange={(e) => selectSlide(Number(e.target.value))}
         >
           {charts.map((c, idx) => (
             <option key={c.id} value={idx}>
-              {c.name} ({c.family})
+              {c.name} — {c.family}
             </option>
           ))}
         </select>
+        <span className="selector-count-pill">
+          {safeIdx + 1} / {charts.length}
+        </span>
       </div>
 
-      {/* True Interview-Style .deck-workspace with Flanking Side Arrows + Touch Swipe (NO Extra Next Bar!) */}
+      {/* True Interview-Style .deck-workspace with Flanking Side Arrows + Touch Swipe */}
       <main className="deck-workspace" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <button
           type="button"
@@ -801,7 +1005,6 @@ export function ExcelWashiCharts({
           </div>
 
           <div className="slide-grid">
-            {/* LEFT COLUMN: Spoken Usage + Data Shape + Avoid Rule */}
             <section className="panel-card panel-left">
               <div className="panel-body">
                 <div className="panel-heading" style={{ color: '#355070' }}>
@@ -827,7 +1030,6 @@ export function ExcelWashiCharts({
               </div>
             </section>
 
-            {/* RIGHT COLUMN: Animated Washi Ink Illustration (Keyed to Replay Cleanly!) */}
             <section key={`${chart.id}-${animKey}`} className="panel-card panel-right">
               <div className="panel-body" style={{ paddingBottom: 8 }}>
                 <div className="panel-heading" style={{ color: '#C84B31' }}>
@@ -849,8 +1051,8 @@ export function ExcelWashiCharts({
 
           <footer className="slide-footer">
             <span>Made by Girish Sabale · Washi Ink Edition</span>
-            <span className="desktop-hint">1 Chart Per Page · Click Any Pill or ‹ / › Arrows</span>
-            <span className="mobile-hint">Swipe ‹ / › or choose from chart dropdown</span>
+            <span className="desktop-hint">1 Graph Per Slide · Use Dropdown Above or ‹ / › Arrows</span>
+            <span className="mobile-hint">Use dropdown above or swipe ‹ / ›</span>
           </footer>
         </article>
 

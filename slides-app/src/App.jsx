@@ -791,8 +791,7 @@ export default function App() {
             onClick={() => handleToggleFullscreenOrSwitch('interview')}
           >
             <span>
-              📚 <span className="hide-xs">Technical </span>
-              <span className="show-xs-inline">Tech</span>
+              📚 <span className="show-xs-inline">Tech</span>
               <span className="hide-xs">Interview</span>
             </span>
             <span className="mode-pill-tag">{topics.length + (!hrQuestions && hrVault?.topic ? 1 : 0)}</span>
@@ -805,10 +804,8 @@ export default function App() {
             className={`mode-switch-btn is-sql ${activeMode === 'sql' ? 'active' : ''}`}
             onClick={() => handleToggleFullscreenOrSwitch('sql')}
           >
-            <span>
-              🗄️ SQL<span className="hide-xs"> · 12 Ch</span>
-            </span>
-            <span className="mode-pill-tag">Lab</span>
+            <span>🗄️ SQL</span>
+            <span className="mode-pill-tag">{SQL_CHAPTERS.length}</span>
           </button>
 
           <button
@@ -818,10 +815,8 @@ export default function App() {
             className={`mode-switch-btn is-python ${activeMode === 'python' ? 'active' : ''}`}
             onClick={() => handleToggleFullscreenOrSwitch('python')}
           >
-            <span>
-              🐍 Python<span className="hide-xs"> · 4 Libs</span>
-            </span>
-            <span className="mode-pill-tag">11 Ch</span>
+            <span>🐍 Python</span>
+            <span className="mode-pill-tag">{PYTHON_CHAPTERS.length}</span>
           </button>
 
           <button
@@ -831,10 +826,8 @@ export default function App() {
             className={`mode-switch-btn is-excel ${activeMode === 'excel' ? 'active' : ''}`}
             onClick={() => handleToggleFullscreenOrSwitch('excel')}
           >
-            <span>
-              📊 Excel<span className="hide-xs"> · All-in-1</span>
-            </span>
-            <span className="mode-pill-tag">3 Ch</span>
+            <span>📊 Excel</span>
+            <span className="mode-pill-tag">{EXCEL_CHAPTERS.length}</span>
           </button>
         </div>
 
@@ -842,7 +835,7 @@ export default function App() {
           {activeMode === 'interview' ? (
             <>
               <button type="button" className="w-btn" onClick={() => setModalOpen(true)}>
-                ☰ Browse <span className="hide-xs">/ Search</span> ({questions.length})
+                ☰ <span className="hide-xs">Search</span> ({questions.length})
               </button>
 
               {hrQuestions && (
@@ -863,15 +856,15 @@ export default function App() {
                   onClick={togglePodcastMode}
                   title="Read all questions in this section sequentially like a soothing podcast"
                 >
-                  🎙 {podcastActive ? 'Podcast On' : 'Podcast'}
+                  🎙 {podcastActive ? 'On' : 'Podcast'}
                 </button>
               )}
 
               <button type="button" className="w-btn w-btn-vermilion" onClick={replay} title="Shortcut: R">
                 ↻ Replay
               </button>
-              <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
-                ⛶ Fullscreen
+              <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen} title="Fullscreen">
+                ⛶
               </button>
             </>
           ) : (
@@ -883,8 +876,8 @@ export default function App() {
               >
                 {studio.drawerOpen ? `✕ ${studio.drawerOpenLabel}` : studio.drawerClosedLabel}
               </button>
-              <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen}>
-                ⛶ Fullscreen
+              <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen} title="Fullscreen">
+                ⛶
               </button>
             </>
           )}
@@ -893,45 +886,29 @@ export default function App() {
 
       {isStudioMode ? (
         <>
-          {/* Desktop Unified Chapter Pill Ribbon (Consistent across Technical, SQL & Python!) */}
-          <nav ref={topicStripRef} className="topic-strip" aria-label={studio.ariaNav}>
-            {studio.chapters.map((ch) => {
-              const isMastered = studio.masteredIds.includes(ch.id);
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  className={`topic-pill ${studio.selectedChapterId === ch.id ? 'active' : ''}`}
-                  onClick={() => studio.setSelectedChapter(ch.id)}
-                >
-                  <span className="topic-kanji">{ch.seal}</span>
-                  <span>
-                    {ch.numLabel} {ch.shortTitle}
-                  </span>
-                  {isMastered && <span className="topic-count">✓</span>}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Mobile Unified Chapter Dropdown */}
-          <div className="mobile-topic-bar">
-            <span className="topic-kanji" style={{ fontSize: 12, padding: '4px 7px' }}>
+          {/* Unified Chapter Dropdown Bar (Desktop & Mobile — clean zero-clutter navigation!) */}
+          <div className="unified-selector-bar">
+            <span className="topic-kanji" style={{ fontSize: 12.5, padding: '5px 8px' }}>
               {studio.activeChapter.seal}
             </span>
+            <span className="selector-bar-label hide-xs">Chapter:</span>
             <select
               aria-label={studio.ariaNav}
-              className="mobile-topic-select"
+              className="unified-selector-select"
               value={studio.selectedChapterId}
               onChange={(e) => studio.setSelectedChapter(e.target.value)}
             >
               {studio.chapters.map((ch) => (
                 <option key={ch.id} value={ch.id}>
                   {studio.masteredIds.includes(ch.id) ? '✓ ' : ''}
-                  {ch.numLabel} · {ch.shortTitle}
+                  {ch.numLabel} · {ch.shortTitle} — {ch.tagline}
                 </option>
               ))}
             </select>
+            <span className="selector-count-pill">
+              {studio.chapterIdx + 1} / {studio.chapters.length}
+              <span className="hide-xs"> · {studio.masteredIds.length} Done</span>
+            </span>
           </div>
 
           <ChapterStudio
@@ -999,70 +976,43 @@ export default function App() {
         </>
       ) : (
         <>
-          {/* Desktop Topic Selector Ribbon (Exact Same 11-Section UI) */}
-          <nav ref={topicStripRef} className="topic-strip" aria-label="Select Topic">
-        <button
-          type="button"
-          className={`topic-pill ${selectedTopic === 'all' ? 'active' : ''}`}
-          onClick={() => handleSelectTopic('all')}
-        >
-          <span className="topic-kanji">全</span>
-          <span>All Topics</span>
-          <span className="topic-count">({questions.length})</span>
-        </button>
-
-        {!hrQuestions && hrVault?.topic && (
-          <button
-            type="button"
-            className="topic-pill topic-pill-locked"
-            onClick={() => setHrUnlockOpen(true)}
-            title="Private HR Round answers — sign in to unlock"
-          >
-            <span className="topic-kanji">🔒</span>
-            <span>01 {hrVault.topic.shortTitle}</span>
-            <span className="topic-count">({hrVault.topic.count})</span>
-          </button>
-        )}
-
-        {topics.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`topic-pill ${selectedTopic === t.id ? 'active' : ''}`}
-            onClick={() => handleSelectTopic(t.id)}
-          >
-            <span className="topic-kanji">{t.id === '01' ? '🔓' : t.seal}</span>
-            <span>
-              {t.id} {t.shortTitle}
+          {/* Unified Topic Dropdown Bar (Desktop & Mobile — clean space-saving navigation!) */}
+          <div className="unified-selector-bar">
+            <span className="topic-kanji" style={{ fontSize: 12.5, padding: '5px 8px' }}>
+              {selectedTopic === 'all' ? '全' : selectedTopic === '01' ? '🔓' : topicInfo?.seal}
             </span>
-            <span className="topic-count">({t.count})</span>
-          </button>
-        ))}
-      </nav>
-
-      {/* Mobile Compact Topic Dropdown */}
-      <div className="mobile-topic-bar">
-        <span className="topic-kanji" style={{ fontSize: 12, padding: '4px 7px' }}>
-          {selectedTopic === 'all' ? '全' : selectedTopic === '01' ? '🔓' : topicInfo?.seal}
-        </span>
-        <select
-          aria-label="Select Topic"
-          className="mobile-topic-select"
-          value={selectedTopic}
-          onChange={(e) => handleSelectTopic(e.target.value)}
-        >
-          <option value="all">All Topics ({questions.length} Questions)</option>
-          {!hrQuestions && hrVault?.topic && (
-            <option value="01">🔒 01 · HR Round ({hrVault.topic.count} Locked)</option>
-          )}
-          {topics.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.id === '01' ? '🔓 ' : ''}
-              {t.id} · {t.fullTitle} ({t.count})
-            </option>
-          ))}
-        </select>
-      </div>
+            <span className="selector-bar-label hide-xs">Topic:</span>
+            <select
+              aria-label="Select Topic"
+              className="unified-selector-select"
+              value={selectedTopic}
+              onChange={(e) => handleSelectTopic(e.target.value)}
+            >
+              <option value="all">All Topics ({questions.length} Questions)</option>
+              {!hrQuestions && hrVault?.topic && (
+                <option value="01">🔒 01 · HR Round ({hrVault.topic.count} Locked)</option>
+              )}
+              {topics.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.id === '01' ? '🔓 ' : ''}
+                  {t.id} · {t.fullTitle} ({t.count} Questions)
+                </option>
+              ))}
+            </select>
+            {!hrQuestions && hrVault?.topic && (
+              <button
+                type="button"
+                className="w-btn"
+                onClick={() => setHrUnlockOpen(true)}
+                title="Private HR Round answers — sign in to unlock"
+              >
+                🔒 <span className="hide-xs">Unlock </span>HR ({hrVault.topic.count})
+              </button>
+            )}
+            <span className="selector-count-pill">
+              {safeIdx + 1} / {visibleSlides.length}
+            </span>
+          </div>
 
       {/* Main 16:9 Slide Stage with Flanking Forward & Backward Buttons + Touch Swipe */}
       <main className="deck-workspace" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
