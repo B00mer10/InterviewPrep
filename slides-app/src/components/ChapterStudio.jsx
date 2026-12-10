@@ -10,7 +10,6 @@ export function ChapterStudio({
   labHeadingPrefix,
   terminalFilename,
   renderCodeLine,
-  drawer,
   masteredIds = [],
   onToggleMastered,
   voices = [],
@@ -70,8 +69,6 @@ export function ChapterStudio({
 
   return (
     <div className="sql-studio-shell">
-      {drawer}
-
       <main className="sql-chapter-main" key={chapter.id}>
         <div className="sql-ch-hero" style={{ '--ch-accent': chapter.accent }}>
           <div className="sql-ch-watermark" aria-hidden="true">

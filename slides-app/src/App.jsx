@@ -6,9 +6,6 @@ import { PodcastBar } from './components/PodcastBar.jsx';
 import { LoadingScreen } from './components/LoadingScreen.jsx';
 import { HrUnlockModal } from './components/HrUnlockModal.jsx';
 import { ChapterStudio } from './components/ChapterStudio.jsx';
-import { SqlSchemaExplorer } from './components/SqlSchemaExplorer.jsx';
-import { PythonLibraryExplorer } from './components/PythonLibraryExplorer.jsx';
-import { ExcelReferenceExplorer } from './components/ExcelReferenceExplorer.jsx';
 import { SQL_CHAPTERS } from './data/sqlChaptersData.js';
 import { PYTHON_CHAPTERS } from './data/pythonChaptersData.js';
 import { EXCEL_CHAPTERS } from './data/excelChaptersData.js';
@@ -70,9 +67,6 @@ export default function App() {
   const [selectedExcelChapter, setSelectedExcelChapter] = useState(() =>
     EXCEL_CHAPTERS.some((c) => c.id === initChapter) ? initChapter : '01'
   );
-  const [sqlSchemaOpen, setSqlSchemaOpen] = useState(false);
-  const [pythonLibsOpen, setPythonLibsOpen] = useState(false);
-  const [excelRefOpen, setExcelRefOpen] = useState(false);
   const [sqlMasteredIds, setSqlMasteredIds] = useState(() => loadMasteredList(SQL_PROGRESS_KEY));
   const [pythonMasteredIds, setPythonMasteredIds] = useState(() => loadMasteredList(PYTHON_PROGRESS_KEY));
   const [excelMasteredIds, setExcelMasteredIds] = useState(() => loadMasteredList(EXCEL_PROGRESS_KEY));
@@ -557,11 +551,6 @@ export default function App() {
         masteredIds: excelMasteredIds,
         setMasteredIds: setExcelMasteredIds,
         storageKey: EXCEL_PROGRESS_KEY,
-        drawerOpen: excelRefOpen,
-        toggleDrawer: () => setExcelRefOpen((v) => !v),
-        closeDrawer: () => setExcelRefOpen(false),
-        drawerOpenLabel: 'Hide Reference',
-        drawerClosedLabel: '📊 6 Formula Families',
         badgeSuffix: 'Excel & Visual Charts',
         labHeadingPrefix: '📊 Excel Formula Lab',
         terminalFilename: 'excel_cheatsheet.xlsx',
@@ -586,11 +575,6 @@ export default function App() {
         masteredIds: pythonMasteredIds,
         setMasteredIds: setPythonMasteredIds,
         storageKey: PYTHON_PROGRESS_KEY,
-        drawerOpen: pythonLibsOpen,
-        toggleDrawer: () => setPythonLibsOpen((v) => !v),
-        closeDrawer: () => setPythonLibsOpen(false),
-        drawerOpenLabel: 'Hide Libraries',
-        drawerClosedLabel: '📦 4 Libraries',
         badgeSuffix: 'Python & 4 Libraries',
         labHeadingPrefix: '🐍 Runnable Python',
         terminalFilename: 'analytics_python.py',
@@ -614,18 +598,13 @@ export default function App() {
       masteredIds: sqlMasteredIds,
       setMasteredIds: setSqlMasteredIds,
       storageKey: SQL_PROGRESS_KEY,
-      drawerOpen: sqlSchemaOpen,
-      toggleDrawer: () => setSqlSchemaOpen((v) => !v),
-      closeDrawer: () => setSqlSchemaOpen(false),
-      drawerOpenLabel: 'Hide Schema',
-      drawerClosedLabel: '🗄️ 4-Table Schema',
       badgeSuffix: '4-Table Company Schema',
       labHeadingPrefix: '🧪 Practical Query',
       terminalFilename: 'oracle_4_tables.sql',
       renderCodeLine: renderSqlLine,
       ariaNav: 'Select SQL Chapter'
     };
-  }, [activeMode, selectedExcelChapter, excelMasteredIds, excelRefOpen, selectedPythonChapter, pythonMasteredIds, pythonLibsOpen, selectedSqlChapter, sqlMasteredIds, sqlSchemaOpen]);
+  }, [activeMode, selectedExcelChapter, excelMasteredIds, selectedPythonChapter, pythonMasteredIds, selectedSqlChapter, sqlMasteredIds]);
 
   const handleToggleStudioMastered = useCallback(
     (id) => {
@@ -868,18 +847,9 @@ export default function App() {
               </button>
             </>
           ) : (
-            <>
-              <button
-                type="button"
-                className={`w-btn ${studio.drawerOpen ? 'w-btn-primary' : ''}`}
-                onClick={studio.toggleDrawer}
-              >
-                {studio.drawerOpen ? `✕ ${studio.drawerOpenLabel}` : studio.drawerClosedLabel}
-              </button>
-              <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen} title="Fullscreen">
-                ⛶
-              </button>
-            </>
+            <button type="button" className="w-btn fullscreen-btn" onClick={toggleFullscreen} title="Fullscreen">
+              ⛶ Fullscreen
+            </button>
           )}
         </div>
       </header>
@@ -918,15 +888,6 @@ export default function App() {
             labHeadingPrefix={studio.labHeadingPrefix}
             terminalFilename={studio.terminalFilename}
             renderCodeLine={studio.renderCodeLine}
-            drawer={
-              studio.mode === 'excel' ? (
-                <ExcelReferenceExplorer open={studio.drawerOpen} onClose={studio.closeDrawer} />
-              ) : studio.mode === 'python' ? (
-                <PythonLibraryExplorer open={studio.drawerOpen} onClose={studio.closeDrawer} />
-              ) : (
-                <SqlSchemaExplorer open={studio.drawerOpen} onClose={studio.closeDrawer} />
-              )
-            }
             masteredIds={studio.masteredIds}
             onToggleMastered={handleToggleStudioMastered}
             voices={voices}
